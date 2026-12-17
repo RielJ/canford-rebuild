@@ -1,0 +1,172 @@
+---
+import { Picture } from "astro:assets";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import SalePin from "@/components/sales/SalePin.astro";
+import SaleStageCard from "@/components/sales/SaleStageCard.astro";
+import Button from "@/components/ui/Button.astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import type { Sale } from "@/lib/sales";
+
+/**
+ * P1 hero: the coast photo with every milestone sale pinned on it, and a glass card that
+ * swaps sale (MO-11). Desktop: copy bottom-left, card bottom-right, autoplay 6 s with a brass
+ * rail. Below lg: copy under the pins and the card as a bottom sheet, no autoplay.
+ *
+ * Motion (P1 comments + DS 09 storyboard, once per session): MO-02 settle, MO-03 line-rise,
+ * MO-09 drift on the photo and pins together, MO-21 pins drop at 700 ms / 80 ms stagger,
+ * pin 03 activates and autoplay starts at 1440 ms, MO-08 the total counts over `tide`.
+ */
+interface Props {
+  sales: Sale[];
+  /** Sites open now, from the opportunities collection. */
+  openCount: number;
+  /** 0-based sale shown first (03 in the designs). */
+  start?: number;
+}
+
+const { sales, openCount, start = 2 } = Astro.props;
+---
+
+<section
+  class="hero relative isolate overflow-clip bg-canford-950 pt-[500px] text-limestone-50 lg:pt-0"
+  aria-label="Milestone sales on the coast"
+  data-motion="hero-settle stage"
+  data-motion-session="home-hero"
+  data-stage-start={start}
+  data-stage-autoplay="6000"
+  data-stage-autoplay-media="(min-width: 1024px)"
+  data-stage-arm="1440"
+>
+  {/* Photo and pins share one plane geometry, so a pin stays on its site through drift and any
+      crop. .hero-plane places the plane; its child drifts (GSAP owns the child's transform). */}
+  <div class="hero-plane" aria-hidden="true">
+    <div class="size-full" data-motion="drift" data-motion-drift="hero">
+    <Picture
+      src={coastAerial}
+      alt=""
+      widths={[1140, 1600, 2400]}
+      sizes="(min-width: 1024px) max(100vw, 150svh), 1140px"
+      formats={["avif", "webp"]}
+      loading="eager"
+      fetchpriority="high"
+      class="size-full object-cover"
+      data-hero-photo
+      data-motion-prehide
+    />
+    </div>
+  </div>
+
+  <div aria-hidden="true" data-hero-scrim class="hero-scrims pointer-events-none absolute inset-0"></div>
+
+  {/* On phones the copy starts below the pins (section padding, P1 mobile: y 500), so no box
+      covers them. */}
+  <div class="hero-plane">
+    <ul
+      class="relative size-full"
+      aria-label="Sales on the photo"
+      data-motion="drift marker-drop"
+      data-motion-drift="hero"
+      data-motion-delay="700"
+      data-motion-stagger="80"
+    >
+      {
+        sales.map((sale, i) => (
+          <li>
+            <SalePin sale={sale} index={i} active={i === start} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div
+    class="relative flex flex-col gap-16 px-5 lg:absolute lg:inset-x-12 lg:bottom-14 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:px-0"
+  >
+    <div class="flex min-w-0 flex-col lg:max-w-[760px] lg:flex-1" data-motion="line-rise" data-motion-load>
+      <p data-follow class="label-caps text-text-on-photo-secondary lg:text-brass-100 lg:font-normal">
+        <span class="lg:hidden">Sites</span><span class="max-lg:hidden">Development sites</span> · Collective sales · Gold
+        Coast
+      </p>
+      {/* DS 10 steps the display size 3xl → 4xl; at xl the P1 frame sets 68/72 so the
+          headline breaks after "sold" inside the 640 text measure. */}
+      <h1
+        data-split
+        class="mt-4 max-w-text font-display text-3xl leading-3xl tracking-snug md:text-4xl md:leading-4xl xl:text-[68px] xl:leading-[72px]"
+      >
+        The coast’s land, sold on the facts
+      </h1>
+      <p data-follow class="mt-4 max-w-text text-[15px] leading-6 text-limestone-50/86 lg:text-[17px] lg:leading-7 lg:text-limestone-100">
+        Every pin is a sale Canford ran. Tap one to read it.
+      </p>
+      <div data-follow class="mt-6 flex flex-col gap-3 lg:mt-7 lg:flex-row lg:items-center">
+        <Button href="/opportunities" variant="inverse" size="lg" class="max-lg:h-input max-lg:text-[15px]">
+          View opportunities
+        </Button>
+        <Button href="/appraisal" variant="outline-inverse" size="lg" class="max-lg:h-input max-lg:text-[15px]">
+          Book a confidential appraisal
+        </Button>
+        <a
+          href="/opportunities?status=open"
+          class="flex h-6 items-center gap-2 text-[13px] leading-xs text-text-on-photo-tertiary transition-colors duration-(--duration-quick) hover:text-limestone-50 lg:pl-3"
+        >
+          <StatusDot tone="open" pulse />
+          {openCount} sites open now
+        </a>
+      </div>
+    </div>
+
+    <SaleStageCard sales={sales} start={start} title="Six milestone sales" class="-mx-5 lg:mx-0" />
+  </div>
+</section>
+
+<style>
+  /* Desktop: the hero fills the viewport within the designed range (P1: 900 at 1440). */
+  @media (min-width: 1024px) {
+    .hero {
+      height: clamp(760px, 100svh, 960px);
+      container-type: size;
+    }
+  }
+
+  /*
+   * The photo plane keeps the photo's 3:2 so pins (in % of the photo) stay on their sites.
+   * Phone: 1140 × 760, shifted so the sales cluster sits centre-left (P1 mobile: left −200 at 390).
+   * Desktop: covers the hero, centred (P1: 1440 × 960 at top −30).
+   */
+  .hero-plane {
+    position: absolute;
+    top: 0;
+    left: min(0px, calc(50% - 395px));
+    width: 1140px;
+    aspect-ratio: 3 / 2;
+  }
+  @media (min-width: 1024px) {
+    .hero-plane {
+      top: 50%;
+      left: 50%;
+      width: max(100cqw, 150cqh);
+      translate: -50% -50%;
+    }
+  }
+
+  /* Phone scrims: 0.78 → 0 over the top 200 px; the copy band darkens 280 → 780 px (P1 mobile). */
+  .hero-scrims {
+    background-image:
+      linear-gradient(180deg, rgb(11 26 22 / 0.78) 0, rgb(11 26 22 / 0) 200px),
+      linear-gradient(
+        180deg,
+        rgb(11 26 22 / 0) 280px,
+        rgb(11 26 22 / 0.78) 505px,
+        rgb(11 26 22 / 0.96) 780px,
+        var(--color-canford-950) 780px
+      );
+  }
+  /* Desktop: the token scrims top and bottom, plus a left wash behind the copy. */
+  @media (min-width: 1024px) {
+    .hero-scrims {
+      background-image:
+        var(--gradient-photo-scrim-top), var(--gradient-photo-scrim-bottom),
+        linear-gradient(90deg, rgb(11 26 22 / 0.4) 0%, rgb(11 26 22 / 0) 55%);
+    }
+  }
+</style>

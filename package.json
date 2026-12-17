@@ -1,0 +1,49 @@
+{
+  "name": "canford-rebuild",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && biome check .",
+    "test": "playwright test",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "@hookform/resolvers": "^7.0.21",
+    "@lucide/astro": "^1.93.0",
+    "@radix-ui/react-dialog": "^1.3.5",
+    "@radix-ui/react-tooltip": "^1.5.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vis.gl/react-google-maps": "^1.10.2",
+    "astro": "^7.5.2",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}

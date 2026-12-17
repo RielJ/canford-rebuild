@@ -1,0 +1,17 @@
+---
+import HomeHero from "@/components/home/HomeHero.astro";
+import Base from "@/layouts/Base.astro";
+import { getSales } from "@/lib/sales";
+
+const sales = await getSales();
+// TODO(P1 · Open now): count from the opportunities collection once it exists (next section).
+const openCount = 12;
+---
+
+<Base
+  title="Canford"
+  description="Development sites and collective sales on the Gold Coast, sold on the facts."
+  overlayHeader
+>
+  <HomeHero sales={sales} openCount={openCount} />
+</Base>

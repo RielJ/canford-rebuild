@@ -1,0 +1,161 @@
+---
+import { pad2 } from "@/lib/format";
+import { pinLabel, type Sale } from "@/lib/sales";
+
+/**
+ * A milestone sale pinned on a photo (P1 hero): chip, stem and dot, anchored at the dot.
+ * Selecting it is MO-11 (the parent stage swaps the card); dropping in is MO-21.
+ * The parent positions pins in % of the photo plane; the active pin follows `data-active`.
+ */
+interface Props {
+  sale: Sale;
+  /** 0-based position in the stage. */
+  index: number;
+  /** Server-rendered selection, so the right pin shows before script. */
+  active?: boolean;
+}
+
+const { sale, index, active = false } = Astro.props;
+const { pin, name } = sale.data;
+const label = pinLabel(sale);
+const number = pad2(index + 1);
+---
+
+<div
+  class:list={["sale-pin group absolute", !pin.mobile && "max-lg:hidden"]}
+  style={`left:${pin.x}%;top:${pin.y}%`}
+  data-marker
+  data-motion-prehide
+  data-stage-index={index}
+  data-active={active ? "" : undefined}
+  data-stem={pin.stem}
+  data-hang={pin.hangLeft ? "left" : undefined}
+>
+  <span
+    aria-hidden="true"
+    class="sale-pin-dot absolute rounded-full bg-limestone-50 shadow-[0_0_0_4px_rgb(246_244_239/0.22)] group-data-active:bg-brass-100 group-data-active:shadow-[0_0_0_6px_rgb(243_234_211/0.28),0_0_0_16px_rgb(243_234_211/0.12)]"
+  ></span>
+  <span aria-hidden="true" class="sale-pin-stem absolute w-px bg-limestone-50/60 group-data-active:bg-brass-100"></span>
+  <button
+    type="button"
+    data-stage-go={index}
+    aria-pressed={active ? "true" : "false"}
+    aria-label={`Sale ${number}: ${name}, ${label.text}`}
+    class:list={[
+      "sale-pin-chip glass-chip absolute flex items-center gap-2 rounded-full pr-3 pl-[11px] whitespace-nowrap tabular-nums",
+      "group-data-active:gap-2.5 group-data-active:border-transparent group-data-active:bg-limestone-50 group-data-active:pr-4 group-data-active:pl-3.5 group-data-active:shadow-[0_8px_24px_rgb(11_26_22/0.35)]",
+      !label.hasPrice && "max-lg:justify-center max-lg:px-0",
+    ]}
+  >
+    <span
+      class="text-label leading-[14px] font-medium text-text-on-photo-tertiary group-data-active:text-text-secondary lg:text-[10px] lg:leading-3 lg:font-semibold lg:tracking-caps lg:text-brass-100 lg:group-data-active:text-label lg:group-data-active:leading-[14px] lg:group-data-active:text-brass-600"
+      class:list={[!label.hasPrice && "max-lg:text-limestone-50"]}
+    >
+      {number}
+    </span>
+    <span
+      class:list={[
+        "figure text-[13px] leading-xs font-medium text-limestone-50 group-data-active:text-base group-data-active:leading-5 group-data-active:text-text-heading",
+        "lg:text-sm lg:leading-xs lg:font-light lg:group-data-active:text-[17px] lg:group-data-active:font-normal lg:group-data-active:text-canford-950",
+        !label.hasPrice && "max-lg:hidden",
+      ]}
+    >
+      {label.text}
+    </span>
+  </button>
+</div>
+
+<style>
+  /*
+   * Geometry is set in one place: the pin is a zero-size anchor at the dot's centre, the stem
+   * rises --stem from the dot's top edge, the chip sits on the stem. P1 mobile: stems 40 / active 80, chips
+   * 32 / 44; desktop: stems 44 (short 18) / active 72 (short 44), chips 30 / 36.
+   */
+  .sale-pin {
+    --stem: 40px;
+    --dot: 10px;
+    --chip: 32px;
+    width: 0;
+    height: 0;
+  }
+  .sale-pin[data-active] {
+    --stem: 80px;
+    --dot: 14px;
+    --chip: 44px;
+    z-index: 1;
+  }
+  @media (min-width: 1024px) {
+    .sale-pin {
+      --stem: 44px;
+      --chip: 30px;
+    }
+    .sale-pin[data-stem="short"] {
+      --stem: 18px;
+    }
+    .sale-pin[data-active] {
+      --stem: 72px;
+      --chip: 36px;
+    }
+    .sale-pin[data-active][data-stem="short"] {
+      --stem: 44px;
+    }
+  }
+
+  .sale-pin-dot {
+    left: calc(var(--dot) / -2);
+    top: calc(var(--dot) / -2);
+    width: var(--dot);
+    height: var(--dot);
+  }
+  .sale-pin-stem {
+    left: 0;
+    bottom: calc(var(--dot) / 2);
+    height: var(--stem);
+  }
+  .sale-pin-chip {
+    left: 0;
+    bottom: calc(var(--stem) + var(--dot) / 2);
+    height: var(--chip);
+    min-width: var(--chip);
+    translate: -50% 0;
+    transform-origin: 50% 100%;
+  }
+  /* The solid active chip needs no blur behind it. */
+  .sale-pin[data-active] .sale-pin-chip {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  /* Selection resizes the pin over `base`; hover scale is quicker. */
+  .sale-pin-dot,
+  .sale-pin-stem,
+  .sale-pin-chip {
+    transition-property: height, bottom, width, left, top, background-color, border-color, color, box-shadow,
+      scale;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-settle);
+  }
+  /* Chips are 44 px tap targets on touch even when they draw at 32. */
+  .sale-pin-chip::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((var(--chip) - 44px) / 2)) 0;
+  }
+  @media (max-width: 1023.98px) {
+    .sale-pin[data-hang="left"] .sale-pin-chip {
+      translate: calc(-100% + 18px) 0;
+    }
+  }
+  /* MO-21 hover: scale 1.12, fine pointers only. */
+  @media (hover: hover) and (pointer: fine) {
+    .sale-pin:not([data-active]) .sale-pin-chip:hover {
+      scale: 1.12;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sale-pin-dot,
+    .sale-pin-stem,
+    .sale-pin-chip {
+      transition-property: background-color, color;
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+/** The CANFORD wordmark: Marcellus caps, tracked 0.24em (DS 07 · Navigation). */
+type Props = { class?: string; href?: string };
+const { class: className = "", href = "/" } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    "font-display text-[20px] leading-6 tracking-[0.24em] uppercase whitespace-nowrap",
+    className,
+  ]}
+  aria-label="Canford Estate Agents, home"
+>
+  Canford
+</a>

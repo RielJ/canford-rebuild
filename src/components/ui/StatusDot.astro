@@ -1,0 +1,27 @@
+---
+/**
+ * DS 07 status dot for listings on dark and over photos: a 6 px dot with a soft ring.
+ * `sold` is the brass dot of a milestone sale. `pulse` adds the MO-20 ring (open-now only).
+ */
+type Tone = "open" | "offer" | "off" | "sold";
+
+interface Props {
+  tone: Tone;
+  pulse?: boolean;
+  class?: string;
+}
+
+const { tone, pulse = false, class: className } = Astro.props;
+
+const TONE: Record<Tone, string> = {
+  open: "bg-status-open shadow-[0_0_0_3px_rgb(127_197_155/0.22)]",
+  offer: "bg-status-offer shadow-[0_0_0_3px_rgb(227_201_138/0.22)]",
+  off: "bg-status-off shadow-[0_0_0_3px_rgb(246_244_239/0.16)]",
+  sold: "bg-brass-100 shadow-[0_0_0_3px_rgb(243_234_211/0.18)]",
+};
+---
+
+<span
+  aria-hidden="true"
+  class:list={["inline-block size-1.5 shrink-0 rounded-full", TONE[tone], pulse && "pulse", className]}
+  data-motion={pulse ? "live-pulse" : undefined}></span>

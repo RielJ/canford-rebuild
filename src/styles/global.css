@@ -1,0 +1,441 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+
+/*
+ * Tailwind reads the Tidemark tokens; it never owns a value.
+ * `inline` makes each utility emit `var(--token)` directly, so tokens.css stays the
+ * only place a value lives. Namespaces are reset first so no stock Tailwind colour,
+ * radius, shadow or type size can sneak into a component.
+ */
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
+  --container-*: initial;
+
+  /* Colour · primitives */
+  --color-white: var(--color-limestone-0);
+  --color-limestone-0: var(--color-limestone-0);
+  --color-limestone-50: var(--color-limestone-50);
+  --color-limestone-100: var(--color-limestone-100);
+  --color-limestone-200: var(--color-limestone-200);
+  --color-limestone-300: var(--color-limestone-300);
+  --color-limestone-400: var(--color-limestone-400);
+  --color-limestone-500: var(--color-limestone-500);
+  --color-canford-50: var(--color-canford-50);
+  --color-canford-100: var(--color-canford-100);
+  --color-canford-200: var(--color-canford-200);
+  --color-canford-300: var(--color-canford-300);
+  --color-canford-400: var(--color-canford-400);
+  --color-canford-500: var(--color-canford-500);
+  --color-canford-600: var(--color-canford-600);
+  --color-canford-700: var(--color-canford-700);
+  --color-canford-800: var(--color-canford-800);
+  --color-canford-900: var(--color-canford-900);
+  --color-canford-950: var(--color-canford-950);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-600: var(--color-ink-600);
+  --color-ink-500: var(--color-ink-500);
+  --color-leaf-600: var(--color-leaf-600);
+  --color-leaf-100: var(--color-leaf-100);
+  --color-brass-600: var(--color-brass-600);
+  --color-brass-100: var(--color-brass-100);
+  --color-flag-600: var(--color-flag-600);
+  --color-flag-100: var(--color-flag-100);
+  --color-tide-600: var(--color-tide-600);
+  --color-tide-100: var(--color-tide-100);
+
+  /* Colour · semantic */
+  --color-bg: var(--color-bg);
+  --color-bg-raised: var(--color-bg-raised);
+  --color-bg-sunken: var(--color-bg-sunken);
+  --color-bg-inverse: var(--color-bg-inverse);
+  --color-bg-inverse-raised: var(--color-bg-inverse-raised);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-text-heading: var(--color-text-heading);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-text-inverse-secondary: var(--color-text-inverse-secondary);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-border-control: var(--color-border-control);
+  --color-border-ink: var(--color-border-ink);
+  --color-border-inverse: var(--color-border-inverse);
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-action-pressed: var(--color-action-pressed);
+  --color-action-subtle: var(--color-action-subtle);
+  --color-action-text: var(--color-action-text);
+  --color-accent: var(--color-accent);
+  --color-accent-inverse: var(--color-accent-inverse);
+  --color-focus: var(--color-focus);
+  --color-focus-inverse: var(--color-focus-inverse);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-danger: var(--color-danger);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+  --color-scrim: var(--color-scrim);
+  --color-photo-scrim: var(--color-photo-scrim);
+  --color-parcel-line: var(--color-parcel-line);
+
+  /* Colour · over photographs and dark bands */
+  --color-text-on-photo: var(--color-text-on-photo);
+  --color-text-on-photo-secondary: var(--color-text-on-photo-secondary);
+  --color-text-on-photo-tertiary: var(--color-text-on-photo-tertiary);
+  --color-hairline-on-dark: var(--color-hairline-on-dark);
+  --color-control-border-on-dark: var(--color-control-border-on-dark);
+  --color-glass-bg: var(--color-glass-bg);
+  --color-glass-border: var(--color-glass-border);
+  --color-status-open: var(--color-status-open);
+  --color-status-offer: var(--color-status-offer);
+  --color-status-off: var(--color-status-off);
+  --color-map-water: var(--color-map-water);
+  --color-map-land: var(--color-map-land);
+  --color-map-label: var(--color-map-label);
+
+  /* Type */
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-weight-light: var(--font-weight-light);
+  --font-weight-normal: var(--font-weight-regular);
+  --font-weight-medium: var(--font-weight-medium);
+  --font-weight-semibold: var(--font-weight-semibold);
+
+  --text-label: var(--text-label);
+  --text-label--line-height: var(--leading-label);
+  --text-xs: var(--text-xs);
+  --text-xs--line-height: var(--leading-xs);
+  --text-sm: var(--text-sm);
+  --text-sm--line-height: var(--leading-sm);
+  --text-base: var(--text-base);
+  --text-base--line-height: var(--leading-base);
+  --text-lg: var(--text-lg);
+  --text-lg--line-height: var(--leading-lg);
+  --text-xl: var(--text-xl);
+  --text-xl--line-height: var(--leading-xl);
+  --text-2xl: var(--text-2xl);
+  --text-2xl--line-height: var(--leading-2xl);
+  --text-3xl: var(--text-3xl);
+  --text-3xl--line-height: var(--leading-3xl);
+  --text-4xl: var(--text-4xl);
+  --text-4xl--line-height: var(--leading-4xl);
+  --text-5xl: var(--text-5xl);
+  --text-5xl--line-height: var(--leading-5xl);
+  --text-6xl: var(--text-6xl);
+  --text-6xl--line-height: var(--leading-6xl);
+
+  --leading-label: var(--leading-label);
+  --leading-xs: var(--leading-xs);
+  --leading-sm: var(--leading-sm);
+  --leading-base: var(--leading-base);
+  --leading-lg: var(--leading-lg);
+  --leading-xl: var(--leading-xl);
+  --leading-2xl: var(--leading-2xl);
+  --leading-3xl: var(--leading-3xl);
+  --leading-4xl: var(--leading-4xl);
+  --leading-5xl: var(--leading-5xl);
+  --leading-6xl: var(--leading-6xl);
+
+  --tracking-tight: var(--tracking-tight);
+  --tracking-snug: var(--tracking-snug);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-caps: var(--tracking-caps);
+  --tracking-label: var(--tracking-label);
+
+  /* Space and layout (the 4 px base matches --spacing-1) */
+  --spacing-gutter: var(--spacing-gutter);
+  --spacing-margin: var(--spacing-margin);
+  --spacing-section: var(--spacing-section);
+  --spacing-section-mobile: var(--spacing-section-mobile);
+  --spacing-nav: var(--nav-height);
+  --spacing-row: var(--row-height);
+  --spacing-input: var(--input-height);
+  --spacing-btn-sm: var(--button-height-sm);
+  --spacing-btn-md: var(--button-height-md);
+  --spacing-btn-lg: var(--button-height-lg);
+  --spacing-btn-x: var(--button-padding-x);
+  --container-text: var(--container-text);
+  --container-content: var(--container-content);
+  --container-page: var(--container-page);
+
+  /* Shape and depth */
+  --radius-none: var(--radius-none);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+  --shadow-hairline: var(--shadow-hairline);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-marker: var(--shadow-marker);
+  --blur-glass: var(--blur-glass);
+  --blur-chip: var(--blur-chip);
+
+  /* Motion (CSS transitions on small controls only; GSAP reads the same tokens) */
+  --ease-standard: var(--ease-standard);
+  --ease-settle: var(--ease-settle);
+  --ease-exit: var(--ease-exit);
+  --ease-tide: var(--ease-tide);
+}
+
+/* Media queries cannot read custom properties, so breakpoints mirror tokens.css by value.
+   Only 2xl differs from the Tailwind default. */
+@theme {
+  --breakpoint-2xl: 1440px;
+}
+
+/* ── Surfaces over photographs (DS 03 · 06 · 07) ─────────── */
+
+@utility glass {
+  background-color: var(--color-glass-bg);
+  background-image: var(--gradient-glass-sheen);
+  backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-glass);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--color-glass-bg-fallback);
+  }
+}
+
+@utility glass-chip {
+  background-color: var(--color-glass-bg);
+  backdrop-filter: blur(var(--blur-chip)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-chip)) saturate(140%);
+  border: 1px solid var(--color-control-border-on-dark);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--color-glass-bg-fallback);
+  }
+}
+
+@utility scrim-hero {
+  background-image: var(--gradient-hero-scrim);
+}
+@utility scrim-top {
+  background-image: var(--gradient-photo-scrim-top);
+}
+@utility scrim-bottom {
+  background-image: var(--gradient-photo-scrim-bottom);
+}
+@utility bg-low-tide {
+  background-image: var(--gradient-low-tide);
+}
+
+/* Figures: light face, tabular digits (DS 09 · Figures in the glass) */
+@utility figure {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-snug);
+}
+
+/* Small caps label: glass headers, stat captions, "Sale price". Colour is set per use. */
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+}
+
+/* Caps label inside glass (card headers, status lines): one step under label-caps. */
+@utility label-glass {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.16em;
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+}
+
+/* Section eyebrow: brass caps */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* ── Base ────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--nav-height);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* Never let iOS zoom a field (DS 07 · Inputs) */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  ::selection {
+    background-color: var(--color-brass-100);
+    color: var(--color-canford-950);
+  }
+
+  /* Focus (DS 08 · 11): 2 px canford-600 with a 2 px gap on limestone. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* On green, ink or a photo: limestone ring outside a 2 px ink gap. */
+  :where([data-surface="dark"]) :focus-visible,
+  :where([data-surface="dark"]):focus-visible {
+    outline-color: var(--color-focus-inverse);
+    box-shadow: 0 0 0 2px var(--color-canford-950);
+  }
+
+  :where([data-surface="light"]) :focus-visible {
+    outline-color: var(--color-focus);
+    box-shadow: none;
+  }
+
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* `hidden` must win over display utilities like `flex` on the same element. */
+  [hidden] {
+    /* biome-ignore lint/complexity/noImportantStyles: hidden must beat utility display classes */
+    display: none !important;
+  }
+}
+
+/* ── Motion support ──────────────────────────────────────── */
+
+/* Load-time reveals (MO-02, MO-03 on heroes) start hidden only when motion will run.
+   A recipe unhides its element; if script never runs, the failsafe shows it after 2.5 s. */
+.has-motion [data-motion-prehide] {
+  visibility: hidden;
+  animation: motion-failsafe 0s 2.5s forwards;
+}
+@keyframes motion-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* MO-11 stage-swap: slides with one parent share a grid cell. The server marks the start
+   slide `data-active`, so the right slide shows before (or without) script. */
+.stage-stack {
+  display: grid;
+}
+.stage-stack > [data-stage-slide] {
+  grid-area: 1 / 1;
+}
+[data-stage-slide]:not([data-active], [data-leaving]) {
+  visibility: hidden;
+}
+
+/* Bottom sheet (motion/sheet.ts): the body collapses by grid rows; the handle owns vertical swipes. */
+[data-sheet-body] {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--duration-base) var(--ease-standard);
+}
+[data-sheet-body] > * {
+  min-height: 0;
+  overflow: hidden;
+}
+[data-collapsed] [data-sheet-body] {
+  grid-template-rows: 0fr;
+}
+@media (max-width: 1023.98px) {
+  [data-sheet-handle] {
+    touch-action: none;
+  }
+}
+
+/* MO-20 status pulse: the only loop. Ring every 2.4 s, paused off-screen, gone when reduced. */
+.pulse {
+  position: relative;
+}
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: pulse-ring 2.4s var(--ease-standard) infinite;
+}
+[data-pulse-paused="true"].pulse::after,
+[data-pulse-paused="true"] .pulse::after {
+  animation-play-state: paused;
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no smooth scroll, no CSS transitions beyond colour. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

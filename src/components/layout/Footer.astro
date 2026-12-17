@@ -1,0 +1,75 @@
+---
+import Button from "@/components/ui/Button.astro";
+import Wordmark from "@/components/ui/Wordmark.astro";
+import { fieldClass } from "@/components/ui/variants";
+import { CONCEPT_NOTE, NAV, OFFICE } from "@/lib/site";
+
+/** P1 · Footer (shared by every page). Newsletter validates, then raises the demo toast. */
+const linkClass =
+  "text-[15px] leading-sm text-text-on-photo transition-colors duration-(--duration-quick) hover:text-brass-100";
+---
+
+<footer
+  data-surface="dark"
+  class="bg-bg-inverse px-5 pt-16 pb-10 text-text-on-photo lg:px-12 lg:pt-28"
+>
+  <div class="flex flex-col gap-14 lg:flex-row lg:items-start lg:justify-between">
+    <div class="flex flex-col gap-6 lg:w-[520px] lg:gap-7">
+      <Wordmark class="self-start" />
+      <p class="font-display text-[28px] leading-[34px] lg:text-3xl lg:leading-3xl">
+        Every fortnight, the sites that matter on the coast.
+      </p>
+      <form data-demo-form="newsletter" novalidate class="flex flex-col gap-2">
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <label for="footer-email" class="sr-only">Your email</label>
+          <input
+            id="footer-email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="Your email"
+            aria-describedby="footer-email-error"
+            data-error="Enter an email address, for example you@company.com"
+            class={fieldClass({ tone: "dark", size: "compact", className: "sm:w-80" })}
+          />
+          <Button type="submit" variant="inverse" size="md">Subscribe</Button>
+        </div>
+        <p id="footer-email-error" class="text-xs leading-xs text-flag-100" hidden></p>
+      </form>
+      <p class="text-sm leading-sm text-canford-200">
+        Market notes from Roland Evans and the team. No listings spam; unsubscribe in one click.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6 lg:flex">
+      <nav aria-label="Explore" class="flex flex-col gap-3.5 lg:w-50">
+        <h2 class="text-label leading-label tracking-label text-canford-200 uppercase">Explore</h2>
+        <ul class="flex flex-col gap-3.5 leading-sm">
+          {NAV.map((item) => <li><a href={item.href} class={linkClass}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="flex flex-col gap-3.5 lg:w-50">
+        <h2 class="text-label leading-label tracking-label text-canford-200 uppercase">Office</h2>
+        <address class="flex flex-col items-start gap-3.5 not-italic">
+          <span class="text-[15px] leading-sm">{OFFICE.street}</span>
+          <span class="text-[15px] leading-sm">{OFFICE.locality}</span>
+          <button type="button" class:list={[linkClass, "figure"]} data-demo="call" data-demo-detail={OFFICE.phone}>
+            {OFFICE.phone}
+          </button>
+          <button type="button" class={linkClass} data-demo="email" data-demo-detail={OFFICE.email}>
+            {OFFICE.email}
+          </button>
+        </address>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="mt-14 flex flex-col gap-2 border-t border-border-inverse pt-6 text-[13px] leading-5 text-canford-200 lg:mt-20 lg:flex-row lg:justify-between"
+  >
+    <p>Licensed real estate agency · © 2026 Canford Estate Agents</p>
+    <p>Privacy · Terms · ABN 00 000 000 000</p>
+  </div>
+  <p class="mt-4 text-xs leading-xs text-text-on-photo-tertiary">{CONCEPT_NOTE}</p>
+</footer>

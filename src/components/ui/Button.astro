@@ -1,0 +1,50 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import type { HTMLAttributes } from "astro/types";
+import type { DemoAction } from "@/lib/demo";
+import { type ButtonSize, type ButtonVariant, buttonClass } from "./variants";
+
+/**
+ * DS 07 · Buttons and links. One primary per view; the arrow means "goes somewhere".
+ * Renders <a> with `href`, otherwise <button>. `demo` wires the demo toast with no island.
+ */
+type Props = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  href?: string;
+  arrow?: boolean;
+  full?: boolean;
+  demo?: DemoAction;
+  demoDetail?: string;
+  type?: "button" | "submit";
+  class?: string;
+} & Omit<HTMLAttributes<"button">, "type" | "class">;
+
+const {
+  variant = "primary",
+  size = "md",
+  href,
+  arrow = false,
+  full = false,
+  demo,
+  demoDetail,
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = buttonClass({ variant, size, full, className });
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+  class={classes}
+  href={href}
+  type={href ? undefined : type}
+  data-demo={demo}
+  data-demo-detail={demoDetail}
+  {...rest}
+>
+  <slot />
+  {arrow && <ArrowRight size={16} stroke-width={1.5} aria-hidden="true" />}
+</Tag>

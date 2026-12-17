@@ -1,0 +1,271 @@
+/*
+ * Canford · Tidemark design tokens.
+ * Three tiers: primitive (raw values), semantic (jobs), component (one part).
+ * Components read semantic or component tokens only, never primitives.
+ * Mirrors the tokens in the Pinion file "Canford · Tidemark design system";
+ * shadow, duration and easing exist only here because Pinion has no token type for them.
+ */
+
+:root {
+  /* ── Primitive · colour ───────────────────────────── */
+  --color-limestone-0: #ffffff;
+  --color-limestone-50: #f6f4ef;
+  --color-limestone-100: #eeeae2;
+  --color-limestone-200: #e1dcd1;
+  --color-limestone-300: #cbc4b6;
+  --color-limestone-400: #a69e90;
+  --color-limestone-500: #8a8376;
+
+  --color-canford-50: #eef2f0;
+  --color-canford-100: #dce6e1;
+  --color-canford-200: #bccfc6;
+  --color-canford-300: #8faea1;
+  --color-canford-400: #5f8a7a;
+  --color-canford-500: #3d6b5b;
+  --color-canford-600: #2a5546;
+  --color-canford-700: #1f4437;
+  --color-canford-800: #19392f;
+  --color-canford-900: #15322a;
+  --color-canford-950: #0b1a16;
+
+  --color-ink-900: #14201c;
+  --color-ink-700: #3a4642;
+  --color-ink-600: #4f5a56;
+  --color-ink-500: #646e6a;
+
+  --color-leaf-600: #3d6b2c;
+  --color-leaf-100: #e6eedd;
+  --color-brass-600: #86631a;
+  --color-brass-100: #f3ead3;
+  --color-flag-600: #a8321f;
+  --color-flag-100: #f6e1db;
+  --color-tide-600: #2f5f7a;
+  --color-tide-100: #e0eaf0;
+
+  /* ── Semantic · colour ────────────────────────────── */
+  --color-bg: var(--color-limestone-50);
+  --color-bg-raised: var(--color-limestone-0);
+  --color-bg-sunken: var(--color-limestone-100);
+  --color-bg-inverse: var(--color-canford-950);
+  --color-bg-inverse-raised: var(--color-canford-900);
+
+  --color-text: var(--color-ink-900);
+  --color-text-secondary: var(--color-ink-600);
+  --color-text-tertiary: var(--color-ink-500);
+  --color-text-heading: var(--color-canford-900);
+  --color-text-inverse: var(--color-limestone-50);
+  --color-text-inverse-secondary: var(--color-canford-200);
+
+  --color-border: var(--color-limestone-200);
+  --color-border-strong: var(--color-limestone-300);
+  --color-border-control: var(--color-limestone-500);
+  --color-border-ink: var(--color-ink-900);
+  --color-border-inverse: rgb(246 244 239 / 0.16);
+
+  --color-action: var(--color-canford-900);
+  --color-action-hover: var(--color-canford-700);
+  --color-action-pressed: var(--color-canford-950);
+  --color-action-subtle: var(--color-canford-50);
+  --color-action-text: var(--color-limestone-50);
+
+  --color-accent: var(--color-brass-600); /* section labels, index numerals; never a status */
+  --color-accent-inverse: var(--color-brass-100); /* the same, on dark or over a photo */
+
+  --color-focus: var(--color-canford-600);
+  --color-focus-inverse: var(--color-limestone-50);
+
+  --color-success: var(--color-leaf-600);
+  --color-success-bg: var(--color-leaf-100);
+  --color-warning: var(--color-brass-600);
+  --color-warning-bg: var(--color-brass-100);
+  --color-danger: var(--color-flag-600);
+  --color-danger-bg: var(--color-flag-100);
+  --color-info: var(--color-tide-600);
+  --color-info-bg: var(--color-tide-100);
+
+  --color-scrim: rgb(11 26 22 / 0.56);
+  --color-photo-scrim: rgb(11 26 22 / 0.32);
+  --color-parcel-line: #ffffff;
+
+  --gradient-hero-scrim: linear-gradient(
+    180deg,
+    rgb(11 26 22 / 0.48) 0%,
+    rgb(11 26 22 / 0) 32%,
+    rgb(11 26 22 / 0) 56%,
+    rgb(11 26 22 / 0.72) 100%
+  );
+  --gradient-low-tide: linear-gradient(180deg, var(--color-limestone-50) 0%, var(--color-limestone-100) 100%);
+
+  /* ── Over photographs and dark bands ─────────────── */
+  /* The photograph is the surface; smoked glass carries the information. */
+  --color-text-on-photo: var(--color-limestone-50);
+  --color-text-on-photo-secondary: rgb(246 244 239 / 0.78);
+  --color-text-on-photo-tertiary: rgb(246 244 239 / 0.62);
+  --color-hairline-on-dark: rgb(246 244 239 / 0.14);
+  --color-control-border-on-dark: rgb(246 244 239 / 0.24);
+  --color-glass-bg: rgb(11 26 22 / 0.42);
+  --color-glass-bg-fallback: rgb(11 26 22 / 0.72); /* when backdrop-filter is unsupported */
+  --color-glass-border: rgb(246 244 239 / 0.16);
+  --gradient-glass-sheen: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.12) 0%,
+    rgb(255 255 255 / 0.02) 46%,
+    rgb(255 255 255 / 0) 100%
+  );
+  --gradient-photo-scrim-bottom: linear-gradient(
+    0deg,
+    rgb(11 26 22 / 0.9) 0%,
+    rgb(11 26 22 / 0.63) 28%,
+    rgb(11 26 22 / 0) 62%
+  );
+  --gradient-photo-scrim-top: linear-gradient(180deg, rgb(11 26 22 / 0.72) 0%, rgb(11 26 22 / 0) 26%);
+  --blur-glass: 28px; /* panels, cards, bars; always with saturate(140%) */
+  --blur-chip: 16px; /* chips and small controls over photos */
+
+  /* Listing status dots (on dark and over photos) */
+  --color-status-open: #7fc59b;
+  --color-status-offer: #e3c98a;
+  --color-status-off: #f6f4ef;
+
+  /* Map style (mirrors the Google Maps cloud style) */
+  --color-map-water: #0b2327;
+  --color-map-land: #172b24;
+  --color-map-land-natural: #11261f;
+  --color-map-road-local: #1d3229;
+  --color-map-road-arterial: #2e4237;
+  --color-map-road-highway: #47594c;
+  --color-map-label: #b8bbac;
+
+  /* ── Typography ──────────────────────────────────── */
+  --font-display: "Marcellus", "Optima", Georgia, serif;
+  --font-sans: "Hanken Grotesk", system-ui, sans-serif;
+
+  --font-weight-light: 300; /* Hanken figures at 28 px and above only */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-label: 11px;
+  --leading-label: 16px;
+  --text-xs: 12px;
+  --leading-xs: 18px;
+  --text-sm: 14px;
+  --leading-sm: 22px;
+  --text-base: 16px;
+  --leading-base: 26px;
+  --text-lg: 19px;
+  --leading-lg: 30px;
+  --text-xl: 22px;
+  --leading-xl: 30px;
+  --text-2xl: 28px;
+  --leading-2xl: 36px;
+  --text-3xl: 40px;
+  --leading-3xl: 48px;
+  --text-4xl: 56px;
+  --leading-4xl: 62px;
+  --text-5xl: 72px;
+  --leading-5xl: 76px;
+  --text-6xl: 96px;
+  --leading-6xl: 96px;
+
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-normal: 0em;
+  --tracking-caps: 0.08em;
+  --tracking-label: 0.14em;
+
+  /* ── Space and layout ────────────────────────────── */
+  --spacing-0: 0px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+  --spacing-24: 96px;
+  --spacing-32: 128px;
+  --spacing-40: 160px;
+
+  --spacing-gutter: 24px;
+  --spacing-margin: 48px;
+  --spacing-section: 160px;
+  --spacing-section-mobile: 64px;
+
+  --container-text: 640px;
+  --container-content: 1104px;
+  --container-page: 1344px;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1440px;
+
+  /* ── Shape and depth ─────────────────────────────── */
+  --radius-none: 0px;
+  --radius-xs: 2px; /* buttons, inputs, tags */
+  --radius-sm: 4px; /* glass panel inside a card */
+  --radius-md: 6px; /* cards, photo cards, glass cards */
+  --radius-lg: 8px; /* map site card */
+  --radius-full: 999px; /* chips, pills, round buttons */
+
+  --opacity-disabled: 40%;
+  --opacity-muted: 64%;
+  --opacity-scrim: 56%;
+
+  --shadow-hairline: 0 1px 0 0 rgb(20 32 28 / 0.08);
+  --shadow-popover: 0 12px 32px -8px rgb(11 26 22 / 0.18), 0 2px 6px rgb(11 26 22 / 0.06);
+  --shadow-overlay: 0 32px 64px -16px rgb(11 26 22 / 0.32);
+  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 40px 80px -24px rgb(0 0 0 / 0.55);
+  --shadow-marker: 0 6px 16px rgb(0 0 0 / 0.35);
+
+  /* ── Motion ──────────────────────────────────────── */
+  --duration-instant: 100ms;
+  --duration-quick: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 480ms;
+  --duration-reveal: 900ms;
+  --duration-tide: 1200ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-tide: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --motion-stagger: 80ms;
+  --motion-stagger-max: 6;
+  --motion-distance-sm: 8px;
+  --motion-distance-md: 24px;
+  --motion-distance-lg: 48px;
+  --motion-scale-hover: 1.04;
+  --motion-scale-press: 0.98;
+  --motion-scale-hero-from: 1.08;
+
+  /* ── Component ───────────────────────────────────── */
+  --button-height-sm: 40px;
+  --button-height-md: 48px;
+  --button-height-lg: 56px;
+  --button-padding-x: 24px;
+  --input-height: 52px;
+  --nav-height: 80px;
+  --row-height: 64px;
+  --icon-stroke: 1.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-reveal: 160ms;
+    --duration-tide: 160ms;
+    --motion-distance-sm: 0px;
+    --motion-distance-md: 0px;
+    --motion-distance-lg: 0px;
+    --motion-scale-hover: 1;
+    --motion-scale-hero-from: 1;
+    --motion-stagger: 0ms;
+  }
+}

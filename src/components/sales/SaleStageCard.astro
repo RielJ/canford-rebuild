@@ -1,0 +1,170 @@
+---
+import { ArrowRight, ChevronLeft, ChevronRight } from "@lucide/astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import { roundButtonClass } from "@/components/ui/variants";
+import { countTarget, millionsFigure, pad2 } from "@/lib/format";
+import { disclosedTotalM, priceSlot, type Sale, soldLine } from "@/lib/sales";
+
+/**
+ * The glass sale card of a MO-11 stage (P1 hero): a card at desktop, a bottom sheet below lg.
+ * It renders every sale as stacked slides; the parent `[data-motion~="stage"]` swaps them.
+ * Below lg it is also a `sheet` that swipes down to a 72 px peek.
+ */
+interface Props {
+  sales: Sale[];
+  /** 0-based index rendered as active. */
+  start: number;
+  title: string;
+  class?: string;
+}
+
+const { sales, start, title, class: className } = Astro.props;
+const total = disclosedTotalM(sales);
+const titleId = "sale-stage-title";
+---
+
+<section
+  aria-labelledby={titleId}
+  data-motion="sheet"
+  data-hero-card
+  data-motion-prehide
+  class:list={[
+    "glass flex flex-col overflow-clip rounded-t-[16px] border-b-0 text-limestone-50",
+    "lg:w-[368px] lg:rounded-md lg:border-b",
+    className,
+  ]}
+>
+  <div data-sheet-handle class="flex flex-col">
+    <button
+      type="button"
+      data-sheet-toggle
+      aria-expanded="true"
+      aria-label="Show or hide the sale"
+      class="flex h-6 items-end justify-center lg:hidden"
+    >
+      <span aria-hidden="true" class="h-1 w-9 rounded-full bg-limestone-50/40"></span>
+    </button>
+    <div class="flex items-center justify-between px-5 pt-3 pb-3.5 lg:border-b lg:border-hairline-on-dark lg:px-6 lg:py-4">
+      <h2 id={titleId} class="label-glass text-text-on-photo-tertiary">{title}</h2>
+      <p class="flex items-baseline gap-1.5">
+        <span class="figure text-[20px] leading-6 font-light">
+          $<span data-motion="count-up" data-motion-load data-count-to={countTarget(total)} data-count-duration="tide" data-count-ease="tide"
+            >{millionsFigure(total)}</span
+          >m
+        </span>
+        <span class="label-glass text-text-on-photo-tertiary lg:text-limestone-50/60">disclosed</span>
+      </p>
+    </div>
+  </div>
+
+  <div data-sheet-body>
+    <div>
+      <div
+        data-stage-live
+        aria-live="off"
+        class="flex flex-col gap-3 border-t border-hairline-on-dark px-5 pt-[18px] pb-5 lg:gap-6 lg:border-t-0 lg:px-6 lg:pt-6 lg:pb-[22px]"
+      >
+        <div class="flex items-center justify-between">
+          <p class="figure flex items-baseline gap-2 text-sm leading-xs font-light lg:gap-2.5">
+            <span class="sr-only">Sale</span>
+            <span class="text-brass-100" data-stage-current>{pad2(start + 1)}</span>
+            <span aria-hidden="true" class="h-px w-5 bg-brass-100/50"></span>
+            <span class="sr-only">of</span>
+            <span class="text-text-on-photo-tertiary">{pad2(sales.length)}</span>
+          </p>
+          <div class="stage-stack justify-items-end">
+            {
+              sales.map((sale, i) => (
+                <p data-stage-slide={i} data-active={i === start ? "" : undefined} class="flex items-center gap-2">
+                  <StatusDot tone="sold" />
+                  <span class="label-glass text-brass-100">{soldLine(sale)}</span>
+                </p>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="stage-stack">
+          {
+            sales.map((sale, i) => {
+              const slot = priceSlot(sale);
+              return (
+                <div
+                  data-stage-slide={i}
+                  data-active={i === start ? "" : undefined}
+                  class="flex items-end justify-between gap-3"
+                >
+                  <div class="flex min-w-0 flex-1 flex-col gap-1.5 lg:gap-1">
+                    <h3 class="font-display text-[26px] leading-[30px]">{sale.data.name}</h3>
+                    <p class="text-[13px] leading-xs text-text-on-photo-tertiary">
+                      {sale.data.suburb} · {sale.data.type}
+                    </p>
+                  </div>
+                  {slot.kind === "price" ? (
+                    <p class="figure shrink-0 text-[36px] leading-10 font-light lg:text-3xl lg:leading-[44px] lg:tracking-[-0.03em]">
+                      <span class="sr-only">{slot.label}: </span>$<span data-count-to={slot.countTo}>{slot.figure}</span>m
+                    </p>
+                  ) : (
+                    <p class="flex shrink-0 flex-col items-end gap-1 text-right">
+                      <span class="figure text-xl leading-xl font-light">{slot.value}</span>
+                      <span class="label-glass text-text-on-photo-tertiary">{slot.label}</span>
+                    </p>
+                  )}
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+
+      <div
+        class="flex items-center justify-between border-t border-hairline-on-dark pt-1.5 pr-3 pb-4 pl-5 lg:bg-canford-950/18 lg:py-3 lg:pr-4 lg:pl-6"
+      >
+        <div class="stage-stack">
+          {
+            sales.map((sale, i) => (
+              <a
+                data-stage-slide={i}
+                data-active={i === start ? "" : undefined}
+                href={`/track-record#sale-${sale.id}`}
+                class="group/link flex h-11 items-center gap-2 text-sm leading-5 font-medium lg:h-auto lg:gap-2.5"
+              >
+                Read how it sold<span class="sr-only">: {sale.data.name}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  class="size-3.5 transition-transform duration-(--duration-quick) ease-standard group-hover/link:translate-x-0.5 lg:size-4 lg:text-brass-100"
+                  stroke-width={1.5}
+                />
+              </a>
+            ))
+          }
+        </div>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            data-stage-prev
+            aria-label="Previous sale"
+            class={roundButtonClass({ size: "md", className: "lg:size-10" })}
+          >
+            <ChevronLeft aria-hidden="true" class="size-4 lg:size-3.5" stroke-width={1.4} />
+          </button>
+          <button
+            type="button"
+            data-stage-next
+            aria-label="Next sale"
+            class={roundButtonClass({ size: "md", className: "lg:size-10" })}
+          >
+            <ChevronRight aria-hidden="true" class="size-4 lg:size-3.5" stroke-width={1.4} />
+          </button>
+        </div>
+      </div>
+
+      <div aria-hidden="true" class="hidden h-0.5 bg-hairline-on-dark lg:flex">
+        <span
+          data-stage-progress
+          class="h-full w-full origin-left bg-brass-100"
+          style={`transform:scaleX(${(start + 1) / sales.length})`}></span>
+      </div>
+    </div>
+  </div>
+</section>

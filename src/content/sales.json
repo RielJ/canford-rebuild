@@ -1,0 +1,119 @@
+[
+  {
+    "id": "01",
+    "name": "Surfers Royale",
+    "location": "7 Northcliffe Terrace, Surfers Paradise",
+    "suburb": "Surfers Paradise",
+    "type": "Beachfront site",
+    "priceM": 45,
+    "land": { "value": 2251, "unit": "m2" },
+    "coords": { "lat": -28.011, "lng": 153.4322 },
+    "pin": { "x": 50, "y": 57.2, "hangLeft": true },
+    "blurb": "A 2,251 m² beachfront resort, sold for redevelopment as a 38-level tower of 108 residences.",
+    "stats": [{ "value": "38", "label": "Levels planned" }, { "value": "108", "label": "Residences" }],
+    "photo": "../assets/canford/beachfront-tower.jpg",
+    "example": {
+      "placeholder": true,
+      "soldOn": "2018-11-02",
+      "campaignDays": 42,
+      "buyer": "Offshore developer",
+      "photoChosen": false
+    }
+  },
+  {
+    "id": "02",
+    "name": "50 Cavill Avenue",
+    "location": "Surfers Paradise, with Seabank, Southport",
+    "suburb": "Surfers Paradise",
+    "type": "Office towers · EOI",
+    "priceM": 48.75,
+    "coords": { "lat": -27.999, "lng": 153.4283 },
+    "pin": { "x": 26.9, "y": 45 },
+    "photo": "../assets/canford/parcel-surfers.jpg",
+    "example": {
+      "placeholder": true,
+      "soldOn": "2019-04-05",
+      "campaignDays": 63,
+      "buyer": "Domestic fund",
+      "landM2": 3120,
+      "photoChosen": true
+    }
+  },
+  {
+    "id": "03",
+    "name": "Shore, Dolphins & Pitstop",
+    "location": "126 The Esplanade, Surfers Paradise",
+    "suburb": "Surfers Paradise",
+    "type": "Beachfront, two parcels",
+    "method": "Collective sale",
+    "priceM": 67.3,
+    "coords": { "lat": -28.006, "lng": 153.4318 },
+    "pin": { "x": 35.3, "y": 42.2 },
+    "photo": "../assets/canford/parcel-beachfront.jpg",
+    "example": {
+      "placeholder": true,
+      "soldOn": "2021-06-01",
+      "campaignDays": 48,
+      "buyer": "National developer",
+      "landM2": 3844,
+      "photoChosen": true
+    }
+  },
+  {
+    "id": "04",
+    "name": "107 Stanhill Drive",
+    "location": "Nerang River, Surfers Paradise",
+    "suburb": "Surfers Paradise",
+    "type": "Riverfront redevelopment",
+    "land": { "value": 1710, "unit": "m2" },
+    "undisclosed": { "value": "1,710 m²", "label": "Land area" },
+    "coords": { "lat": -27.993, "lng": 153.4195 },
+    "pin": { "x": 20.8, "y": 39.2 },
+    "photo": "../assets/canford/parcel-riverside.jpg",
+    "example": {
+      "placeholder": true,
+      "soldOn": "2022-03-03",
+      "campaignDays": 35,
+      "buyer": "Local developer",
+      "photoChosen": true
+    }
+  },
+  {
+    "id": "05",
+    "name": "Jewel",
+    "location": "36 Old Burleigh Road, Surfers Paradise",
+    "suburb": "Surfers Paradise",
+    "type": "Residences & penthouses",
+    "undisclosed": { "value": "Beachfront", "label": "Price undisclosed" },
+    "coords": { "lat": -27.989, "lng": 153.43 },
+    "pin": { "x": 78.5, "y": 20.6, "mobile": false },
+    "photo": "../assets/canford/coast-dawn.jpg",
+    "example": {
+      "placeholder": true,
+      "soldOn": "2023-08-04",
+      "campaignDays": 56,
+      "buyer": "Private developer",
+      "landM2": 5900,
+      "photoChosen": true
+    }
+  },
+  {
+    "id": "06",
+    "name": "Ruffles Lodge",
+    "location": "423 Ruffles Road, Willow Vale",
+    "suburb": "Willow Vale",
+    "type": "Wellness retreat",
+    "land": { "value": 74.21, "unit": "ha" },
+    "undisclosed": { "value": "74.21 ha", "label": "Gated estate" },
+    "coords": { "lat": -27.847, "lng": 153.26 },
+    "pin": { "x": 27.8, "y": 19.6, "label": "Willow Vale", "stem": "short", "mobile": false },
+    "photo": "../assets/canford/coast-aerial.jpg",
+    "example": {
+      "placeholder": true,
+      "soldOn": "2024-02-06",
+      "campaignDays": 77,
+      "buyer": "Private buyer",
+      "photoChosen": true
+    }
+  }
+]

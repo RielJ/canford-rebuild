@@ -1,0 +1,128 @@
+---
+import MobileMenu from "@/components/islands/MobileMenu";
+import Wordmark from "@/components/ui/Wordmark.astro";
+import { isCurrent, NAV, OFFICE } from "@/lib/site";
+
+/**
+ * DS 07 · Navigation, DS 07 · Header over photo. Transparent over a photo hero (`overlay`),
+ * limestone bar once scrolled (MO-01, colours below keyed on [data-state]).
+ */
+type Props = { overlay?: boolean };
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<header
+  class="site-header fixed inset-x-0 top-0 z-50"
+  data-motion="header-state"
+  data-overlay={String(overlay)}
+  data-state={overlay ? "top" : "solid"}
+>
+  <div
+    class="grid h-16 grid-cols-[1fr_auto] items-center border-b border-(--hdr-line) px-5 lg:h-nav lg:grid-cols-[1fr_auto_1fr] lg:px-12"
+  >
+    <Wordmark class="justify-self-start text-(--hdr-strong)" />
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex gap-8">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(path, item.href) ? "page" : undefined}
+                class="nav-link relative block py-1 text-[15px] leading-sm text-(--hdr-fg) transition-colors duration-(--duration-quick) ease-standard hover:text-(--hdr-strong) aria-[current=page]:text-(--hdr-strong)"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden items-center justify-self-end gap-6 lg:flex">
+      <button
+        type="button"
+        class="figure text-sm leading-5 text-(--hdr-fg) transition-colors duration-(--duration-quick) hover:text-(--hdr-strong)"
+        data-demo="call"
+        data-demo-detail={OFFICE.phone}
+      >
+        {OFFICE.phone}
+      </button>
+      <a
+        href="/appraisal"
+        class="inline-flex h-btn-sm items-center rounded-xs bg-(--hdr-btn-bg) px-5 text-sm leading-5 font-medium text-(--hdr-btn-fg) transition-[background-color,color,scale] duration-(--duration-quick) ease-standard hover:bg-(--hdr-btn-hover) active:scale-(--motion-scale-press)"
+      >
+        Book an appraisal
+      </a>
+    </div>
+
+    <div class="justify-self-end lg:hidden">
+      <MobileMenu client:load path={path} />
+    </div>
+  </div>
+</header>
+
+<style is:global>
+  .site-header {
+    --hdr-fg: var(--color-text-secondary);
+    --hdr-strong: var(--color-text);
+    --hdr-line: var(--color-border);
+    --hdr-btn-bg: var(--color-action);
+    --hdr-btn-fg: var(--color-action-text);
+    --hdr-btn-hover: var(--color-action-hover);
+    color: var(--hdr-strong);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      backdrop-filter var(--duration-base) var(--ease-standard);
+  }
+
+  /* MO-01: limestone bar at 92 % with a 12 px blur once scrolled. */
+  .site-header[data-state="solid"] {
+    background-color: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .site-header[data-state="top"] {
+    --hdr-fg: var(--color-text-on-photo-secondary);
+    --hdr-strong: var(--color-text-on-photo);
+    --hdr-line: var(--color-border-inverse);
+    --hdr-btn-bg: var(--color-limestone-50);
+    --hdr-btn-fg: var(--color-canford-900);
+    --hdr-btn-hover: var(--color-limestone-100);
+  }
+
+  .site-header[data-state="top"] :focus-visible {
+    outline-color: var(--color-focus-inverse);
+    box-shadow: 0 0 0 2px var(--color-canford-950);
+  }
+
+  /* Active and hovered nav item carry a 1 px rule that draws from the left. */
+  .site-header .nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  .site-header .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) {
+    .site-header .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-header .nav-link::after {
+      transition: none;
+    }
+  }
+</style>

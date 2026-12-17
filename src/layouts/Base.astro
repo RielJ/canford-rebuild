@@ -1,0 +1,76 @@
+---
+import marcellusUrl from "@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url";
+import hankenUrl from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
+import { ClientRouter } from "astro:transitions";
+import DemoToaster from "@/components/islands/DemoToaster";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import "@/styles/global.css";
+
+type Props = {
+  title: string;
+  description: string;
+  /** Header sits transparent over a photo hero (MO-01). */
+  overlayHeader?: boolean;
+  /** Mobile pages with a sticky CTA bar reserve room for it. */
+  class?: string;
+};
+
+const { title, description, overlayHeader = false, class: className } = Astro.props;
+const fullTitle = title === "Canford" ? "Canford Estate Agents · Gold Coast development sites" : `${title} · Canford`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <!-- theme-color mirrors --color-canford-950; a meta tag cannot read a custom property. -->
+    <meta name="theme-color" content="#0b1a16" />
+    <meta name="robots" content="noindex" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={hankenUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={marcellusUrl} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Pre-hide [data-motion-prehide] only when motion will run; CSS reveals it after 2.5 s regardless.
+      (() => {
+        const m = window.matchMedia("(prefers-reduced-motion: no-preference)");
+        const mark = () => m.matches && document.documentElement.classList.add("has-motion");
+        mark();
+        document.addEventListener("astro:after-swap", mark);
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class:list={["min-h-dvh", className]}>
+    <a
+      href="#main"
+      class="fixed top-2 left-2 z-100 -translate-y-24 rounded-xs bg-action px-4 py-3 text-sm font-medium text-action-text focus-visible:translate-y-0"
+    >
+      Skip to content
+    </a>
+    <Header overlay={overlayHeader} />
+    <main id="main" tabindex="-1" class:list={[!overlayHeader && "pt-16 lg:pt-nav", "outline-none"]}>
+      <slot />
+    </main>
+    <Footer />
+    <DemoToaster client:load transition:persist="demo-toaster" />
+    <script>
+      import { delegateDemoClicks } from "@/lib/demo";
+      import { delegateDemoForms } from "@/lib/demoForm";
+      import { initMotion, killMotion } from "@/motion";
+
+      delegateDemoClicks();
+      delegateDemoForms();
+      document.addEventListener("astro:page-load", () => initMotion());
+      document.addEventListener("astro:before-swap", () => killMotion());
+    </script>
+  </body>
+</html>
