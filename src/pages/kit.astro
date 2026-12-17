@@ -1,0 +1,20 @@
+---
+/**
+ * Hidden component kit (prompt slice 2): every shared component and state from DS 07 and 08,
+ * to compare against those frames. Not linked from the site; the whole demo is noindex.
+ * Each section file is owned by one kit package, so parallel work never edits this page.
+ */
+import Controls from "@/kit/Controls.astro";
+import Data from "@/kit/Data.astro";
+import Sections from "@/kit/Sections.astro";
+import Base from "@/layouts/Base.astro";
+---
+
+<Base title="Kit" description="Component kit">
+  <div class="pt-8">
+    <h1 class="px-5 font-display text-4xl leading-4xl lg:px-12">Kit</h1>
+    <Controls />
+    <Sections />
+    <Data />
+  </div>
+</Base>

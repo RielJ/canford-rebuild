@@ -12,9 +12,12 @@ import type { Sale } from "@/lib/sales";
  * swaps sale (MO-11). Desktop: copy bottom-left, card bottom-right, autoplay 6 s with a brass
  * rail. Below lg: copy under the pins and the card as a bottom sheet, no autoplay.
  *
- * Motion (P1 comments + DS 09 storyboard, once per session): MO-02 settle, MO-03 line-rise,
- * MO-09 drift on the photo and pins together, MO-21 pins drop at 700 ms / 80 ms stagger,
- * pin 03 activates and autoplay starts at 1440 ms, MO-08 the total counts over `tide`.
+ * Motion: P1 comments plus the DS 09 "The coast settles" timeline (1XH-0), once per session,
+ * ms from load: photo 1.08 → 1 at 0 (MO-02, tide · settle); headline rises 24 px + fade at 150
+ * (reveal · settle); pins drop 01 → 06 from 400, 80 apart (MO-21, base); card rises at 900
+ * (slow); pin 03 activates and the 6 s autoplay starts at 1380. MO-09 drifts photo and pins
+ * together; MO-08 counts the total over `tide`. Reduced: at rest, autoplay off until the
+ * visitor navigates. No survey line or lot tag. Other photo heroes run MO-02 alone.
  */
 interface Props {
   sales: Sale[];
@@ -35,7 +38,8 @@ const { sales, openCount, start = 2 } = Astro.props;
   data-stage-start={start}
   data-stage-autoplay="6000"
   data-stage-autoplay-media="(min-width: 1024px)"
-  data-stage-arm="1440"
+  data-stage-arm="1380"
+  data-settle-card-at="900"
 >
   {/* Photo and pins share one plane geometry, so a pin stays on its site through drift and any
       crop. .hero-plane places the plane; its child drifts (GSAP owns the child's transform). */}
@@ -66,7 +70,7 @@ const { sales, openCount, start = 2 } = Astro.props;
       aria-label="Sales on the photo"
       data-motion="drift marker-drop"
       data-motion-drift="hero"
-      data-motion-delay="700"
+      data-motion-delay="400"
       data-motion-stagger="80"
     >
       {
@@ -82,7 +86,12 @@ const { sales, openCount, start = 2 } = Astro.props;
   <div
     class="relative flex flex-col gap-16 px-5 lg:absolute lg:inset-x-12 lg:bottom-14 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:px-0"
   >
-    <div class="flex min-w-0 flex-col lg:max-w-[760px] lg:flex-1" data-motion="line-rise" data-motion-load>
+    <div class="flex min-w-0 flex-col lg:max-w-[760px] lg:flex-1"
+      data-motion="line-rise"
+      data-motion-load
+      data-line-rise="lift"
+      data-motion-delay="150"
+    >
       <p data-follow class="label-caps text-text-on-photo-secondary lg:text-brass-100 lg:font-normal">
         <span class="lg:hidden">Sites</span><span class="max-lg:hidden">Development sites</span> · Collective sales · Gold
         Coast

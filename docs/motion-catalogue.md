@@ -26,3 +26,23 @@ Source: Pinion file 01MA2QFES66TN6EQK0K6BNFZQ0, node 1V9-0. Each section comment
 | MO-20 | live-status    | Countdown, open-now dot, active marker     | Every second, or on status change                     | Changed digits roll (yPercent 0 → −100, new 100 → 0). Status dot pulse ring, 2.4 s: the only loop, paused off-screen.                  | base · settle     | Static, no pulse |
 | MO-21 | map            | Opportunities, track record, location      | Map load, marker hover or select                      | Markers drop in, stagger 40 ms. Hover: scale 1.12 + glass tooltip. Select: brass pill, one pulse, panTo, card swaps (MO-11).           | base · settle     | Jump, no pan     |
 | MO-22 | shared-element | Gallery, card → site detail                | Open                                                  | The photo morphs into its next position (Flip or View Transitions); everything else crossfades.                                        | slow · tide       | Crossfade        |
+
+## Signature moment: "The coast settles" (DS 09, frame 1XH-0)
+
+Home hero only. Other photo heroes run MO-02 alone. It plays once per session, and the nav and both
+buttons work from 0 ms.
+
+| Start (ms) | Element           | Motion                                                 | Timing                    |
+| ---------- | ----------------- | ------------------------------------------------------ | ------------------------- |
+| 0          | Photo             | scale 1.08 → 1 (MO-02)                                 | tide (1200) · ease settle |
+| 150        | Headline          | rises 24 px and fades, as one block (not masked lines) | reveal (900) · settle     |
+| 400        | Sale pins 01 → 06 | drop in, 80 ms apart (MO-21)                           | base (240) each           |
+| 900        | Sale card         | rises                                                  | slow (480)                |
+| 1380       | Pin 03            | activates; the 6 s autoplay starts                     | quick (160)               |
+
+There is no survey boundary line and no lot tag. With reduced motion, the hero loads at rest and
+autoplay stays off until the visitor navigates.
+
+In code: `data-settle-card-at="900"` on the hero (`heroSettle`),
+`data-line-rise="lift"` and `data-motion-delay="150"` on the copy (`lineRise`), `data-motion-delay="400"`
+and `data-motion-stagger="80"` on the pins (`markerDrop`), and `data-stage-arm="1380"` (`stage`).

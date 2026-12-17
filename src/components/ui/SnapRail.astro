@@ -1,0 +1,65 @@
+---
+/**
+ * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
+ * optional props only.
+ *
+ * Card rail (MO-17). Mobile: CSS scroll-snap, one card plus a `peek` (24 px default; P8 40 px)
+ * and a progress rule. Desktop: prev / next buttons and arrow keys; drag is attached by
+ * kit-controls via `data-motion="drag-rail"`. Children are the cards; each direct child of the
+ * slot becomes a snap item (the component wraps nothing, so pass <li>-free cards).
+ */
+interface Props {
+  /** Accessible name of the list. */
+  label: string;
+  /** Card width on desktop, a CSS length (e.g. "416px"). Mobile uses the full width minus peek. */
+  itemWidth?: string;
+  peek?: 24 | 40;
+  tone?: "light" | "dark";
+  /** Show prev / next buttons (desktop). */
+  controls?: boolean;
+  /** Desktop cursor-following "Drag" disc (P1 Open now only). */
+  dragCursor?: boolean;
+  class?: string;
+}
+
+const {
+  label,
+  itemWidth = "416px",
+  peek = 24,
+  tone = "light",
+  controls = true,
+  dragCursor = false,
+  class: className,
+} = Astro.props;
+---
+
+<div
+  class:list={["snap-rail relative", className]}
+  style={`--rail-item:${itemWidth};--rail-peek:${peek}px`}
+  data-motion="drag-rail"
+  data-rail-tone={tone}
+  data-rail-cursor={dragCursor ? "" : undefined}
+>
+  <div
+    role="list"
+    aria-label={label}
+    tabindex="0"
+    class="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] lg:gap-6 [&>*]:shrink-0 [&>*]:snap-start"
+    data-rail-track
+  >
+    <slot />
+  </div>
+  <div class="mt-6 flex items-center gap-6">
+    <div aria-hidden="true" class="h-px flex-1 bg-current/20">
+      <div class="h-px origin-left bg-current" data-rail-progress></div>
+    </div>
+    {
+      controls && (
+        <div class="flex gap-2 max-lg:hidden">
+          <button type="button" data-rail-prev aria-label="Previous">‹</button>
+          <button type="button" data-rail-next aria-label="Next">›</button>
+        </div>
+      )
+    }
+  </div>
+</div>

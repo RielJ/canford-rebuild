@@ -55,13 +55,14 @@ export const stage: Recipe = (root, { reduced, atRest }) => {
   const count = indices.size;
   if (count < 2) return;
 
-  const period = reduced ? 0 : Number(root.dataset.stageAutoplay ?? 0);
+  const period = Number(root.dataset.stageAutoplay ?? 0);
   const progress = root.querySelectorAll<HTMLElement>("[data-stage-progress]");
   const live = root.querySelector<HTMLElement>("[data-stage-live]");
   let index = Number(root.dataset.stageStart ?? 0);
   let fill: gsap.core.Tween | undefined;
   let timer: gsap.core.Tween | undefined;
-  const pauses = new Set<string>();
+  // Reduced motion: autoplay stays off until the visitor navigates (DS 09 1XH-0).
+  const pauses = new Set<string>(reduced ? ["reduced"] : []);
   const armMs = reduced || atRest ? 0 : Number(root.dataset.stageArm ?? 0);
   let arm: gsap.core.Tween | undefined;
 
@@ -165,6 +166,7 @@ export const stage: Recipe = (root, { reduced, atRest }) => {
     const from = index;
     index = to;
     arm?.kill(); // a visitor choice during the load moment ends it
+    if (opts.user) pauses.delete("reduced");
     if (live) live.setAttribute("aria-live", opts.user ? "polite" : "off");
     setStatic();
     if (!reduced) {

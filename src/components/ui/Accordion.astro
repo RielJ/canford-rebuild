@@ -1,0 +1,47 @@
+---
+/**
+ * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
+ * optional props only.
+ *
+ * Disclosure list (FAQ, planning, ledger rows on mobile). Native <details>, so it works without
+ * script. `single` keeps one open at a time (the `name` attribute groups them). MO-18 disclose
+ * (grid rows 0fr → 1fr) is attached by kit-controls via `data-motion="disclose"`.
+ * Item bodies are named slots: `<Fragment slot="item-0">…</Fragment>`.
+ */
+interface Props {
+  items: Array<{ title: string; id?: string }>;
+  /** Index open on load. */
+  open?: number;
+  single?: boolean;
+  tone?: "light" | "dark";
+  class?: string;
+}
+
+const { items, open, single = true, tone = "light", class: className } = Astro.props;
+const group = `acc-${Math.random().toString(36).slice(2, 8)}`;
+const bodies = await Promise.all(items.map((_, i) => Astro.slots.render(`item-${i}`)));
+---
+
+<div
+  class:list={["border-t", tone === "dark" ? "border-border-on-dark" : "border-border", className]}
+  data-motion="disclose"
+>
+  {
+    items.map((item, i) => (
+      <details
+        id={item.id}
+        name={single ? group : undefined}
+        open={open === i}
+        class:list={["group border-b", tone === "dark" ? "border-border-on-dark" : "border-border"]}
+      >
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg leading-7 [&::-webkit-details-marker]:hidden">
+          {item.title}
+          <span aria-hidden="true" class="text-xl transition-transform duration-(--duration-base) group-open:rotate-45">
+            +
+          </span>
+        </summary>
+        <div class="pb-6" data-disclose-body set:html={bodies[i]} />
+      </details>
+    ))
+  }
+</div>

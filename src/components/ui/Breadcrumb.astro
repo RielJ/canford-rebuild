@@ -1,0 +1,41 @@
+---
+/**
+ * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
+ * optional props only.
+ *
+ * Breadcrumb in a hero ("Home / Contact"). The last item is the current page (no href).
+ */
+interface Props {
+  items: Array<{ label: string; href?: string }>;
+  tone?: "photo" | "light";
+  class?: string;
+}
+
+const { items, tone = "photo", class: className } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class={className}>
+  <ol
+    class:list={[
+      "flex flex-wrap items-center gap-2 text-[13px] leading-xs",
+      tone === "photo" ? "text-text-on-photo-tertiary" : "text-text-secondary",
+    ]}
+  >
+    {
+      items.map((item, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {item.href ? (
+            <a href={item.href} class="underline-offset-4 hover:underline">
+              {item.label}
+            </a>
+          ) : (
+            <span aria-current="page" class={tone === "photo" ? "text-text-on-photo" : "text-text"}>
+              {item.label}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

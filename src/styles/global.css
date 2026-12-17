@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./fonts.css";
 @import "./tokens.css";
+/* Per-package style files: each kit package owns one, so parallel work never edits this file. */
+@import "./kit/controls.css";
+@import "./kit/sections.css";
+@import "./kit/data.css";
 
 /*
  * Tailwind reads the Tidemark tokens; it never owns a value.

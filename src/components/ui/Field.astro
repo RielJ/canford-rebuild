@@ -1,0 +1,72 @@
+---
+/**
+ * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
+ * optional props only. MO-19 form states attach to the wrapper (`data-field`).
+ *
+ * DS 07 text field with label, hint and error. `tone="dark"` for glass forms over photos.
+ * Inputs are 16 px so iOS does not zoom.
+ */
+import { errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/variants";
+
+interface Props {
+  label: string;
+  name: string;
+  type?: "text" | "email" | "tel" | "number" | "search" | "url";
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  autocomplete?: string;
+  inputmode?: "text" | "email" | "tel" | "numeric" | "decimal" | "search" | "url";
+  tone?: "light" | "dark";
+  size?: "md" | "compact";
+  /** Visually hide the label (it stays for screen readers). */
+  hideLabel?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  label,
+  name,
+  type = "text",
+  value,
+  placeholder,
+  hint,
+  error,
+  required = false,
+  autocomplete,
+  inputmode,
+  tone = "light",
+  size = "md",
+  hideLabel = false,
+  id = `f-${name}`,
+  class: className,
+} = Astro.props;
+const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+---
+
+<div class:list={["flex flex-col gap-2", className]} data-field>
+  <label
+    for={id}
+    class:list={[labelClass, tone === "dark" && "text-text-on-photo-secondary", hideLabel && "sr-only"]}
+  >
+    {label}
+  </label>
+  <input
+    id={id}
+    name={name}
+    type={type}
+    value={value}
+    placeholder={placeholder}
+    required={required}
+    autocomplete={autocomplete}
+    inputmode={inputmode}
+    aria-invalid={error ? "true" : undefined}
+    aria-describedby={describedBy}
+    class={fieldClass({ tone, size })}
+  />
+  {hint && <p id={`${id}-hint`} class={hintClass}>{hint}</p>}
+  {error && <p id={`${id}-error`} class={errorClass}>{error}</p>}
+</div>

@@ -8,6 +8,8 @@ import { type Recipe, unhide } from "./types";
  * (already played this session): shown as is.
  *
  * Markup: [data-hero-photo] (scaled), [data-hero-scrim] (any number), [data-hero-card].
+ * Option on the hero: `data-settle-card-at` (ms, default 800). The home hero's signature
+ * moment (DS 09 1XH-0) raises the card at 900.
  */
 export const heroSettle: Recipe = (hero, { reduced, atRest }) => {
   const photo = hero.querySelector<HTMLElement>("[data-hero-photo]");
@@ -26,6 +28,8 @@ export const heroSettle: Recipe = (hero, { reduced, atRest }) => {
     getComputedStyle(document.documentElement).getPropertyValue("--motion-scale-hero-from"),
   );
 
+  const cardAt = Number(hero.dataset.settleCardAt ?? 800) / 1000;
+
   const tl = gsap.timeline();
   if (photo) {
     tl.fromTo(
@@ -38,7 +42,7 @@ export const heroSettle: Recipe = (hero, { reduced, atRest }) => {
   if (scrims.length) tl.from(scrims, { autoAlpha: 0, duration: 0.6, ease: "none" }, 0);
   if (cards.length) {
     // DS 09 storyboard: the sale card rises over `slow` (480 ms).
-    tl.from(cards, { y: 24, autoAlpha: 0, duration: dur("slow"), ease: ease("settle") }, 0.8);
+    tl.from(cards, { y: 24, autoAlpha: 0, duration: dur("slow"), ease: ease("settle") }, cardAt);
   }
   return;
 };

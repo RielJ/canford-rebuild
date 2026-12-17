@@ -9,6 +9,9 @@ import { lineRise } from "./lineRise";
 import { livePulse } from "./livePulse";
 import { lotFill } from "./lotFill";
 import { markerDrop } from "./markerDrop";
+import { recipes as controlsRecipes } from "./registry/controls";
+import { recipes as dataRecipes } from "./registry/data";
+import { recipes as sectionsRecipes } from "./registry/sections";
 import { reveal } from "./reveal";
 import { ruleDraw } from "./ruleDraw";
 import { sheet } from "./sheet";
@@ -35,6 +38,9 @@ const RECIPES = {
   "live-pulse": livePulse, // MO-20
   "marker-drop": markerDrop, // MO-21
   sheet, // bottom sheet (P1 hero, mobile)
+  ...controlsRecipes,
+  ...sectionsRecipes,
+  ...dataRecipes,
 } satisfies Record<string, Recipe>;
 
 export type RecipeName = keyof typeof RECIPES;

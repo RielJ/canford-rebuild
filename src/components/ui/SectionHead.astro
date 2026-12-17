@@ -1,0 +1,64 @@
+---
+/**
+ * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
+ * optional props only.
+ *
+ * Section heading block: eyebrow, H2 (MO-03 line-rise), intro and an optional text link.
+ * `tone` is the surface it sits on: `light` (limestone) or `dark` (ink or a photo).
+ */
+import { buttonClass } from "@/components/ui/variants";
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  link?: { href: string; label: string };
+  tone?: "light" | "dark";
+  /** Heading level; default 2. */
+  level?: 2 | 3;
+  id?: string;
+  class?: string;
+}
+
+const { eyebrow, title, intro, link, tone = "light", level = 2, id, class: className } = Astro.props;
+const H = level === 3 ? "h3" : "h2";
+---
+
+<div
+  class:list={["flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between", className]}
+  data-motion="line-rise"
+>
+  <div class="flex max-w-text flex-col gap-4">
+    {
+      eyebrow && (
+        <p data-follow class:list={["eyebrow", tone === "dark" ? "text-brass-100" : "text-text-secondary"]}>
+          {eyebrow}
+        </p>
+      )
+    }
+    <H id={id} data-split class="font-display text-2xl leading-2xl tracking-snug lg:text-3xl lg:leading-3xl">
+      {title}
+    </H>
+    {
+      intro && (
+        <p
+          data-follow
+          class:list={["text-base leading-6", tone === "dark" ? "text-text-on-photo-secondary" : "text-text-secondary"]}
+        >
+          {intro}
+        </p>
+      )
+    }
+  </div>
+  {
+    link && (
+      <a
+        data-follow
+        href={link.href}
+        class={buttonClass({ variant: tone === "dark" ? "link-inverse" : "link", className: "self-start lg:self-end" })}
+      >
+        {link.label}
+      </a>
+    )
+  }
+</div>
