@@ -37,6 +37,7 @@ ci: check build
 # Use colour tokens (bg-canford-950/78, color-mix(var(--color-…))) and the type steps in
 # tokens.css (text-caption, text-meta, text-body-sm, text-lead, text-title-xs/sm, text-title, text-figure).
 tokens-guard:
+    @for t in $(rg -o '^\s*--(text|leading)-[a-z0-9-]+:' src/styles/tokens.css | tr -d ' :'); do rg -q -- "^\s*$t: var\($t\)" src/styles/global.css || { echo "$t is in tokens.css but not mapped in global.css @theme, so its utility class generates no CSS."; exit 1; }; done
     @! rg -n "#[0-9a-fA-F]{6}\b|rgba?\((11|246|243) |text-\[(10|13|15|17|20|24|26|32)px\]" src/components src/pages src/kit && echo "Tokens only: clean."
 
 # Deploy a preview to Vercel
