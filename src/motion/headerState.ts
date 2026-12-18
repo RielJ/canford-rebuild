@@ -16,6 +16,11 @@ const HIDE_AFTER = 600;
 export const headerState: Recipe = (header, { reduced }) => {
   const overlay = header.dataset.overlay === "true";
   let hidden = false;
+  /*
+   * In-page anchors (#cta-appraisal, …) scroll down by design, which would hide the header
+   * and leave the scroll-padding gap empty. Hold the header in view until that scroll ends.
+   */
+  let holdUntil = window.location.hash ? performance.now() + 1500 : 0;
 
   const setHidden = (next: boolean) => {
     if (next === hidden) return;
@@ -31,7 +36,10 @@ export const headerState: Recipe = (header, { reduced }) => {
   const apply = (y: number, direction: number) => {
     header.dataset.state = !overlay || y > SOLID_AT ? "solid" : "top";
     if (reduced) return;
-    const keepVisible = header.contains(document.activeElement) || document.body.dataset.menuOpen === "true";
+    const keepVisible =
+      performance.now() < holdUntil ||
+      header.contains(document.activeElement) ||
+      document.body.dataset.menuOpen === "true";
     setHidden(!keepVisible && direction > 0 && y > HIDE_AFTER);
   };
 
@@ -46,9 +54,24 @@ export const headerState: Recipe = (header, { reduced }) => {
   const onFocus = () => setHidden(false);
   header.addEventListener("focusin", onFocus);
 
+  const onAnchor = (event: MouseEvent) => {
+    const link = event.target instanceof Element ? event.target.closest("a[href*='#']") : null;
+    if (!(link instanceof HTMLAnchorElement) || link.pathname !== window.location.pathname) return;
+    holdUntil = performance.now() + 1500;
+    setHidden(false);
+  };
+  const onHash = () => {
+    holdUntil = performance.now() + 1500;
+    setHidden(false);
+  };
+  document.addEventListener("click", onAnchor);
+  window.addEventListener("hashchange", onHash);
+
   return () => {
     trigger.kill();
     header.removeEventListener("focusin", onFocus);
+    document.removeEventListener("click", onAnchor);
+    window.removeEventListener("hashchange", onHash);
     gsap.set(header, { clearProps: "transform" });
   };
 };

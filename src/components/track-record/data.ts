@@ -38,19 +38,37 @@ export type Row = {
   days: number;
   buyer: string;
   kind: { value: string; label: string };
+  /** Sale type as the frame writes it ("Beachfront · two parcels"). */
+  typeLabel: string;
+  /** Suburb as the ledger shows it (row 02: "Surfers · Southport"). Filters still use the data suburb. */
+  suburbLabel: string;
   /** Short text on the map pill: the price, else the land area. */
   pillText: string;
   /** What the price slot says when undisclosed: "price private" / "undisclosed". */
   pillNote: string | undefined;
 };
 
+/* PLACEHOLDER: the frame's sale dates (ET5-0 / EO3-0 / ERF-0); sales.json is shared with other pages. */
+const FRAME_SOLD_ON: Record<string, string> = {
+  "01": "2021-06-01",
+  "02": "2018-11-02",
+  "03": "2022-03-03",
+  "04": "2023-08-04",
+  "05": "2019-04-05",
+  "06": "2024-02-06",
+};
+const SUBURB_LABEL: Record<string, string> = { "02": "Surfers · Southport" };
+const soldOnOf = (s: Sale) =>
+  (FRAME_SOLD_ON[s.id] ? new Date(FRAME_SOLD_ON[s.id] as string) : undefined) ?? s.data.example.soldOn;
+
 export function buildRows(sales: Sale[]): Row[] {
-  const years = [...new Set(sales.map((s) => s.data.example.soldOn.getUTCFullYear()))].sort();
+  const years = [...new Set(sales.map((s) => soldOnOf(s).getUTCFullYear()))].sort();
   return sales.map((sale, index) => {
     const { example, land, priceM } = sale.data;
+    const soldOn = soldOnOf(sale);
     const slot = priceSlot(sale);
     const landM2 = example.landM2 ?? (land?.unit === "m2" ? land.value : undefined);
-    const year = example.soldOn.getUTCFullYear();
+    const year = soldOn.getUTCFullYear();
     return {
       id: sale.id,
       number: pad2(index + 1),
@@ -58,7 +76,7 @@ export function buildRows(sales: Sale[]): Row[] {
       sale,
       name: sale.data.name,
       slot,
-      soldMonth: `${MONTHS[example.soldOn.getUTCMonth()]} ${year}`,
+      soldMonth: `${MONTHS[soldOn.getUTCMonth()]} ${year}`,
       year,
       yearRank: years.indexOf(year),
       land: land ? formatLand(land) : landM2 ? `${nf.format(landM2)} m²` : undefined,
@@ -67,6 +85,8 @@ export function buildRows(sales: Sale[]): Row[] {
         priceM !== undefined && landM2 ? `$${nf.format(Math.round((priceM * 1e6) / landM2))}` : undefined,
       days: example.campaignDays,
       buyer: example.buyer,
+      typeLabel: sale.data.type.replace(", ", " · "),
+      suburbLabel: SUBURB_LABEL[sale.id] ?? sale.data.suburb,
       kind: KIND_BY_ID[sale.id] ?? { value: "other", label: sale.data.type },
       pillText: slot.kind === "price" ? slot.value : sale.data.land ? formatLand(sale.data.land) : slot.value,
       pillNote:

@@ -7,7 +7,8 @@ import parcelSurfers from "@/assets/canford/parcel-surfers.jpg";
 import SectionHead from "@/components/ui/SectionHead.astro";
 
 /**
- * P1 "What we sell" (8VO-0 / KAT-0). Three service rows on hairline rules.
+ * P1 v2 "What we sell" (T1B-0 / TL5-0), on canford-950 so the dark run from the hero to the case
+ * study is one colour. Three service rows on hairline rules.
  * Motion: MO-03 line-rise (SectionHead), MO-06 rule-draw (each row's top rule, the last rule
  * closes the list), MO-16 hover-preview (fine pointers: a photo follows the pointer). Phones:
  * rows rise with MO-04 at 80 ms, no row hover. Reduced: at rest.
@@ -34,16 +35,21 @@ const services = [
 const previews = await Promise.all(services.map((s) => getImage({ src: s.photo, width: 576, format: "webp" })));
 ---
 
-<section data-what-we-sell class="bg-bg px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="what-we-sell">
+<section
+  data-what-we-sell
+  class="bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:px-margin lg:py-section"
+  aria-labelledby="what-we-sell"
+>
   <div class="mx-auto flex max-w-page flex-col gap-16 lg:gap-24">
     <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
       <SectionHead
         id="what-we-sell"
+        tone="dark"
         eyebrow="What we sell"
         title="One agency for the land the Gold Coast is built on."
-        class="max-w-[920px]"
+        class="max-w-[960px] lg:[&>div]:max-w-[920px] lg:[&_h2]:text-5xl lg:[&_h2]:leading-[78px] [&_h2]:text-figure [&_h2]:leading-2xl"
       />
-      <p class="max-w-[360px] pb-2.5 text-lead leading-7 text-text-secondary">
+      <p class="max-w-[360px] text-body-sm leading-6 text-canford-200 lg:pb-2.5 lg:text-lead lg:leading-7">
         Since 1985 Roland Evans has sold sites from Coolangatta to Coomera. Every campaign starts with the planning
         facts, then the price.
       </p>
@@ -55,33 +61,33 @@ const previews = await Promise.all(services.map((s) => getImage({ src: s.photo, 
           <li
             data-preview-src={previews[i]?.src}
             data-reveal
-            class="group relative flex items-start gap-4 py-6 lg:items-center lg:gap-0 lg:py-9"
+            class="group relative flex items-start gap-3.5 py-5 lg:items-center lg:gap-0 lg:py-9"
           >
-            <span data-rule aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-border-ink" />
+            <span data-rule aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-limestone-50/24" />
             <span
               data-rule-text
-              class="w-[22px] shrink-0 pt-1 text-body-sm leading-5 font-light tracking-snug text-accent tabular-nums lg:w-24 lg:pt-0"
+              class="w-[22px] shrink-0 pt-2 text-body-sm leading-5 font-light tracking-snug text-brass-100 tabular-nums lg:w-24 lg:pt-0"
             >
               {String(i + 1).padStart(2, "0")}
             </span>
-            <div class="flex min-w-0 flex-1 flex-col gap-3 lg:contents">
-              <h3 class="font-display text-title leading-title text-text-heading lg:w-[560px] lg:shrink-0 lg:text-[48px] lg:leading-[56px]">
+            <div class="flex min-w-0 flex-1 flex-col gap-2 lg:contents">
+              <h3 class="font-display text-title leading-title text-limestone-50 lg:w-[560px] lg:shrink-0 lg:text-[48px] lg:leading-[56px]">
                 {s.title}
               </h3>
-              <p class="max-w-[440px] text-base leading-6 text-text-secondary lg:w-[440px] lg:shrink-0">{s.body}</p>
+              <p class="max-w-[440px] text-sm leading-sm text-canford-200 lg:w-[440px] lg:text-base lg:leading-6 lg:shrink-0">{s.body}</p>
             </div>
             <span class="hidden flex-1 lg:block" />
-            {/* Phones: no hover; the dark arrow marks the last-tapped row (KAT-0). */}
+            {/* Phones: no hover; the limestone arrow marks the last-tapped row (TL5-0). */}
             <span
               aria-hidden="true"
-              class="flex size-11 shrink-0 items-center justify-center rounded-full border border-border-ink text-text-heading transition-[background-color,color] duration-(--duration-quick) ease-standard group-hover:bg-canford-900 group-hover:text-limestone-50 group-data-[tapped]:bg-canford-900 group-data-[tapped]:text-limestone-50 lg:size-14"
+              class="flex size-11 shrink-0 items-center justify-center rounded-full border border-limestone-50/24 text-limestone-50 transition-[background-color,color] duration-(--duration-quick) ease-standard group-hover:bg-limestone-50 group-hover:text-canford-900 group-data-[tapped]:bg-limestone-50 group-data-[tapped]:text-canford-900 lg:size-14"
             >
               <ArrowRight class="size-4" stroke-width={1.4} />
             </span>
           </li>
         ))
       }
-      <li aria-hidden="true" class="h-px bg-border-ink" data-reveal></li>
+      <li aria-hidden="true" class="h-px bg-limestone-50/24" data-reveal></li>
     </ul>
   </div>
 </section>

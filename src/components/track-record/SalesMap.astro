@@ -48,14 +48,25 @@ const hang = (id: string) => HANG[id] ?? { dx: 90, dy: -40 };
 const mapIds = rows.map((r) => r.id);
 ---
 
-<section aria-labelledby="map-title" class="bg-bg px-5 py-section-mobile lg:px-12 lg:py-[140px]">
-  <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-14">
-    <BandHead
-      id="map-title"
-      eyebrow="Where they sold"
-      title="Five on the coast. One in the hinterland."
-      intro="Each marker is a sale Canford ran, placed on its street. Tap one to open the sale; tap a year to see what sold that year."
-    />
+<section aria-labelledby="map-title" class="bg-bg px-5 py-[72px] lg:px-12 lg:py-[140px]">
+  <div class="mx-auto flex max-w-[1344px] flex-col gap-7 lg:gap-14">
+    {/* The frame's phone intro stops after "open the sale."; BandHead takes one string, so two heads. */}
+    <div class="max-lg:hidden">
+      <BandHead
+        id="map-title"
+        eyebrow="Where they sold"
+        title="Five in and around Surfers Paradise. One in the hinterland."
+        intro="Each marker is a sale Canford ran, placed on its street. Tap one to open the sale; tap a year to see what sold that year."
+      />
+    </div>
+    <div class="lg:hidden">
+      <BandHead
+        eyebrow="Where they sold"
+        title="Five in and around Surfers Paradise. One in the hinterland."
+        intro="Each marker is a sale Canford ran, placed on its street. Tap one to open the sale."
+        class="max-lg:gap-4 max-lg:[&_h2]:text-figure max-lg:[&_h2]:leading-2xl"
+      />
+    </div>
 
     <div
       data-sales-map
@@ -64,7 +75,7 @@ const mapIds = rows.map((r) => r.id);
       data-sm-ids={JSON.stringify(mapIds)}
       data-sm-colours={JSON.stringify(colours)}
       data-sm-years={JSON.stringify(yearOf)}
-      class="sales-map relative isolate h-[640px] overflow-clip rounded-md bg-map-water text-limestone-50 lg:h-[760px]"
+      class="sales-map relative isolate h-[660px] overflow-clip rounded-md bg-map-water text-limestone-50 lg:h-[760px]"
     >
       <MapStage
         sites={sites}
@@ -122,7 +133,7 @@ const mapIds = rows.map((r) => r.id);
                   </div>
                   <div class="flex flex-col gap-3 px-5 pt-4 pb-3 lg:gap-[18px] lg:px-6 lg:pt-[22px] lg:pb-4">
                     <div class="flex flex-col gap-1.5">
-                      <p class="label-glass text-brass-100">{r.sale.data.type}</p>
+                      <p class="label-glass text-brass-100">{r.typeLabel}</p>
                       <h3 class="font-display text-xl leading-xl lg:text-2xl lg:leading-2xl">{r.name}</h3>
                       <p class="text-meta leading-xs text-text-on-photo-tertiary">{r.sale.data.location}</p>
                     </div>

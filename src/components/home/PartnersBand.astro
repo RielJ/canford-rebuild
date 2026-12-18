@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import PartnersWall from "@/components/sections/PartnersWall.astro";
-import SectionHead from "@/components/ui/SectionHead.astro";
 
 /**
  * P1 "Partners" (9M3-0 / KLD-0) on ink: heading, three region columns with MO-06 rules, then the
@@ -43,25 +42,49 @@ const regions = [
 ---
 
 <section
-  class="relative isolate overflow-clip bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:px-margin lg:py-section"
+  class="relative isolate overflow-clip bg-canford-950 px-5 py-[72px] text-limestone-50 lg:px-margin lg:py-section"
   aria-labelledby="partners"
 >
-  <div class="mx-auto flex max-w-page flex-col gap-12 lg:gap-[72px]">
-    <SectionHead
-      id="partners"
-      tone="dark"
-      eyebrow="Our partners"
-      title="A network that reaches well past the coast."
-      intro="Buyers for Gold Coast land come from across Australia, Asia and the UK. The firms we work with put each site in front of them, under one confidential process."
-      class="max-w-page lg:[&>div]:max-w-[760px]"
-    />
-    <ul class="hidden grid-cols-3 lg:grid" data-motion="rule-draw" aria-label="Regions">
+  <!-- TG6-0 / TXM-0: a soft brass glow off the top right, behind everything. -->
+  <div
+    aria-hidden="true"
+    class="partners-glow pointer-events-none absolute -z-10 rounded-full blur-[40px] max-lg:top-[-200px] max-lg:left-[60px] max-lg:h-[420px] max-lg:w-[600px] lg:top-[-320px] lg:left-[640px] lg:h-[760px] lg:w-[1100px]"
+  >
+  </div>
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-[72px]">
+    <!-- TD1-0: heading left (760 wide), intro in a 400 column on the right; phones stack and use the short intro (TVT-0). -->
+    <div data-motion="line-rise" class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <div class="flex flex-col gap-4 lg:w-[760px] lg:gap-6">
+        <p data-follow class="eyebrow text-brass-100">Our partners</p>
+        <h2
+          id="partners"
+          data-split
+          class="font-display text-figure leading-2xl tracking-snug lg:text-[64px] lg:leading-[70px]"
+        >
+          A network that reaches well past the coast.
+        </h2>
+      </div>
+      <p data-follow class="text-body-sm leading-6 text-limestone-50/72 lg:w-[400px] lg:text-lead lg:leading-7 lg:text-text-on-photo-tertiary">
+        <span class="lg:hidden">
+          The advisers, capital and developer firms we work with put each site in front of buyers, under one
+          confidential process.
+        </span>
+        <span class="max-lg:hidden">
+          Buyers for Gold Coast land come from across Australia, Asia and the UK. The firms we work with put each site
+          in front of them, under one confidential process.
+        </span>
+      </p>
+    </div>
+    <ul class="hidden grid-cols-3 gap-8 lg:grid" data-motion="rule-draw" aria-label="Regions">
       {
         regions.map((r) => (
-          <li class="relative flex flex-col gap-1 pt-5 pr-8">
+          <li class="relative flex flex-col gap-2.5 pt-5">
             <span data-rule aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-hairline-on-dark" />
-            <span data-rule-text class="font-display text-title leading-title">{r.name}</span>
-            <span data-rule-text class="text-meta leading-xs text-text-on-photo-tertiary">{r.note}</span>
+            <span class="flex items-center gap-2.5">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100" />
+              <span data-rule-text class="font-display text-title-sm leading-title-sm">{r.name}</span>
+            </span>
+            <span data-rule-text class="text-sm leading-5 text-text-on-photo-tertiary">{r.note}</span>
           </li>
         ))
       }
@@ -74,3 +97,9 @@ const regions = [
     />
   </div>
 </section>
+
+<style>
+  .partners-glow {
+    background-image: radial-gradient(closest-side, color-mix(in srgb, color-mix(in srgb, var(--color-brass-600), var(--color-brass-100)) 16%, transparent), transparent);
+  }
+</style>

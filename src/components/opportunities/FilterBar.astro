@@ -2,16 +2,23 @@
 import { Check, List, SlidersHorizontal } from "@lucide/astro";
 import FilterSheet from "@/components/opportunities/FilterSheet.astro";
 import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Select from "@/components/ui/Select.astro";
 import { countBy, type Opportunity } from "@/lib/opportunities";
+import { SORTS } from "@/components/opportunities/sort";
 import { STATUS_LABEL, TYPE_LABEL } from "@/lib/sites";
 import { STATUSES, TYPES } from "@/lib/urlState";
 
 /**
  * P2 filter bar (A03-0 / I52-0): sticks under the header (CSS sticky), type chips with counts,
- * status chips, and the Grid / Map toggle (MO-14 pill-slide). The chips are the single source
- * for MO-15 filter and for the URL (see the page script). Phones: chips scroll sideways, the
- * status chips move into the Filters sheet (I52-0), and in the map view the bar floats over the
- * map as the list button + "Search as I move the map" + type chips (RC4-0).
+ * the "Status · Any" and "Sort · Closing soonest" dropdowns, and the Grid / Map / List toggle
+ * (MO-14 pill-slide). The status chips are the single source for MO-15 filter and for the URL
+ * (see the page script); they stay in the DOM, hidden, and the Status dropdown and the phone
+ * Filters sheet (I52-0) both press them. Phones: type chips scroll sideways, the status moves
+ * into the Filters sheet, the toggle is Grid / Map (the List row view is desktop only), and in
+ * the map view the bar floats over the map as the list button + "Search as I move the map" +
+ * type chips (RC4-0).
+ * Sort is a plain select (not a chip group), so MO-15 filter never reads it; the page script
+ * reorders the grid and the list. The phone frames do not draw it.
  * The page root carries `group/opp` and `data-view`; `group-data-[view=map]/opp:` reads it.
  */
 interface Props {
@@ -64,14 +71,34 @@ const byStatus = countBy<(typeof STATUSES)[number]>(items, "status");
       ]}
     />
     <div class="flex min-w-0 items-center justify-between gap-2.5 group-data-[view=map]/opp:max-lg:hidden lg:justify-end lg:gap-3">
+      <Select
+        label="Status"
+        prefix="Status"
+        name="status"
+        tone="dark"
+        class="max-lg:hidden"
+        value="all"
+        options={[
+          { value: "all", label: "Any" },
+          ...STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
+        ]}
+      />
+      <Select
+        label="Sort"
+        prefix="Sort"
+        name="sort"
+        tone="dark"
+        class="max-lg:hidden"
+        value="closing"
+        options={SORTS.map((s) => ({ value: s.value, label: s.label }))}
+      />
       <ChipGroup
         label="Status"
         name="status"
         mode="toggle"
         exclusive
         tone="dark"
-        scroll
-        class="max-lg:hidden"
+        class="hidden!"
         value="all"
         options={[
           { value: "all", label: "Any status" },
@@ -86,11 +113,12 @@ const byStatus = countBy<(typeof STATUSES)[number]>(items, "status");
         exclusive
         segmented
         tone="dark"
-        value="grid"
+        value="map"
         class="max-lg:flex-1 max-lg:*:flex-1"
         options={[
           { value: "grid", label: "Grid" },
           { value: "map", label: "Map" },
+          { value: "list", label: "List" },
         ]}
       />
       <button
@@ -112,3 +140,16 @@ const byStatus = countBy<(typeof STATUSES)[number]>(items, "status");
   </div>
 </div>
 <FilterSheet items={items} />
+
+<style is:global>
+  /* The dropdown pills are as wide as the chosen value ("Status  Any"), as drawn in 4GZ-0. */
+  [data-filter-bar] select {
+    field-sizing: content;
+  }
+  /* The List rows are desktop and tablet only; phones keep Grid / Map (I40-0). */
+  @media (max-width: 1023px) {
+    [data-filter-bar] [data-chip-group="view"] [data-chip-value="list"] {
+      display: none;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 import { Picture } from "astro:assets";
-import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
 import Button from "@/components/ui/Button.astro";
 import ChipGroup from "@/components/ui/ChipGroup.astro";
 import Field from "@/components/ui/Field.astro";
@@ -27,13 +27,13 @@ const points = [
   <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
     <div class="size-full" data-motion="drift">
       <Picture
-        src={coastDawn}
+        src={coastAerial}
         alt=""
         widths={[828, 1440, 2400]}
         sizes="100vw"
         formats={["avif", "webp"]}
         loading="lazy"
-        class="size-full object-cover"
+        class="register-photo size-full object-cover"
       />
     </div>
   </div>
@@ -52,12 +52,12 @@ const points = [
       Half our sales never reach this page.
     </h2>
     <p data-follow class="max-w-[520px] text-body-sm leading-6 text-text-on-photo-secondary lg:text-[18px] lg:leading-7">
-      Tell us your budget, zoning and timing. When a site matches, an agent calls you before anyone else.
+      Tell us your budget, zoning and timing. When a site matches, you hear before the market does.
     </p>
-    <ul data-follow class="flex flex-col gap-3 pt-2 text-body-sm leading-6">
+    <ul data-follow class="flex flex-col gap-3.5 pt-3 text-body-sm leading-body-sm">
       {
         points.map((p) => (
-          <li class="flex items-center gap-4">
+          <li class="flex items-center gap-3.5">
             <span aria-hidden="true" class="h-px w-5 bg-brass-100"></span>
             {p}
           </li>
@@ -70,7 +70,7 @@ const points = [
     data-demo-form="register-submit"
     data-motion="reveal"
     novalidate
-    class="glass relative z-2 flex flex-col gap-6 rounded-md p-6 lg:absolute lg:top-1/2 lg:right-12 lg:w-[440px] lg:-translate-y-1/2 lg:p-9"
+    class="glass relative z-2 flex flex-col gap-6 rounded-md p-6 lg:absolute lg:top-[104px] lg:right-12 lg:w-[440px] lg:p-9"
   >
     <div class="flex flex-col gap-1.5">
       <h3 class="font-display text-[30px] leading-2xl">Join the buyer register</h3>
@@ -125,10 +125,19 @@ const points = [
     .register-scrim {
       background-image: linear-gradient(
         90deg,
-        color-mix(in oklab, var(--color-canford-950) 86%, transparent) 0%,
-        color-mix(in oklab, var(--color-canford-950) 55%, transparent) 55%,
-        color-mix(in oklab, var(--color-canford-950) 30%, transparent) 100%
+        color-mix(in oklab, var(--color-canford-950) 90%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 60%, transparent) 50%,
+        color-mix(in oklab, var(--color-canford-950) 35%, transparent) 100%
       );
+    }
+    /* A6N-0: the photo is drawn 150 % wide and offset (-620, -520), so the beach and the tower sit right of centre. */
+    :global(.register-photo) {
+      position: absolute;
+      max-width: none;
+      width: 150%;
+      height: 157.9%;
+      left: -43%;
+      top: -48.7%;
     }
   }
 </style>

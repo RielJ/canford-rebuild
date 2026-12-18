@@ -1,0 +1,257 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import { formatLand, pad2 } from "@/lib/format";
+import { priceSlot, type Sale } from "@/lib/sales";
+
+/**
+ * P1 Milestone sales ledger (T51-0 desktop, TOB-0 phones): a glass-card stage (720 x 800 on
+ * desktop, 350 x 440 on phones) beside / above a list of the six sales. The row you pick (click,
+ * tap or keyboard focus) is the sale the stage shows; the ticks along the top count through them.
+ * Desktop opens the active row with its one-line story. Reduced motion: the swap is instant.
+ * Every figure comes from the sales collection through lib/sales.ts.
+ */
+interface Props {
+  sales: Sale[];
+  /** Row links and the card title go to `${base}#${sale.id}`. */
+  base?: string;
+}
+
+const { sales, base } = Astro.props;
+
+const rows = sales.map((sale, i) => {
+  const price = priceSlot(sale);
+  const facts = [
+    ...(sale.data.land ? [{ value: formatLand(sale.data.land), label: "Site area" }] : []),
+    ...(sale.data.stats ?? []),
+  ].slice(0, 3);
+  return { sale, index: pad2(i + 1), price, facts, href: base ? `${base}#${sale.id}` : undefined };
+});
+const total = pad2(rows.length);
+---
+
+<div class="ms flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-[72px]" data-milestone>
+  <div class="relative h-[440px] w-full shrink-0 overflow-clip rounded-md bg-canford-950 lg:h-[800px] lg:w-[720px]">
+    {
+      rows.map((r, i) => (
+        <div data-ms-layer={i} data-active={i === 0 ? "" : undefined} class="ms-layer absolute inset-0 text-limestone-50">
+          <Picture
+            src={r.sale.data.photo}
+            alt=""
+            widths={[390, 780, 1440]}
+            sizes="(min-width: 1024px) 720px, 350px"
+            formats={["avif", "webp"]}
+            loading={i === 0 ? "eager" : "lazy"}
+            class="absolute inset-0 size-full object-cover object-[50%_30%]"
+          />
+          <div aria-hidden="true" class="ms-scrim absolute inset-0" />
+          <div class="glass absolute inset-x-2.5 bottom-2.5 flex flex-col overflow-clip rounded-sm lg:inset-x-6 lg:bottom-6">
+            <div class="flex items-center justify-between gap-3 px-4 pt-3.5 lg:border-b lg:border-hairline-on-dark lg:px-7 lg:py-4">
+              <p class="flex items-center gap-2 text-caption leading-caption font-medium tracking-[0.16em] text-brass-100 uppercase max-lg:text-text-on-photo-secondary">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-brass-100 max-lg:shadow-[0_0_0_3px_rgb(243_234_211/0.16)]" />
+                Sold · {r.sale.data.type}
+              </p>
+              <p class="label-glass text-text-on-photo-tertiary max-lg:hidden">Milestone sale</p>
+            </div>
+            <div class="flex items-end justify-between gap-2 px-4 pt-3 pb-4 lg:gap-6 lg:px-7 lg:pt-6 lg:pb-[26px]">
+              <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
+                <h3 class="font-display text-title leading-[30px] lg:text-3xl lg:leading-[46px]">
+                  {r.href ? (
+                    <a href={r.href} class="hover:underline focus-visible:underline">
+                      {r.sale.data.name}
+                    </a>
+                  ) : (
+                    r.sale.data.name
+                  )}
+                </h3>
+                <p class="text-xs leading-label text-text-on-photo-tertiary lg:text-sm lg:leading-5">
+                  {r.sale.data.location}
+                </p>
+              </div>
+              <div class="flex shrink-0 flex-col items-end gap-1">
+                <p class="label-glass text-text-on-photo-tertiary max-lg:hidden">{r.price.label}</p>
+                <p
+                  class:list={[
+                    "figure font-light tracking-snug",
+                    r.price.kind === "price" ? "text-[34px] leading-[38px] lg:text-4xl lg:leading-[56px]" : "text-xl leading-7 lg:text-2xl lg:leading-10",
+                  ]}
+                >
+                  {r.price.value}
+                </p>
+              </div>
+            </div>
+            {
+              r.facts.length > 0 && (
+                <dl class="flex border-t border-hairline-on-dark">
+                  {r.facts.map((f) => (
+                    <div class="flex min-w-0 flex-1 flex-col-reverse gap-0.5 border-l border-hairline-on-dark py-3 pl-3.5 first:border-l-0 first:pl-4 lg:gap-1 lg:px-7 lg:py-[18px] lg:first:pl-7">
+                      <dt class="label-glass text-text-on-photo-tertiary">{f.label}</dt>
+                      <dd class="figure text-base leading-6 lg:text-xl lg:leading-7 lg:font-light">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            }
+          </div>
+        </div>
+      ))
+    }
+    <div class="pointer-events-none absolute inset-x-3.5 top-3.5 flex items-center gap-2 text-text-on-photo-secondary lg:inset-x-6 lg:top-6 lg:gap-4">
+      <span class="figure text-xs leading-label font-light tracking-snug lg:text-meta lg:text-limestone-50" data-ms-count>01</span>
+      <div aria-hidden="true" class="flex flex-1 gap-1 lg:gap-1.5">
+        {rows.map((_, i) => <span data-ms-tick={i} data-on={i === 0 ? "" : undefined} class="ms-tick h-0.5 flex-1" />)}
+      </div>
+      <span class="figure text-xs leading-label font-light tracking-snug text-text-on-photo-tertiary lg:text-meta">{total}</span>
+    </div>
+  </div>
+
+  <div class="flex min-w-0 flex-col lg:flex-1 lg:pt-2">
+    <ol aria-label="Milestone sales" class="flex flex-col">
+      {
+        rows.map((r, i) => (
+          <li class="border-t border-border-ink last:border-b">
+            <button
+              type="button"
+              data-ms-row={i}
+              data-active={i === 0 ? "" : undefined}
+              aria-pressed={i === 0 ? "true" : "false"}
+              class="mil-row relative m-0 flex w-full cursor-pointer flex-col text-left"
+            >
+              <span aria-hidden="true" class="mil-rail absolute top-[-1px] left-0 w-0.5 bg-brass-600 max-lg:bg-brass-100" />
+              <span class="mil-main flex items-start gap-3 py-4 pl-0 lg:items-baseline lg:gap-5 lg:py-6 lg:pl-6">
+                <span class="ms-index figure w-[22px] shrink-0 pt-1 text-meta leading-xs font-light text-text-tertiary lg:pt-0">
+                  {r.index}
+                </span>
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                  <span class="ms-name font-display text-xl leading-7 text-text-secondary lg:text-title lg:leading-8">{r.sale.data.name}</span>
+                  <span class="text-meta leading-xs text-text-tertiary">{r.sale.data.location}</span>
+                </span>
+                <span class="flex shrink-0 flex-col items-end gap-1">
+                  <span class="ms-price figure text-xl leading-base font-light tracking-snug text-text-heading lg:text-2xl lg:leading-[30px] lg:text-text-secondary">
+                    {r.price.value}
+                  </span>
+                  <span class="label-caps text-caption leading-caption text-text-tertiary lg:text-label lg:leading-label">{r.price.label}</span>
+                </span>
+              </span>
+              <ArrowRight aria-hidden="true" class="mil-arrow absolute right-0 bottom-6 hidden size-4" />
+              {r.sale.data.blurb && (
+                <span class="ms-blurb hidden max-w-[470px] pr-6 pb-0.5 pl-[66px] text-body-sm leading-6 text-text-secondary lg:pb-1">
+                  {r.sale.data.blurb}
+                </span>
+              )}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-4 text-meta leading-5 text-text-tertiary lg:mt-8">
+      <span class="lg:hidden">Tap a sale</span><span class="max-lg:hidden">Scroll or hover a sale</span> to bring it up. Undisclosed prices stay undisclosed.
+    </p>
+  </div>
+</div>
+
+<style>
+  .ms-layer {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-slow) var(--ease-standard),
+      visibility 0s linear var(--duration-slow);
+  }
+  .ms-layer[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* T5E-0 / TOM-0: 0.45 at the top for the ticks, clear mid-photo, 0.55 behind the card. */
+  .ms-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 45%, transparent) 0%,
+      transparent 24%,
+      transparent 50%,
+      color-mix(in oklab, var(--color-canford-950) 55%, transparent) 100%
+    );
+  }
+  .ms-tick {
+    background-color: color-mix(in srgb, var(--color-limestone-50) 28%, transparent);
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+  .ms-tick[data-on] {
+    background-color: var(--color-limestone-50);
+  }
+  @media (min-width: 1024px) {
+    .ms-tick[data-on] {
+      background-color: var(--color-brass-100);
+    }
+  }
+  /* The rail and the row padding shift from the active state, as in the frames. */
+  .mil-rail {
+    height: 0;
+  }
+  .mil-row[data-active] .mil-rail {
+    height: calc(100% + 1px);
+  }
+  .mil-row[data-active] .mil-main {
+    padding-left: 0.75rem;
+  }
+  .mil-row[data-active] .ms-index {
+    color: var(--color-accent);
+  }
+  .mil-row[data-active] .ms-name {
+    color: var(--color-text-heading);
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+  }
+  @media (min-width: 1024px) {
+    .mil-row[data-active] .mil-main {
+      padding-top: 1.75rem;
+      padding-left: 1.5rem;
+    }
+    .mil-row[data-active] .ms-name {
+      font-size: 2rem;
+      line-height: 2.375rem;
+    }
+    .mil-row[data-active] .ms-price {
+      color: var(--color-text-heading);
+      font-size: 2rem;
+      line-height: 2.375rem;
+    }
+    .mil-row[data-active] .mil-arrow {
+      display: block;
+    }
+    .mil-row[data-active] .ms-blurb {
+      display: block;
+      padding-bottom: 1.875rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ms-layer,
+    .ms-tick {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Picking a row shows its sale on the stage and counts the ticks up to it.
+  for (const root of document.querySelectorAll<HTMLElement>("[data-milestone]")) {
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-ms-row]")];
+    const layers = [...root.querySelectorAll<HTMLElement>("[data-ms-layer]")];
+    const ticks = [...root.querySelectorAll<HTMLElement>("[data-ms-tick]")];
+    const count = root.querySelector<HTMLElement>("[data-ms-count]");
+    const show = (n: number) => {
+      rows.forEach((r, i) => {
+        r.toggleAttribute("data-active", i === n);
+        r.setAttribute("aria-pressed", String(i === n));
+      });
+      layers.forEach((l, i) => l.toggleAttribute("data-active", i === n));
+      ticks.forEach((t, i) => t.toggleAttribute("data-on", i <= n));
+      if (count) count.textContent = String(n + 1).padStart(2, "0");
+    };
+    rows.forEach((row, i) => {
+      row.addEventListener("click", () => show(i));
+      row.addEventListener("focus", () => show(i));
+    });
+  }
+</script>

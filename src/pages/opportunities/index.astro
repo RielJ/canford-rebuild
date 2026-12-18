@@ -1,23 +1,28 @@
 ---
-import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
 import FilterBar from "@/components/opportunities/FilterBar.astro";
 import MapResults from "@/components/opportunities/MapResults.astro";
 import OpportunityCard from "@/components/opportunities/OpportunityCard.astro";
+import OpportunityList from "@/components/opportunities/OpportunityList.astro";
+import { areaOf } from "@/components/opportunities/sort";
 import PhotoHero from "@/components/sections/PhotoHero.astro";
 import OffMarketRegister from "@/components/opportunities/OffMarketRegister.astro";
 import Base from "@/layouts/Base.astro";
 import { countBy, getOpportunities } from "@/lib/opportunities";
-import { TYPE_LABEL } from "@/lib/sites";
 import { TYPES } from "@/lib/urlState";
 
 /**
  * P2 /opportunities (p-h-0: 4GZ-0 desktop, I40-0 / RB2-0 phones). One filter state (type,
- * status, view) lives in the chips and in the URL (`?view=map&status=eoi&type=development`,
- * lib/urlState.ts). MO-15 filter flips the grid and counts the result; the map view shows the
- * same sites. Filtering is real and client-side, with the same rule as `filterOpportunities`.
+ * status, view, sort) lives in the chips and dropdowns and in the URL
+ * (`?view=map&status=eoi&type=development&sort=area`, lib/urlState.ts; the page script adds the
+ * `list` view and the `sort` key, which urlState does not know). The desktop default is the
+ * Map view (AVH-0); phones open on the card list (I40-0). MO-15 filter flips the grid and the
+ * list and counts the result; the map view shows the same sites. Filtering is real and
+ * client-side, with the same rule as `filterOpportunities`.
  */
 const items = await getOpportunities();
 const byType = countBy<(typeof TYPES)[number]>(items, "type");
+const TYPE_SHORT = { development: "Development", collective: "Collective", whole: "Whole building" } as const;
 ---
 
 <Base
@@ -25,46 +30,82 @@ const byType = countBy<(typeof TYPES)[number]>(items, "type");
   description="Development sites, collective sales and whole buildings on the Gold Coast and Tweed. Plans, searches and the data room open after a short confidentiality form."
   overlayHeader
 >
-  <div class="group/opp" data-opportunities data-view="grid">
+  {/* data-view="auto": desktop opens on the map (AVH-0), phones on the card list (I40-0); the script resolves it. */}
+  <div class="group/opp" data-opportunities data-view="auto">
   <div data-filter-scope>
     <div class="group-data-[view=map]/opp:max-lg:hidden">
     <PhotoHero
-      photo={coastAerial}
+      photo={coastDawn}
       position="center 55%"
       height={636}
       mobileHeight={560}
       breadcrumb={[{ label: "Home", href: "/" }, { label: "Opportunities" }]}
-      title="Opportunities"
       lede="Development sites, collective sales and whole buildings on the Gold Coast and Tweed. Plans, searches and the data room open after a short confidentiality form."
       cardLabel="Sites open now"
     >
+      {/* 9ZK-0: the title is 104/104 at 1440, larger than the 64/70 the hero's `title` prop gives. */}
+      <span
+        slot="heading"
+        data-split
+        class="block font-display tracking-snug text-3xl leading-3xl md:text-4xl md:leading-4xl lg:mt-2 lg:text-[104px] lg:leading-[104px]"
+      >
+        Opportunities
+      </span>
       <Fragment slot="card">
         <div class="flex items-center justify-between border-b border-hairline-on-dark px-6 py-3.5">
-          <p class="label-glass text-text-on-photo-tertiary">Open now</p>
-          <p class="text-meta leading-xs text-text-on-photo-tertiary">Updated 3 March</p>
+          <p class="flex items-center gap-2 label-glass text-limestone-50">
+            <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-status-open shadow-[0_0_0_3px_rgba(243,234,211,0.16)]"></span>
+            Open now
+          </p>
+          <p class="label-glass text-text-on-photo-tertiary">Updated 3 March</p>
         </div>
-        <div class="flex items-baseline gap-2 px-6 pt-5">
-          <span data-filter-count class="figure text-figure leading-figure" aria-live="polite">{items.length}</span>
-          <span class="text-body-sm leading-body-sm text-text-on-photo-secondary">sites</span>
+        <div class="flex items-end justify-between px-6 pt-5 pb-5.5">
+          <p class="flex items-baseline gap-2.5">
+            <span data-filter-count class="figure text-5xl leading-[72px] font-light tracking-[-0.04em]" aria-live="polite">{items.length}</span>
+            <span class="text-sm leading-5 text-text-on-photo-tertiary">sites</span>
+          </p>
+          <dl class="flex flex-col items-end gap-1.5">
+            {
+              TYPES.map((t) => (
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-xs leading-label text-text-on-photo-tertiary">{TYPE_SHORT[t]}</dt>
+                  <dd class="figure w-3.5 text-right text-sm leading-xs font-light">{byType[t] ?? 0}</dd>
+                </div>
+              ))
+            }
+          </dl>
         </div>
-        <dl class="flex gap-6 px-6 pt-3 pb-5">
-          {
-            TYPES.map((t) => (
-              <div class="flex flex-col-reverse gap-0.5">
-                <dt class="label-glass text-text-on-photo-tertiary">{TYPE_LABEL[t].split(" ")[0]}</dt>
-                <dd class="figure text-base leading-5">{byType[t] ?? 0}</dd>
-              </div>
-            ))
-          }
-        </dl>
       </Fragment>
     </PhotoHero>
     </div>
 
     <FilterBar items={items} />
 
-    <section data-view-pane="grid" class="bg-limestone-50 px-5 py-12 lg:px-margin lg:py-20" aria-label="Sites">
+    <section data-view-pane="grid" class="bg-limestone-50 px-5 py-12 group-data-[view=auto]/opp:lg:hidden lg:px-margin lg:py-20" aria-label="Sites">
       <div class="mx-auto max-w-page">
+        {/* I5U-0: results head, phones only (the desktop map carries its own, AVH-0). */}
+        <div class="mb-6 flex flex-col gap-1.5 lg:hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-figure leading-figure text-text-heading">
+              <span data-filter-count class="figure" aria-live="polite">{items.length}</span> sites
+            </h2>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              data-saved-search
+              class="group/ss flex h-11 items-center gap-2.5 text-sm leading-5 text-text-secondary"
+            >
+              Saved search
+              <span aria-hidden="true" class="flex h-6 w-10 rounded-full bg-canford-900 p-0.5 transition-colors duration-(--duration-quick) ease-standard group-aria-[checked=false]/ss:bg-border">
+                <span class="ml-4 size-5 rounded-full bg-limestone-50 transition-[margin] duration-(--duration-quick) ease-standard group-aria-[checked=false]/ss:ml-0"></span>
+              </span>
+            </button>
+          </div>
+          <p class="text-sm leading-5 text-text-tertiary">
+            <span data-showing>Showing 1–5</span> · sorted by <span data-map-sort>closing soonest</span>
+          </p>
+        </div>
         <div
           data-motion="filter"
           data-filter-mode="flip"
@@ -76,9 +117,12 @@ const byType = countBy<(typeof TYPES)[number]>(items, "type");
                 data-filter-item
                 class="min-w-0"
                 data-site-id={o.id}
-                data-filter-view="grid map"
+                data-filter-view="grid map list"
                 data-filter-type={o.data.type}
                 data-filter-status={o.data.status}
+                data-sort-order={i}
+                data-sort-name={o.data.name}
+                data-sort-area={areaOf(o.data.facts)}
               >
                 <OpportunityCard opportunity={o} index={i} total={items.length} eager={i < 3} maxFacts={2} class="w-full aspect-[4/5]!" />
               </div>
@@ -106,7 +150,9 @@ const byType = countBy<(typeof TYPES)[number]>(items, "type");
       </div>
     </section>
 
-    <div data-view-pane="map" hidden>
+    <OpportunityList items={items} />
+
+    <div data-view-pane="map" class="group-data-[view=auto]/opp:max-lg:hidden">
       <MapResults items={items} />
     </div>
   </div>
@@ -128,217 +174,5 @@ const byType = countBy<(typeof TYPES)[number]>(items, "type");
 </style>
 
 <script>
-  import { gsap } from "gsap";
-  import { dur, ease, stagger } from "@/motion/tokens";
-  import { readFilterState, subscribeFilterState, writeFilterState } from "@/lib/urlState";
-  import type { FilterState } from "@/lib/urlState";
-
-  const root = document.querySelector<HTMLElement>("[data-opportunities]");
-  if (root) {
-    const bar = root.querySelector<HTMLElement>("[data-filter-bar]")!;
-    const chip = (group: string, value: string) =>
-      bar.querySelector<HTMLElement>(`[data-chip-group="${group}"] [data-chip-value="${value}"], [data-chip-group="${group}"] input[value="${value}"]`);
-    const panes = [...root.querySelectorAll<HTMLElement>("[data-view-pane]")];
-    const stage = root.querySelector<HTMLElement>("[data-map-view] [data-motion~='map-markers']");
-    const cards = [...root.querySelectorAll<HTMLElement>("[data-map-card]")];
-    const items = [...root.querySelectorAll<HTMLElement>("[data-filter-item]")];
-
-    const pressed = (group: string): string => {
-      const el = bar.querySelector<HTMLElement>(`[data-chip-group="${group}"] [aria-pressed="true"], [data-chip-group="${group}"] input:checked`);
-      if (!el) return "all";
-      return el instanceof HTMLInputElement ? el.value : (el.dataset.chipValue ?? "all");
-    };
-    const current = (): FilterState => {
-      const t = pressed("type");
-      const s = pressed("status");
-      const v = pressed("view");
-      return {
-        view: v === "map" ? "map" : "grid",
-        type: t === "all" ? null : (t as FilterState["type"]),
-        status: s === "all" ? null : (s as FilterState["status"]),
-      };
-    };
-
-    const showView = (view: string) => {
-      for (const p of panes) p.hidden = p.dataset.viewPane !== view;
-      if (root.dataset.view !== view) {
-        root.dataset.view = view;
-        if (view === "map" && matchMedia("(max-width: 1023px)").matches) window.scrollTo(0, 0);
-      }
-      // Markers follow the grid: a site is hidden on the map when its grid item is filtered out.
-      syncMarkers();
-    };
-    const syncMarkers = () => {
-      if (!stage) return;
-      const visible = new Set(items.filter((i) => !i.hidden).map((i) => i.dataset.siteId));
-      for (const site of stage.querySelectorAll<HTMLElement>(".map-site")) {
-        const id = site.querySelector<HTMLElement>("[data-site-id]")?.dataset.siteId ?? site.dataset.siteId;
-        site.hidden = !visible.has(id);
-      }
-      const empty = root.querySelector<HTMLElement>("[data-map-view] [data-filter-empty]");
-      if (empty) empty.hidden = visible.size > 0;
-      const active = cards.find((c) => !c.hidden);
-      if (active && !visible.has(active.dataset.mapCard)) {
-        const next = [...visible][0];
-        if (next) selectSite(next, false);
-      }
-    };
-    const selectCard = (id: string | undefined) => {
-      for (const c of cards) c.hidden = c.dataset.mapCard !== id;
-    };
-    // map:select-id moves the pin without announcing, so swap the card here too.
-    const selectSite = (id: string, pan: boolean) => {
-      stage?.dispatchEvent(new CustomEvent("map:select-id", { detail: { id, pan } }));
-      selectCard(id);
-    };
-    stage?.addEventListener("map:select", (e) => selectCard((e as CustomEvent<{ id: string }>).detail.id));
-    for (const btn of root.querySelectorAll<HTMLElement>("[data-map-step]")) {
-      btn.addEventListener("click", () => {
-        const step = Number(btn.dataset.mapStep);
-        const visible = items.filter((i) => !i.hidden).map((i) => i.dataset.siteId!);
-        const at = cards.findIndex((c) => !c.hidden);
-        const id = cards[at]?.dataset.mapCard ?? visible[0];
-        const i = Math.max(0, visible.indexOf(id!));
-        const next = visible[(i + step + visible.length) % visible.length];
-        if (next) selectSite(next, true);
-      });
-    }
-
-    // Chips -> URL and view. MO-15 filter listens to the same chipchange events for the grid.
-    let applying = false;
-    bar.addEventListener("chipchange", () => {
-      if (applying) return;
-      const state = current();
-      showView(state.view);
-      writeFilterState(state);
-    });
-    root.addEventListener("filterchange", syncMarkers);
-
-    // Phone map bar: the list button, and "Search as I move the map" (demo: the basemap is static).
-    bar.querySelector<HTMLElement>("[data-view-set]")?.addEventListener("click", (e) => {
-      chip("view", (e.currentTarget as HTMLElement).dataset.viewSet ?? "grid")?.click();
-    });
-    const searchMove = bar.querySelector<HTMLElement>("[data-search-move]");
-    searchMove?.addEventListener("click", () => {
-      searchMove.setAttribute("aria-checked", String(searchMove.getAttribute("aria-checked") !== "true"));
-    });
-
-    // Load more (I5T-0): phones list five at a time; "Load more" appends five with a reveal stagger.
-    const PAGE = 5;
-    const phone = matchMedia("(max-width: 1023px)");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const more = root.querySelector<HTMLElement>("[data-load-more]");
-    const moreBtn = root.querySelector<HTMLElement>("[data-load-more-btn]");
-    let limit = PAGE;
-    const paginate = (reveal = false) => {
-      const visible = items.filter((i) => !i.hidden);
-      const added: HTMLElement[] = [];
-      visible.forEach((el, i) => {
-        const paged = phone.matches && i >= limit;
-        if (!paged && el.hasAttribute("data-paged")) added.push(el);
-        el.toggleAttribute("data-paged", paged);
-      });
-      const shown = phone.matches ? Math.min(limit, visible.length) : visible.length;
-      const set = (sel: string, v: string) => {
-        const el = root.querySelector<HTMLElement>(sel);
-        if (el) el.textContent = v;
-      };
-      set("[data-load-shown]", String(shown));
-      set("[data-load-total]", String(visible.length));
-      const barEl = root.querySelector<HTMLElement>("[data-load-bar]");
-      if (barEl) barEl.style.width = `${visible.length ? (shown / visible.length) * 100 : 0}%`;
-      if (more) more.hidden = visible.length <= PAGE || shown >= visible.length;
-      if (reveal && added.length) {
-        if (reduced.matches) return;
-        gsap.fromTo(
-          added,
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: dur("reveal"), ease: ease("settle"), stagger: stagger(), clearProps: "opacity,visibility,transform" },
-        );
-      }
-    };
-    moreBtn?.addEventListener("click", () => {
-      limit += PAGE;
-      paginate(true);
-    });
-    root.addEventListener("filterchange", () => {
-      limit = PAGE;
-      paginate();
-    });
-    phone.addEventListener("change", () => paginate());
-    paginate();
-
-    // Filters sheet (I52-0): choices stay in the sheet until "Show N sites", then the real chips move.
-    const sheet = document.querySelector<HTMLDialogElement>("[data-filter-sheet]");
-    const badge = bar.querySelector<HTMLElement>("[data-filters-badge]");
-    const updateBadge = () => {
-      const s = current();
-      const n = (s.type ? 1 : 0) + (s.status ? 1 : 0);
-      if (badge) {
-        badge.hidden = n === 0;
-        badge.textContent = String(n);
-      }
-    };
-    bar.addEventListener("chipchange", updateBadge);
-    if (sheet) {
-      const opt = (group: string) =>
-        [...sheet.querySelectorAll<HTMLElement>(`[data-sheet-group="${group}"] [data-sheet-option]`)];
-      const chosen = (group: string) => opt(group).find((o) => o.getAttribute("aria-pressed") === "true")?.dataset.sheetOption ?? "all";
-      const pick = (group: string, value: string) => {
-        for (const o of opt(group)) o.setAttribute("aria-pressed", String(o.dataset.sheetOption === value));
-      };
-      const count = () => {
-        const t = chosen("type");
-        const s = chosen("status");
-        const n = items.filter(
-          (i) => (t === "all" || i.dataset.filterType === t) && (s === "all" || i.dataset.filterStatus === s),
-        ).length;
-        const out = sheet.querySelector<HTMLElement>("[data-sheet-count]");
-        if (out) out.textContent = String(n);
-      };
-      bar.querySelector<HTMLElement>("[data-filters-open]")?.addEventListener("click", () => {
-        pick("type", pressed("type"));
-        pick("status", pressed("status"));
-        count();
-        sheet.showModal();
-      });
-      sheet.addEventListener("click", (e) => {
-        const target = e.target as HTMLElement;
-        if (target === sheet || target.closest("[data-sheet-close]")) return sheet.close();
-        const o = target.closest<HTMLElement>("[data-sheet-option]");
-        if (o) {
-          pick(o.closest<HTMLElement>("[data-sheet-group]")!.dataset.sheetGroup!, o.dataset.sheetOption!);
-          count();
-        }
-        if (target.closest("[data-sheet-clear]")) {
-          pick("type", "all");
-          pick("status", "all");
-          count();
-        }
-        if (target.closest("[data-sheet-apply]")) {
-          for (const g of ["type", "status"]) if (pressed(g) !== chosen(g)) chip(g, chosen(g))?.click();
-          sheet.close();
-        }
-      });
-      // The page matches the desktop layout when it grows: close a sheet left open.
-      matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && sheet.open && sheet.close());
-    }
-
-    // URL -> chips (first load, Back and Forward).
-    const apply = (state: FilterState) => {
-      applying = true;
-      const want = { type: state.type ?? "all", status: state.status ?? "all", view: state.view };
-      for (const [group, value] of Object.entries(want)) {
-        if (pressed(group) !== value) chip(group, value)?.click();
-      }
-      applying = false;
-      showView(state.view);
-      updateBadge();
-    };
-    // Wait for motion's pill-slide to attach (Base inits it on astro:page-load) before clicking chips.
-    const start = () => setTimeout(() => apply(readFilterState()), 0);
-    if (document.documentElement.classList.contains("motion-ready")) start();
-    else document.addEventListener("astro:page-load", start, { once: true });
-    subscribeFilterState(apply);
-  }
+  import "@/components/opportunities/pageScript";
 </script>

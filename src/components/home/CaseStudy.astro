@@ -1,12 +1,15 @@
 ---
 import { Picture } from "astro:assets";
-import parcelBeachfront from "@/assets/canford/parcel-beachfront.jpg";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
 import LotGrid from "@/components/sales/LotGrid.astro";
 import Button from "@/components/ui/Button.astro";
 
 /**
- * P1 "Case study · Equinox Sun" (8ZG-0 / KGO-0): a full-bleed photo, the story left and a glass
- * result card right (phones: card under the story). MO-09 drifts the photo, MO-03 sets the
+ * P1 v2 "Case study · Equinox Sun" (T86-0 / TR0-0): one full screen (VH-1: max(800px, 100dvh)
+ * on desktop, max(640px, 100svh) on phones), content centred. A full-bleed photo, the story left
+ * and a glass result card right (phones: card under the story). The top 200 px fades from solid
+ * canford-950 (it continues Open now); the bottom fades with a smoothstep ramp into limestone-200
+ * so Milestones starts on the sand tone with no hard edge. MO-09 drifts the photo, MO-03 sets the
  * headline, MO-12 fills the lot grid, MO-08 counts 89. Reduced motion: at rest.
  *
  * PLACEHOLDER DATA (P1 thread, "Placeholder data"): the figures, quote and attribution are
@@ -24,16 +27,26 @@ const study = {
   href: "/insights/equinox-sun-eighty-nine-of-102",
 } as const;
 const percent = Math.round((study.sold / study.total) * 100);
+
+// Smoothstep ramp into limestone-200 (the sand tone Milestones starts on). The band is 220 px on
+// desktop and 160 px on phones, so the stops are percentages of the band.
+const sandStops = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  const sand = (1 - t * t * (3 - 2 * t)) * 100;
+  return `color-mix(in srgb, var(--color-limestone-200) ${sand.toFixed(1)}%, transparent) ${(t * 100).toFixed(1)}%`;
+});
+const sandFade = `linear-gradient(0deg, ${sandStops.join(", ")})`;
 ---
 
 <section
-  class="relative isolate flex flex-col gap-10 overflow-clip bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:h-[920px] lg:block lg:p-0"
+  class="vh-full-min relative isolate flex flex-col overflow-clip bg-canford-950 text-limestone-50 max-lg:gap-6 max-lg:px-5 max-lg:pt-[72px] max-lg:pb-52 lg:vh-full lg:block"
   aria-labelledby="case-study"
 >
-  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-20 h-[120%]">
+  <!-- T86-0 / TUV-0: the dusk skyline. Phones show a 1100 x 1500 crop offset (-330, -400); desktop covers the stage. -->
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-20 h-[120%] max-lg:inset-x-auto max-lg:top-[-400px] max-lg:left-[-330px] max-lg:h-[1500px] max-lg:w-[1100px]">
     <div class="size-full" data-motion="drift">
       <Picture
-        src={parcelBeachfront}
+        src={coastDawn}
         alt=""
         widths={[828, 1440, 2400]}
         sizes="100vw"
@@ -44,41 +57,48 @@ const percent = Math.round((study.sold / study.total) * 100);
     </div>
   </div>
   <div aria-hidden="true" class="case-scrim pointer-events-none absolute inset-0 -z-10"></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 lg:h-[220px]"
+    style={`background-image:${sandFade}`}
+  >
+  </div>
 
-  <div class="relative flex flex-col lg:absolute lg:top-40 lg:left-margin lg:w-text">
-    <div data-motion="line-rise" class="flex flex-col gap-6">
+  <!-- Phones: this wrapper melts away so the story, card and buttons share one 24 px column. -->
+  <div class="max-lg:contents lg:absolute lg:top-[calc(50%-320px)] lg:left-margin lg:flex lg:w-text lg:flex-col">
+    <div data-motion="line-rise" class="flex flex-col gap-4 lg:gap-6">
       <p data-follow class="eyebrow text-brass-100">Case study · Equinox Sun</p>
       <h2
         id="case-study"
         data-split
-        class="font-display text-3xl leading-3xl tracking-snug lg:text-[64px] lg:leading-[70px]"
+        class="font-display text-figure leading-2xl tracking-snug lg:text-[64px] lg:leading-[70px]"
       >
         {study.sold} of {study.total} lots, sold in one campaign.
       </h2>
     </div>
-    <span aria-hidden="true" class="mt-8 h-px w-12 bg-brass-100 lg:mt-12"></span>
-    <blockquote class="mt-8 max-w-[600px] font-display text-xl leading-8 text-limestone-50/88 lg:text-2xl lg:leading-10">
+    <span aria-hidden="true" class="mt-12 hidden h-px w-12 bg-brass-100 lg:block"></span>
+    <blockquote class="max-w-[600px] font-display text-xl leading-[30px] text-limestone-50/88 lg:mt-8 lg:text-2xl lg:leading-10">
       “{study.quote}”
     </blockquote>
-    <div class="mt-7 flex items-center gap-3.5">
+    <div class="flex items-center gap-3 lg:mt-7 lg:gap-3.5">
       <span
         aria-hidden="true"
-        class="flex size-11 items-center justify-center rounded-full border border-limestone-50/30 bg-limestone-50/12 text-sm leading-xs font-medium"
+        class="flex size-11 items-center justify-center rounded-full border border-limestone-50/28 bg-canford-900 text-meta leading-4 font-medium lg:border-limestone-50/30 lg:bg-limestone-50/12 lg:text-sm lg:leading-xs"
       >
         {study.person.initials}
       </span>
-      <p class="flex flex-col">
-        <span class="text-body-sm leading-sm font-medium">{study.person.name}</span>
+      <p class="flex flex-col gap-0.5 lg:gap-0">
+        <span class="text-body-sm leading-5 font-medium lg:leading-sm">{study.person.name}</span>
         <span class="text-meta leading-xs text-text-on-photo-tertiary">{study.person.role}</span>
       </p>
     </div>
-    <div class="mt-10 flex flex-wrap gap-3 lg:mt-14">
-      <Button href={study.href} variant="inverse" size="lg">Read the case study</Button>
-      <Button href="/track-record" variant="outline-inverse" size="lg">Full track record</Button>
+    <div class="flex flex-col gap-3 max-lg:order-2 lg:mt-14 lg:flex-row lg:flex-wrap">
+      <Button href={study.href} variant="inverse" size="lg" class="max-lg:w-full">Read the case study</Button>
+      <Button href="/track-record" variant="outline-inverse" size="lg" class="max-lg:w-full">Full track record</Button>
     </div>
   </div>
 
-  <div class="glass relative flex w-full flex-col overflow-clip rounded-md lg:absolute lg:top-[200px] lg:right-margin lg:w-[456px]">
+  <div class="glass relative flex w-full flex-col overflow-clip rounded-md lg:absolute lg:top-[calc(50%-280px)] lg:right-margin lg:w-[456px]">
     <div class="flex items-center justify-between border-b border-hairline-on-dark px-5 py-[18px] lg:px-7">
       <p class="label-glass text-text-on-photo-tertiary">Campaign result</p>
       <p class="label-glass flex items-center gap-2 text-brass-100">
@@ -93,18 +113,26 @@ const percent = Math.round((study.sold / study.total) * 100);
         </span>
         <span class="text-2xl leading-8 font-light text-text-on-photo-tertiary">/ {study.total} lots</span>
       </p>
-      <LotGrid sold={study.sold} total={study.total} />
+      <!-- TRL-0: phones draw 12 px squares 4.5 px apart in a 318 px box (18 per row); desktop keeps 18 px / 392 px. -->
+      <LotGrid
+        sold={study.sold}
+        total={study.total}
+        class="max-lg:[&>div]:max-w-[318px] max-lg:[&>div]:gap-[4.5px] max-lg:[&_span]:size-3"
+      />
     </div>
     <dl class="flex border-t border-hairline-on-dark">
       {
         [
-          { value: study.siteArea, label: "Site area" },
-          { value: `${percent}%`, label: "Sold in campaign" },
-          { value: String(study.campaigns), label: "Campaign" },
+          { value: study.siteArea, label: "Site area", short: "Site area" },
+          { value: `${percent}%`, label: "Sold in campaign", short: "Sold" },
+          { value: String(study.campaigns), label: "Campaign", short: "Campaign" },
         ].map((s) => (
-          <div class="flex flex-1 flex-col-reverse gap-1 border-l border-hairline-on-dark px-5 py-5 first:border-l-0 lg:px-7">
-            <dt class="label-glass text-text-on-photo-tertiary">{s.label}</dt>
-            <dd class="figure text-title-xs leading-7 font-light">{s.value}</dd>
+          <div class="flex flex-1 flex-col-reverse gap-1 border-l border-hairline-on-dark py-3.5 pr-0 pl-4 first:border-l-0 lg:px-7 lg:py-5">
+            <dt class="label-glass text-text-on-photo-tertiary">
+              <span class="lg:hidden">{s.short}</span>
+              <span class="hidden lg:inline">{s.label}</span>
+            </dt>
+            <dd class="figure text-title-xs leading-7 font-light whitespace-nowrap">{s.value}</dd>
           </div>
         ))
       }
@@ -113,22 +141,32 @@ const percent = Math.round((study.sold / study.total) * 100);
 </section>
 
 <style>
+  /* Top 200 px: solid canford-950 to clear, so the section continues Open now. Then the
+     left-to-right scrim behind the story. */
   .case-scrim {
     background-image:
+      linear-gradient(
+        180deg,
+        var(--color-canford-950) 0,
+        color-mix(in srgb, var(--color-canford-950) 60%, transparent) 80px,
+        transparent 200px
+      ),
       linear-gradient(
         90deg,
         color-mix(in srgb, var(--color-canford-950) 88%, transparent) 0%,
         color-mix(in srgb, var(--color-canford-950) 55%, transparent) 45%,
         color-mix(in srgb, var(--color-canford-950) 15%, transparent) 75%
-      ),
-      linear-gradient(0deg, color-mix(in srgb, var(--color-canford-950) 60%, transparent), transparent 50%);
+      );
   }
   @media (max-width: 1023px) {
     .case-scrim {
       background-image: linear-gradient(
-        0deg,
-        color-mix(in srgb, var(--color-canford-950) 90%, transparent),
-        color-mix(in srgb, var(--color-canford-950) 70%, transparent)
+        180deg,
+        var(--color-canford-950) 0%,
+        color-mix(in srgb, var(--color-canford-950) 86%, transparent) 60px,
+        color-mix(in srgb, var(--color-canford-950) 62%, transparent) 45%,
+        color-mix(in srgb, var(--color-canford-950) 82%, transparent) 75%,
+        color-mix(in srgb, var(--color-canford-950) 30%, transparent) 100%
       );
     }
   }

@@ -1,4 +1,5 @@
 ---
+import OpenNowRail from "@/components/home/OpenNowRail.astro";
 import OpportunityCard from "@/components/opportunities/OpportunityCard.astro";
 import Button from "@/components/ui/Button.astro";
 import SectionHead from "@/components/ui/SectionHead.astro";
@@ -13,20 +14,22 @@ const all = await getOpportunities();
 const shown = all.slice(0, 6);
 ---
 
-<section class="overflow-clip bg-canford-950 py-section-mobile text-limestone-50 lg:py-section" aria-labelledby="open-now">
-  <div class="flex flex-col gap-10 pl-5 lg:gap-14 lg:pl-margin">
+<section class="overflow-clip bg-canford-950 py-[72px] text-limestone-50 lg:pt-section lg:pb-[120px]" aria-labelledby="open-now">
+  <div class="flex flex-col gap-8 pl-0 lg:gap-14 lg:pl-margin">
     <SectionHead
       id="open-now"
       tone="dark"
       eyebrow={`Open now · ${all.length} sites`}
       title="Sites on the market this month"
       intro="Area, zoning and the date offers close, on every card. Plans and searches sit behind a short confidentiality form."
-      class="max-w-page pr-5 lg:pr-margin"
+      class="max-w-page px-5 lg:pr-margin lg:pl-0 lg:[&>div]:max-w-[920px] lg:[&_h2]:text-4xl lg:[&_h2]:leading-4xl [&_h2]:text-figure [&_h2]:leading-2xl"
     />
-    <SnapRail label="Open sites" itemWidth="640px" tone="dark" dragCursor class="lg:pr-margin">
+    <!-- TLZ-0: phones get the local 334 x 440 card rail; desktop keeps the shared one. -->
+    <OpenNowRail items={shown} total={all.length} />
+    <SnapRail label="Open sites" itemWidth="640px" tone="dark" dragCursor class="max-lg:hidden lg:pr-margin">
       {shown.map((o, i) => <OpportunityCard opportunity={o} index={i} total={all.length} eager={i === 0} />)}
     </SnapRail>
-    <div class="flex flex-col gap-4 pr-5 lg:flex-row lg:items-center lg:justify-between lg:pr-margin">
+    <div class="flex flex-col px-5 max-lg:-mt-3 lg:flex-row lg:items-center lg:justify-between lg:pr-margin lg:pl-0">
       <p class="text-xs leading-xs text-text-on-photo-tertiary max-lg:hidden">Drag, swipe or use the arrow keys</p>
       <Button href="/opportunities" variant="link-inverse" arrow>View all {all.length} opportunities</Button>
     </div>

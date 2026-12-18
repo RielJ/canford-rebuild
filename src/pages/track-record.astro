@@ -1,13 +1,14 @@
 ---
 import { getCollection } from "astro:content";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
 import parcelBeachfront from "@/assets/canford/parcel-beachfront.jpg";
 import CaseStudy from "@/components/track-record/CaseStudy.astro";
+import CtaAppraisal from "@/components/track-record/CtaAppraisal.astro";
 import Milestones from "@/components/track-record/Milestones.astro";
 import Proof from "@/components/track-record/Proof.astro";
 import SalesMap from "@/components/track-record/SalesMap.astro";
 import TrackLedger from "@/components/track-record/TrackLedger.astro";
 import { SOLD_IN_CAMPAIGN, buildRows, countAtLeast, medianDays } from "@/components/track-record/data";
-import AppraisalCta from "@/components/sections/AppraisalCta.astro";
 import PhotoHero from "@/components/sections/PhotoHero.astro";
 import Button from "@/components/ui/Button.astro";
 import Base from "@/layouts/Base.astro";
@@ -57,8 +58,8 @@ const stats = [
     lede={`That is the ${WORDS[publicCount]?.toLowerCase()} prices made public. The other ${WORDS[sales.length - publicCount]?.toLowerCase()} stay confidential at the vendor’s request, so they are not in the total.`}
   >
     <Fragment slot="heading">
-      <span data-follow class="block figure font-sans text-[88px] leading-[88px] font-light tracking-[-0.045em] lg:text-[168px] lg:leading-[160px]">$<span data-motion="count-up" data-motion-load data-count-to={countTarget(total)} data-count-duration="tide" data-count-ease="tide">{millionsFigure(total)}</span>m</span>
-      <span data-follow class="mt-3 block font-display text-title leading-title-sm lg:text-[34px] lg:leading-[42px]">across {WORDS[sales.length]?.toLowerCase()} milestone sales.</span>
+      <span data-follow class="block figure font-sans text-[76px] leading-5xl font-light tracking-[-0.045em] lg:text-[168px] lg:leading-[160px]">$<span data-motion="count-up" data-motion-load data-count-to={countTarget(total)} data-count-duration="tide" data-count-ease="tide">{millionsFigure(total)}</span>m</span>
+      <span data-follow class="mt-4 block font-display text-2xl leading-2xl lg:mt-3 lg:text-[34px] lg:leading-[42px]">across {WORDS[sales.length]?.toLowerCase()} milestone sales.</span>
     </Fragment>
     <Fragment slot="actions">
       <Button href="#ledger" variant="inverse" size="lg" class="max-lg:w-full">See every sale</Button>
@@ -66,15 +67,15 @@ const stats = [
     </Fragment>
     <Fragment slot="card">
       <div class="w-full">
-        <div class="flex items-center justify-between border-b border-hairline-on-dark px-6 py-4 lg:px-7">
+        <div class="flex items-center justify-between border-b border-hairline-on-dark px-5 py-3.5 lg:px-7 lg:py-4">
           <p class="label-glass text-text-on-photo-tertiary">Campaign record</p>
           <p class="label-glass flex items-center gap-2 text-brass-100"><span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>{sales.length} of {sales.length} sold</p>
         </div>
         <dl data-motion="reveal" data-motion-load data-motion-delay="1100">
           {
             stats.map((s, i) => (
-              <div data-reveal class:list={["flex items-center gap-5 px-6 py-5 lg:px-7", i > 0 && "border-t border-hairline-on-dark"]}>
-                <dd class="figure order-1 w-24 shrink-0 text-[40px] leading-[44px] font-light tracking-[-0.03em] lg:w-[116px] lg:text-[48px] lg:leading-[52px]">
+              <div data-reveal class:list={["flex items-center gap-4 px-5 py-4 lg:gap-5 lg:px-7 lg:py-5", i > 0 && "border-t border-hairline-on-dark"]}>
+                <dd class="figure order-1 w-[84px] shrink-0 text-3xl leading-[44px] font-light tracking-[-0.03em] lg:w-[116px] lg:text-[48px] lg:leading-[52px]">
                   <span data-motion="count-up" data-motion-load data-motion-delay="1400" data-count-to={s.to}>{s.value}</span>
                   {s.suffix}
                 </dd>
@@ -89,12 +90,23 @@ const stats = [
       </div>
     </Fragment>
     <Fragment slot="top">
+      <style is:global>
+        @media (max-width: 1023px) {
+          .ph nav[aria-label="Breadcrumb"] {
+            display: none;
+          }
+          .ph [data-hero-card] {
+            margin-top: 4px;
+            margin-bottom: 32px;
+          }
+        }
+      </style>
       {
         featured && (
-          <p class="glass-chip flex h-9 max-lg:hidden lg:mt-2 items-center gap-2.5 rounded-full pr-4 pl-3 text-meta leading-xs">
+          <p class="glass-chip flex h-9 max-lg:mt-6 max-lg:mb-1 lg:mt-2 items-center gap-2.5 rounded-full pr-4 pl-3 text-meta leading-xs">
             <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>
             <span class="font-medium">{featured.name}</span>
-            <span class="text-text-on-photo-tertiary">Sold {featured.slot.kind === "price" ? featured.slot.value : ""}</span>
+            <span class="text-text-on-photo-tertiary"><span class="max-lg:hidden">Sold </span>{featured.slot.kind === "price" ? featured.slot.value : ""}</span>
           </p>
         )
       }
@@ -107,14 +119,5 @@ const stats = [
   <Proof rows={rows} partners={partners} soldCount={rows.length} />
   <CaseStudy rows={rows} next={["03", "01"]} />
 
-  <AppraisalCta
-    id="cta-appraisal"
-    photo={parcelBeachfront}
-    eyebrow="Thinking of selling"
-    title="What would yours sell for?"
-    lede="Give us the address and the land size. A written appraisal follows within five working days, with the comparable sales from this page beside it."
-    phone={OFFICE.phone}
-    formTitle="Quick appraisal"
-    formStep="Step 1 of 2 · The site"
-  />
+  <CtaAppraisal id="cta-appraisal" photo={coastAerial} phone={OFFICE.phone} />
 </Base>

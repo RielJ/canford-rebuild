@@ -33,7 +33,7 @@ const LABEL: Array<[string, (r: Row) => string | undefined]> = [
   {/* Desktop: pinned, one sale per screen. */}
   <div class="max-lg:hidden" style={`height:calc(${n} * 100vh)`}>
     <div class="sticky top-0 h-screen min-h-[640px] overflow-clip">
-      <div class="stage-stack absolute inset-0" aria-hidden="true" data-motion="image-wipe">
+      <div class="stage-stack absolute inset-x-0 top-[-120px] h-[max(1100px,calc(100vh+120px))]" aria-hidden="true" data-motion="image-wipe">
         {
           rows.map((r, i) => (
             <div data-stage-slide={i} data-stage-fx="fade" data-active={i === 0 ? "" : undefined} class="relative size-full">
@@ -73,15 +73,15 @@ const LABEL: Array<[string, (r: Row) => string | undefined]> = [
           rows.map((r, i) => (
             <article data-stage-slide={i} data-active={i === 0 ? "" : undefined} class="glass flex flex-col overflow-clip rounded-md">
               <div class="flex items-center justify-between border-b border-hairline-on-dark px-7 py-4">
-                <p class="label-glass flex items-center gap-2 text-brass-100"><span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>Sold · {r.sale.data.type}</p>
+                <p class="label-glass flex items-center gap-2 text-brass-100"><span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>Sold · {r.typeLabel}</p>
                 <p class="label-glass text-text-on-photo-tertiary">{r.number} / {String(n).padStart(2, "0")}</p>
               </div>
               <div class="flex items-end justify-between gap-8 px-7 pt-7 pb-6">
-                <div class="flex w-[420px] flex-col gap-2.5">
+                <div class="flex min-w-0 flex-1 flex-col gap-2.5">
                   <h3 class="font-display text-[52px] leading-[58px]">{r.name}</h3>
                   <p class="text-sm leading-5 text-text-on-photo-tertiary">{r.sale.data.location}</p>
                 </div>
-                <div class="flex flex-col items-end gap-1">
+                <div class="flex shrink-0 flex-col items-end gap-1">
                   <p class="label-glass text-text-on-photo-tertiary">{r.slot.label}</p>
                   {
                     r.slot.kind === "price" ? (
@@ -93,10 +93,10 @@ const LABEL: Array<[string, (r: Row) => string | undefined]> = [
                 </div>
               </div>
               {r.sale.data.blurb && <p class="px-7 pb-6 text-base leading-6 text-text-on-photo-secondary">{r.sale.data.blurb}</p>}
-              <dl class="flex border-t border-hairline-on-dark">
+              <dl class="grid grid-cols-[198fr_198fr_225fr_198fr] border-t border-hairline-on-dark">
                 {
                   LABEL.map(([label, get], k) => (
-                    <div class:list={["flex flex-1 flex-col gap-1 px-7 py-[18px]", k > 0 && "border-l border-hairline-on-dark"]}>
+                    <div class:list={["flex min-w-0 flex-col gap-1 px-7 py-[18px]", k > 0 && "border-l border-hairline-on-dark"]}>
                       <dd class="figure order-1 text-title-xs leading-base font-light">{get(r) ?? "—"}</dd>
                       <dt class="label-glass order-2 text-text-on-photo-tertiary">{label}</dt>
                     </div>
@@ -129,26 +129,42 @@ const LABEL: Array<[string, (r: Row) => string | undefined]> = [
 
   {/* Phones: a swipe rail, one card plus a 24 px peek. */}
   <div class="px-5 py-section-mobile lg:hidden" data-motion="reveal">
-    <h2 class="label-caps text-brass-100" data-reveal>Milestones</h2>
-    <p class="mt-3 text-body-sm leading-6 text-text-on-photo-secondary" data-reveal>Swipe through all six.</p>
-    <SnapRail label="Milestone sales" tone="dark" peek={24} controls={false} class="mt-6" itemWidth="420px">
+    <p class="label-caps text-brass-100" data-reveal>Milestones · one sale per card</p>
+    <h2 class="mt-4 font-display text-figure leading-2xl tracking-[-0.005em]" data-reveal>Six sales, one swipe at a time.</h2>
+    <p class="mt-4 text-body-sm leading-6 text-text-on-photo-secondary" data-reveal>Swipe to move through all six.</p>
+    <SnapRail label="Milestone sales" tone="dark" peek={24} controls={false} class="mt-7" itemWidth="420px">
       {
         rows.map((r) => (
           <div role="listitem" data-ms-card class="glass w-[calc(100vw-2.5rem-24px)] max-w-[420px] overflow-clip rounded-md">
             <div class="relative h-[200px]">
-              <Image src={r.sale.data.photo} alt="" widths={[420, 840]} sizes="(min-width: 480px) 420px, 100vw" loading="lazy" class="size-full object-cover" />
-              <p class="glass-chip absolute top-3 left-3 flex h-8 items-center gap-2 rounded-full px-3 text-meta leading-xs font-medium">{r.number} · Sold {r.soldMonth}</p>
+              <Image src={r.sale.data.photo} alt="" widths={[420, 840]} sizes="(min-width: 480px) 420px, 100vw" loading="lazy" class="size-full object-cover" style="object-position:center 35%" />
+              <span aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-canford-950/60 to-transparent to-50%"></span>
+              <p aria-hidden="true" class="absolute bottom-2.5 left-4 font-display text-4xl leading-[56px] tracking-[-0.03em] text-limestone-50/85">{r.number}</p>
             </div>
-            <div class="flex flex-col gap-3 px-5 py-5">
-              <p class="label-glass text-brass-100">{r.sale.data.type}</p>
-              <h3 class="font-display text-title-sm leading-title-sm">{r.name}</h3>
-              <p class="text-meta leading-xs text-text-on-photo-tertiary">{r.sale.data.location}</p>
-              <p class="figure text-3xl leading-10 font-light tracking-[-0.03em]">
-                {r.slot.kind === "price" ? <>$<span data-ms-count data-count-to={r.slot.countTo}>{r.slot.figure}</span>m</> : r.slot.value}
-              </p>
-              <p class="label-glass text-text-on-photo-tertiary">{r.slot.label}</p>
-              {r.sale.data.blurb && <p class="text-body-sm leading-6 text-text-on-photo-secondary">{r.sale.data.blurb}</p>}
+            <div class="flex flex-col gap-3.5 px-5 pt-[18px] pb-1">
+              <p class="label-glass flex items-center gap-2 text-brass-100"><span class="size-1.5 rounded-full bg-brass-100"></span>Sold · {r.typeLabel}</p>
+              <div class="flex flex-col gap-1">
+                <h3 class="font-display text-2xl leading-[34px]">{r.name}</h3>
+                <p class="text-meta leading-xs text-text-on-photo-tertiary">{r.sale.data.location}</p>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <p class="label-glass text-text-on-photo-tertiary">{r.slot.label}</p>
+                <p class="figure text-[48px] leading-[52px] font-light tracking-[-0.04em]">
+                  {r.slot.kind === "price" ? <>$<span data-ms-count data-count-to={r.slot.countTo}>{r.slot.figure}</span>m</> : r.slot.value}
+                </p>
+              </div>
+              {r.sale.data.blurb && <p class="text-sm leading-sm text-text-on-photo-secondary">{r.sale.data.blurb}</p>}
             </div>
+            <dl class="mt-3.5 grid grid-cols-2 border-t border-hairline-on-dark">
+              {
+                LABEL.map(([label, get], k) => (
+                  <div class:list={["flex min-w-0 flex-col gap-1 px-4 py-3.5", k % 2 === 1 && "border-l border-hairline-on-dark", k > 1 && "border-t border-hairline-on-dark"]}>
+                    <dd class="figure text-base leading-sm font-light tracking-snug">{get(r) ?? "—"}</dd>
+                    <dt class="label-glass text-text-on-photo-tertiary">{label}</dt>
+                  </div>
+                ))
+              }
+            </dl>
           </div>
         ))
       }

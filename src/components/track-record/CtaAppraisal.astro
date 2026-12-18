@@ -1,0 +1,139 @@
+---
+import { Picture } from "astro:assets";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+
+/**
+ * P4 CTA · appraisal (F6M desktop, S6J phone). Local to Track record: the frame's card is a
+ * ONE-step "Quick appraisal" (site address, land size with an inline m² / ha toggle, one button),
+ * not the shared two-step AppraisalCta. Demo form (`data-demo-form="appraisal-submit"`).
+ * MO-09 drift (photo), MO-03 line-rise, MO-04 reveal (card), MO-14 pill-slide (m² / ha), MO-19 form-states.
+ */
+interface Props {
+  photo: ImageMetadata;
+  phone: string;
+  id?: string;
+}
+
+const { photo, phone, id } = Astro.props;
+const key = Math.random().toString(36).slice(2, 7);
+---
+
+<section
+  id={id}
+  aria-labelledby={`cta-${key}`}
+  class="relative isolate flex flex-col gap-8 overflow-clip bg-canford-950 px-5 py-18 text-limestone-50 lg:block lg:h-[760px] lg:p-0"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[100px] h-[960px]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={photo}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+        style="object-position:40% center"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="tr-cta-scrim pointer-events-none absolute inset-0"></div>
+
+  <div
+    class="relative z-2 flex flex-col gap-4 lg:absolute lg:inset-y-0 lg:left-12 lg:w-text lg:justify-center lg:gap-7"
+    data-motion="line-rise"
+  >
+    <p data-follow class="label-caps text-brass-100">Thinking of selling</p>
+    <h2
+      id={`cta-${key}`}
+      data-split
+      class="font-display text-3xl leading-[44px] tracking-snug lg:text-5xl lg:leading-[78px]"
+    >
+      What would yours sell for?
+    </h2>
+    <p data-follow class="text-body-sm leading-6 text-limestone-50/80 lg:w-[520px] lg:text-lg lg:leading-7 lg:text-limestone-50/75">
+      Give us the address and the land size. A written appraisal follows within five working days, with the comparable sales from this page beside it.
+    </p>
+    <p data-follow class="flex h-11 items-center gap-3 lg:h-auto lg:pt-2">
+      <span class="text-sm leading-5 text-text-on-photo-tertiary">Rather talk?</span>
+      <a
+        href={`tel:${phone.replace(/\s/g, "")}`}
+        class="inline-flex min-h-11 items-center text-body-sm lg:min-h-0 leading-sm font-medium underline underline-offset-4"
+      >
+        {phone}
+      </a>
+    </p>
+  </div>
+
+  <form
+    data-demo-form="appraisal-submit"
+    data-motion="reveal"
+    novalidate
+    class="glass relative z-2 flex flex-col gap-[22px] rounded-md px-6 py-7 lg:absolute lg:top-35 lg:right-12 lg:w-[440px] lg:gap-[22px] lg:p-9"
+  >
+    <div class="flex flex-col gap-1.5">
+      <h3 class="font-display text-2xl leading-[34px] lg:text-[30px] lg:leading-2xl">Quick appraisal</h3>
+      <p class="text-sm leading-5 text-text-on-photo-tertiary">Two fields. Confidential.</p>
+    </div>
+    <Field
+      label="Site address"
+      name="address"
+      tone="dark"
+      required
+      autocomplete="street-address"
+      value="14 Hamilton Avenue, Surfers Paradise"
+      id={`cta-${key}-address`}
+      invalidMessage="Add the site address so we can find it."
+    />
+    <div class="flex items-end gap-4">
+      <Field
+        label="Land size"
+        name="area"
+        type="text"
+        inputmode="decimal"
+        tone="dark"
+        id={`cta-${key}-area`}
+        class="min-w-0 flex-1"
+      />
+      <ChipGroup
+        label="Land size unit"
+        name="unit"
+        tone="dark"
+        segmented
+        value="m2"
+        class="shrink-0 self-end! [&_label]:max-lg:h-[38px] [&_label]:max-lg:w-11 [&_label]:max-lg:px-0 [&_label]:max-lg:text-meta [&_label]:lg:h-[26px] [&_label]:lg:px-3"
+        options={[
+          { value: "m2", label: "m²" },
+          { value: "ha", label: "ha" },
+        ]}
+      />
+    </div>
+    <Button type="submit" variant="inverse" size="lg" full arrow>Get my appraisal</Button>
+    <p class="text-xs leading-xs text-text-on-photo-tertiary">
+      Your details go to Canford only. We reply within one business day.
+    </p>
+  </form>
+</section>
+
+<style>
+  /* F6O: 0.88 → 0.55 → 0.35 across on desktop. S7F: 0.92 → 0.72 down on phones. */
+  .tr-cta-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 92%, transparent) 0%,
+      color-mix(in oklab, var(--color-canford-950) 72%, transparent) 100%
+    );
+  }
+  @media (min-width: 1024px) {
+    .tr-cta-scrim {
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 88%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 55%, transparent) 50%,
+        color-mix(in oklab, var(--color-canford-950) 35%, transparent) 100%
+      );
+    }
+  }
+</style>

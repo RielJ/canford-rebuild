@@ -1,10 +1,10 @@
 ---
-import { ArrowRight } from "@lucide/astro";
+import { ArrowRight, ChevronDown } from "@lucide/astro";
 import { Image } from "astro:assets";
 import BandHead from "@/components/sell-with-us/BandHead.astro";
 import ChipGroup from "@/components/ui/ChipGroup.astro";
 import { countTarget, millionsFigure } from "@/lib/format";
-import { type Row, ROW_EXTRA } from "./data";
+import { medianDays, type Row, ROW_EXTRA } from "./data";
 
 /**
  * P4 ledger (ET5-0 / RWJ-0). The kit Ledger `track` variant has no filters, no total and no
@@ -27,19 +27,26 @@ const kinds = [...new Map(rows.map((r) => [r.kind.value, r.kind.label])).entries
 const countOf = (k: string) => rows.filter((r) => r.kind.value === k).length;
 const years = [...new Set(rows.map((r) => r.year))].sort();
 const suburbs = [...new Set(rows.map((r) => r.sale.data.suburb))];
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const word = (n: number, cap = false) => {
+  const w = WORDS[n] ?? String(n);
+  return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+};
+const span = (ys: number[]) => (ys.length ? (Math.min(...ys) === Math.max(...ys) ? String(ys[0]) : `${Math.min(...ys)}-${String(Math.max(...ys)).slice(2)}`) : "");
 const COLS = "lg:grid-cols-[56px_minmax(0,1fr)_200px_96px_140px_140px_152px_220px]";
 const groupId = `ledger-${Math.random().toString(36).slice(2, 7)}`;
 const selectClass =
   "flex min-h-11 items-center gap-2 rounded-full border border-border-ink py-0 pr-3.5 pl-4 text-xs leading-label text-text-tertiary lg:h-9 lg:min-h-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-action";
 ---
 
-<section id="ledger" aria-labelledby="ledger-title" data-filter-scope class="bg-bg px-5 py-section-mobile lg:px-12 lg:py-[160px]">
-  <div class="mx-auto flex max-w-[1344px] flex-col gap-10 lg:gap-14">
+<section id="ledger" aria-labelledby="ledger-title" data-filter-scope class="bg-bg px-5 py-[72px] lg:px-12 lg:py-[160px]">
+  <div class="mx-auto flex max-w-[1344px] flex-col gap-7 lg:gap-14">
     <BandHead
       id="ledger-title"
       eyebrow="The ledger"
       title="Every milestone sale, line by line."
       intro="Prices appear where the vendor agreed to publish them. Where they did not, the row stays in the ledger and out of the total."
+      class="max-lg:gap-4 max-lg:[&_h2]:text-figure max-lg:[&_h2]:leading-9"
     />
 
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -50,25 +57,28 @@ const selectClass =
         exclusive
         scroll
         tone="light"
+        class="max-lg:[&>button]:h-11"
         value="all"
         options={[{ value: "all", label: "All", count: rows.length }, ...kinds.map(([value, label]) => ({ value, label, count: countOf(value) }))]}
       />
-      <div class="flex gap-2">
+      <div class="flex gap-2 max-lg:hidden">
         <div data-chip-group="year" class={selectClass} data-ledger-select>
           <label for={`${groupId}-year`}>Year</label>
           <input type="radio" name={`${groupId}-y`} value="all" checked hidden data-select-shim />
-          <select id={`${groupId}-year`} class="cursor-pointer bg-transparent text-meta leading-xs font-medium text-text-heading outline-none">
+          <select id={`${groupId}-year`} class="cursor-pointer appearance-none bg-transparent text-meta leading-xs font-medium text-text-heading outline-none [field-sizing:content]">
             <option value="all">All years</option>
             {years.map((y) => <option value={String(y)}>{y}</option>)}
           </select>
+          <ChevronDown aria-hidden="true" class="pointer-events-none size-2.5 text-text-heading" stroke-width={1.4} />
         </div>
         <div data-chip-group="suburb" class={selectClass} data-ledger-select>
           <label for={`${groupId}-suburb`}>Suburb</label>
           <input type="radio" name={`${groupId}-s`} value="all" checked hidden data-select-shim />
-          <select id={`${groupId}-suburb`} class="cursor-pointer bg-transparent text-meta leading-xs font-medium text-text-heading outline-none">
+          <select id={`${groupId}-suburb`} class="cursor-pointer appearance-none bg-transparent text-meta leading-xs font-medium text-text-heading outline-none [field-sizing:content]">
             <option value="all">All suburbs</option>
             {suburbs.map((s) => <option value={slug(s)}>{s}</option>)}
           </select>
+          <ChevronDown aria-hidden="true" class="pointer-events-none size-2.5 text-text-heading" stroke-width={1.4} />
         </div>
       </div>
     </div>
@@ -82,7 +92,7 @@ const selectClass =
         <span class="label-caps text-text-tertiary">Land area</span>
         <span class="label-caps text-text-tertiary">$ / m²</span>
         <span class="label-caps text-text-tertiary">Campaign</span>
-        <span class="label-caps text-right text-text-heading">Price</span>
+        <span class="label-caps flex items-center justify-end gap-1 text-text-heading">Price<ChevronDown aria-hidden="true" class="size-2.5" stroke-width={1.4} /></span>
       </div>
 
       <ul
@@ -90,7 +100,7 @@ const selectClass =
         data-motion="filter hover-preview disclose rule-draw"
         data-filter-mode="flip"
         aria-label="Sales ledger"
-        class="flex flex-col"
+        class="flex flex-col border-t border-border-ink lg:border-t-0"
       >
         {
           rows.map((r) => {
@@ -101,6 +111,7 @@ const selectClass =
                 data-filter-kind={r.kind.value}
                 data-filter-year={String(r.year)}
                 data-filter-suburb={slug(r.sale.data.suburb)}
+                data-days={r.days}
                 data-price-m={r.sale.data.priceM !== undefined ? countTarget(r.sale.data.priceM) : undefined}
                 data-suburb={slug(r.sale.data.suburb)}
                 data-preview-src={r.sale.data.photo.src}
@@ -108,60 +119,58 @@ const selectClass =
                 class="ledger-li relative border-b border-border"
               >
                 <span aria-hidden="true" data-rule class="absolute inset-x-0 top-0 h-px origin-left bg-border max-lg:hidden"></span>
-                <details name={groupId} class="disclose-item group/row">
+                <details name={groupId} open={r.id === "03"} class="disclose-item group/row">
                   <summary
                     class:list={[
-                      "grid min-h-[76px] cursor-pointer list-none grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-3 py-3 [&::-webkit-details-marker]:hidden lg:gap-x-0 lg:py-0",
+                      "grid min-h-[84px] cursor-pointer lg:min-h-[76px] list-none grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-x-3.5 py-4 [&::-webkit-details-marker]:hidden lg:gap-x-0 lg:py-0",
                       COLS,
                     ]}
                   >
                     <span class="figure pl-1 text-meta leading-xs font-light tracking-snug text-text-tertiary group-open/row:text-accent">{r.number}</span>
-                    <span class="flex min-w-0 flex-col gap-0.5 pr-4">
-                      <span class="font-display text-xl leading-xl text-text-heading lg:text-title-sm lg:leading-title-sm">{r.name}</span>
-                      <span class="text-xs leading-label text-text-tertiary">{r.sale.data.type}</span>
+                    <span class="flex min-w-0 flex-col gap-[3px] pr-0 lg:gap-0.5 lg:pr-4">
+                      <span class="font-display text-xl leading-[28px] text-text-heading lg:text-title-sm lg:leading-title-sm">{r.name}</span>
+                      <span class="text-xs leading-label text-text-tertiary max-lg:hidden">{r.typeLabel}</span>
+                      <span class="text-xs leading-label text-text-tertiary lg:hidden">{r.suburbLabel} · {r.year}</span>
                     </span>
-                    <span class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden">{r.sale.data.suburb}</span>
+                    <span class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden">{r.suburbLabel}</span>
                     <span class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden">{r.year}</span>
                     <span class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden">{r.land ?? "—"}</span>
                     <span class="figure text-body-sm leading-sm text-text-tertiary max-lg:hidden">{r.perM2 ?? "—"}</span>
                     <span class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden">{r.days} days</span>
-                    <span class="flex items-center justify-end gap-3 text-right">
+                    <span class="flex items-center justify-end gap-3 text-right max-lg:flex-col max-lg:items-end max-lg:gap-1">
                       {
                         r.slot.kind === "price" ? (
-                          <span class="figure text-xl leading-xl font-light tracking-snug text-text-heading lg:text-title lg:leading-title-sm">
+                          <span class="figure text-title-sm leading-[28px] font-light tracking-snug text-text-heading lg:text-title lg:leading-title-sm">
                             $<span data-motion="count-up" data-count-to={r.slot.countTo}>{r.slot.figure}</span>m
                           </span>
                         ) : (
-                          <span class="text-body-sm leading-sm text-text-tertiary">Undisclosed</span>
+                          <span class="text-sm leading-5 text-text-tertiary lg:text-body-sm lg:leading-sm">Undisclosed</span>
                         )
                       }
-                      <svg aria-hidden="true" viewBox="0 0 16 16" class="disclose-icon size-4 shrink-0 text-text-heading lg:hidden" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <path d="M2 8 H14" />
-                        <path d="M8 2 V14" class="disclose-icon-v" />
-                      </svg>
+                      <ChevronDown aria-hidden="true" class="size-2.5 shrink-0 text-text-heading transition-transform duration-(--duration-quick) group-open/row:rotate-180 lg:hidden" stroke-width={1.2} />
                     </span>
                   </summary>
                   <div data-disclose-body class="disclose-body">
                     <div class="disclose-inner">
-                      <div data-disclose-content class="flex flex-col gap-6 pb-7 lg:flex-row lg:gap-10 lg:pt-2 lg:pb-9 lg:pl-14">
-                        <div class="flex gap-0 max-lg:flex-col lg:gap-6">
+                      <div data-disclose-content class="flex flex-col gap-5 pt-1 pb-7 pl-9 lg:flex-row lg:gap-10 lg:pt-2 lg:pb-9 lg:pl-14">
+                        <div class="flex gap-0 max-lg:flex-col max-lg:gap-5 lg:gap-6">
                           <Image
                             src={r.sale.data.photo}
                             alt=""
                             widths={[340, 680]}
                             sizes="(min-width: 1024px) 340px, 100vw"
                             loading="lazy"
-                            class="aspect-[3/2] w-full rounded-sm object-cover lg:h-[228px] lg:w-[340px] lg:shrink-0"
+                            class="h-[190px] w-full rounded-sm object-cover object-[center_55%] lg:h-[228px] lg:w-[340px] lg:shrink-0 lg:object-center"
                           />
-                          <dl class="flex min-w-[200px] flex-col max-lg:mt-4">
+                          <dl class="flex min-w-0 max-lg:flex-row lg:min-w-[200px] lg:flex-col">
                             {
                               [
                                 { value: r.soldMonth, label: extra ? extra.facts[0]?.value : "Sold" },
                                 { value: r.buyer, label: "Buyer" },
                                 { value: extra ? (extra.facts[1]?.value ?? "") : `${r.days} days`, label: extra ? (extra.facts[1]?.label ?? "") : "Campaign" },
                               ].map((f, k) => (
-                                <div class:list={["flex flex-col gap-1 py-3.5", k > 0 && "border-t border-border"]}>
-                                  <dd class="figure order-1 text-title-xs leading-base font-light tracking-snug text-text-heading">{f.value}</dd>
+                                <div class:list={["flex min-w-0 flex-col gap-1 max-lg:flex-1 lg:py-3.5", k > 0 && "max-lg:border-l max-lg:pl-3 lg:border-t border-border"]}>
+                                  <dd class="figure order-1 text-body-sm leading-5 font-light tracking-snug text-text-heading lg:text-title-xs lg:leading-base">{f.value}</dd>
                                   <dt class="label-caps order-2 text-text-tertiary">{f.label}</dt>
                                 </div>
                               ))
@@ -169,11 +178,11 @@ const selectClass =
                           </dl>
                         </div>
                         <div class="flex min-w-0 flex-1 flex-col justify-between gap-5 lg:pr-6">
-                          <div class="flex flex-col gap-4">
+                          <div class="flex flex-col gap-3 lg:gap-4">
                             {
                               extra ? (
                                 <>
-                                  <p class="font-display text-xl leading-xl text-text-heading lg:text-title lg:leading-2xl">“{extra.quote}”</p>
+                                  <p class="font-display text-xl leading-8 text-text-heading lg:text-title lg:leading-2xl">“{extra.quote}”</p>
                                   <p class="text-meta leading-xs text-text-tertiary">{extra.who}</p>
                                 </>
                               ) : (
@@ -183,7 +192,7 @@ const selectClass =
                                 </>
                               )
                             }
-                            <p class="figure text-xs leading-label text-text-tertiary lg:hidden">
+                            <p class:list={["figure text-xs leading-label text-text-tertiary lg:hidden", extra && "max-lg:hidden"]}>
                               {r.land ?? "—"} · {r.perM2 ?? "—"} per m² · {r.days} days
                             </p>
                           </div>
@@ -203,17 +212,23 @@ const selectClass =
       </ul>
       <p data-filter-empty hidden class="py-10 text-center text-body-sm leading-6 text-text-tertiary">No sales match those filters.</p>
 
-      <div class:list={["grid grid-cols-[1fr_auto] items-center gap-x-4 border-t border-canford-900 py-5 lg:min-h-[88px] lg:gap-x-0 lg:py-0", COLS]}>
+      <div class:list={["grid grid-cols-[1fr_auto] items-center gap-x-4 border-t border-canford-900 py-6 lg:min-h-[88px] lg:gap-x-0 lg:py-0", COLS]}>
         <div class="flex flex-col gap-1 lg:col-start-2">
-          <p class="font-display text-xl leading-xl text-text-heading lg:text-title-sm lg:leading-title-sm">Running total</p>
+          <p class="font-display text-xl leading-[28px] text-text-heading lg:text-title-sm lg:leading-title-sm">Running total</p>
           <p class="text-xs leading-label text-text-tertiary">
-            <span data-ledger-shown>{rows.length}</span> sales shown · <span data-ledger-public>{rows.filter((r) => r.slot.kind === "price").length}</span> prices public
+            <span data-ledger-summary>{word(rows.length, true)} {rows.length === 1 ? "sale" : "sales"} shown · {word(rows.filter((r) => r.slot.kind === "price").length)} prices public</span>
           </p>
+          <p class="figure text-xs leading-label text-text-tertiary lg:hidden">Median <span data-ledger-median>{medianDays(rows)}</span> days</p>
         </div>
-        <p class="figure text-body-sm leading-sm text-text-tertiary max-lg:hidden lg:col-start-3" data-ledger-suburbs>{suburbs.length} suburbs</p>
-        <p class="figure text-title leading-title-sm font-light tracking-snug text-text-heading max-lg:col-start-2 max-lg:row-start-1 lg:col-start-8 lg:text-right">
-          $<span data-ledger-total data-total-from={countTarget(totalM)}>{millionsFigure(totalM)}</span>m
-        </p>
+        <p class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden lg:col-start-3" data-ledger-suburbs>{suburbs.length} suburbs</p>
+        <p class="figure text-body-sm leading-sm text-text-secondary max-lg:hidden lg:col-start-4" data-ledger-years>{span(years)}</p>
+        <p class="figure text-body-sm leading-sm font-medium text-text-heading max-lg:hidden lg:col-start-7">Median <span data-ledger-median>{medianDays(rows)}</span></p>
+        <div class="flex flex-col items-end gap-0.5 max-lg:col-start-2 max-lg:row-start-1 lg:col-start-8">
+          <p class="figure text-figure leading-2xl font-light tracking-snug text-text-heading lg:text-title lg:leading-title-sm">
+            $<span data-ledger-total data-total-from={countTarget(totalM)}>{millionsFigure(totalM)}</span>m
+          </p>
+          <p class="label-caps text-text-tertiary">Disclosed</p>
+        </div>
       </div>
     </div>
   </div>
@@ -270,9 +285,10 @@ const selectClass =
     }
 
     const total = scope.querySelector<HTMLElement>("[data-ledger-total]");
-    const shown = scope.querySelector<HTMLElement>("[data-ledger-shown]");
-    const pub = scope.querySelector<HTMLElement>("[data-ledger-public]");
+    const summary = scope.querySelector<HTMLElement>("[data-ledger-summary]");
     const suburbs = scope.querySelector<HTMLElement>("[data-ledger-suburbs]");
+    const yearsEl = scope.querySelector<HTMLElement>("[data-ledger-years]");
+    const medianEls = scope.querySelectorAll<HTMLElement>("[data-ledger-median]");
     const state = { v: Number(total?.dataset.totalFrom ?? 0) };
     const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -282,9 +298,17 @@ const selectClass =
       const sum = kept.reduce((acc, li) => acc + Number(li.dataset.priceM ?? 0), 0);
       const withPrice = kept.filter((li) => li.dataset.priceM !== undefined).length;
       const subs = new Set(kept.map((li) => li.dataset.suburb)).size;
-      if (shown) shown.textContent = String(kept.length);
-      if (pub) pub.textContent = String(withPrice);
+      const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+      if (summary) {
+        const w = words[kept.length] ?? String(kept.length);
+        summary.textContent = `${w.charAt(0).toUpperCase()}${w.slice(1)} ${kept.length === 1 ? "sale" : "sales"} shown · ${words[withPrice] ?? withPrice} prices public`;
+      }
       if (suburbs) suburbs.textContent = `${subs} ${subs === 1 ? "suburb" : "suburbs"}`;
+      const ys = kept.map((li) => Number(li.dataset.filterYear));
+      if (yearsEl) yearsEl.textContent = ys.length ? (Math.min(...ys) === Math.max(...ys) ? String(ys[0]) : `${Math.min(...ys)}-${String(Math.max(...ys)).slice(2)}`) : "";
+      const ds = kept.map((li) => Number(li.dataset.days)).sort((a, b) => a - b);
+      const med = ds.length ? String(Math.round(((ds[Math.floor((ds.length - 1) / 2)] ?? 0) + (ds[Math.ceil((ds.length - 1) / 2)] ?? 0)) / 2)) : "";
+      for (const el of medianEls) el.textContent = med;
       if (!total) return;
       const finalText = millionsFigure(sum);
       if (reduced()) {

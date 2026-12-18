@@ -1,0 +1,164 @@
+---
+import { Picture } from "astro:assets";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+
+/**
+ * P1 v2 "CTA · appraisal" (TH9-0 / TYH-0). Local because the v2 frame differs from the shared
+ * AppraisalCta: no m² / ha toggle on the form, and the photo fades to solid canford-950 at its
+ * top and bottom so it meets Partners and the footer with no edge. Phones put the glass form
+ * under the copy, then "Rather talk?".
+ * The form is a demo form (`data-demo-form="appraisal-submit"`, validated on blur by
+ * lib/demoForm.ts, no network). MO-09 drifts the photo; MO-03 sets the headline; MO-04 rises the
+ * form; MO-14 slides the "I am" pill; MO-19 form states sit on each Field.
+ */
+interface Props {
+  photo: ImageMetadata;
+  eyebrow: string;
+  title: string;
+  lede: string;
+  phone: string;
+  id?: string;
+}
+
+const { photo, eyebrow, title, lede, phone, id } = Astro.props;
+const key = Math.random().toString(36).slice(2, 7);
+---
+
+<section
+  id={id}
+  aria-labelledby={`cta-${key}`}
+  class="relative isolate flex flex-col gap-7 overflow-clip bg-canford-950 px-5 py-[72px] text-limestone-50 lg:block lg:h-[800px] lg:p-0"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={photo}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover object-center lg:object-[70%_center]"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="home-cta-scrim pointer-events-none absolute inset-0"></div>
+
+  <div
+    class="relative z-2 flex flex-col gap-4 lg:absolute lg:inset-y-0 lg:left-margin lg:w-text lg:justify-center lg:gap-7"
+    data-motion="line-rise"
+  >
+    <p data-follow class="label-caps text-brass-100">{eyebrow}</p>
+    <h2
+      id={`cta-${key}`}
+      data-split
+      class="font-display text-figure leading-2xl tracking-snug text-limestone-50 lg:text-[64px] lg:leading-[70px]"
+    >
+      {title}
+    </h2>
+    <p data-follow class="max-w-[520px] text-body-sm leading-6 text-limestone-50/80 lg:text-[18px] lg:leading-7 lg:text-limestone-50/75">
+      {lede}
+    </p>
+    <p data-follow class="hidden items-center gap-3 pt-2 lg:flex">
+      <span class="text-sm leading-5 text-text-on-photo-tertiary">Rather talk?</span>
+      <a
+        href={`tel:${phone.replace(/\s/g, "")}`}
+        class="inline-flex min-h-11 items-center text-body-sm leading-sm font-medium underline underline-offset-4"
+      >
+        {phone}
+      </a>
+    </p>
+  </div>
+
+  <form
+    data-demo-form="appraisal-submit"
+    data-motion="reveal"
+    novalidate
+    class="glass relative z-2 flex flex-col gap-5 rounded-md p-5 lg:absolute lg:top-32 lg:right-margin lg:w-[440px] lg:gap-6 lg:p-9"
+  >
+    <div class="flex flex-col gap-1.5">
+      <h3 class="font-display text-title-sm leading-title-sm lg:text-[30px] lg:leading-2xl">Book a confidential appraisal</h3>
+      <p class="text-meta leading-xs text-text-on-photo-tertiary lg:text-sm lg:leading-5">Step 1 of 2 · The site</p>
+    </div>
+    <Field
+      label="Site address"
+      name="address"
+      tone="dark"
+      required
+      autocomplete="street-address"
+      value="14 Hamilton Avenue, Surfers Paradise"
+      id={`cta-${key}-address`}
+      invalidMessage="Add the site address so we can find it."
+    />
+    <Field label="Site area (if known)" name="area" type="text" inputmode="decimal" tone="dark" id={`cta-${key}-area`} />
+    <div class="flex flex-col gap-3">
+      <!-- The group's own label is for assistive tech; this caption is the visible one (TH9-0). -->
+      <p aria-hidden="true" class="label-caps text-text-on-photo-tertiary">I am</p>
+      <ChipGroup
+        label="I am"
+        name="role"
+        tone="dark"
+        value="owner"
+        options={[
+          { value: "owner", label: "The owner" },
+          { value: "strata", label: "A strata committee" },
+          { value: "advisor", label: "An advisor" },
+        ]}
+      />
+    </div>
+    <Button type="submit" variant="inverse" size="lg" full arrow>Continue</Button>
+    <p class="text-xs leading-xs text-text-on-photo-tertiary">
+      Your details go to Canford only. We reply within one business day.
+    </p>
+  </form>
+
+  <p data-follow class="relative z-2 flex items-center gap-3 lg:hidden">
+    <span class="text-sm leading-5 text-text-on-photo-tertiary">Rather talk?</span>
+    <a
+      href={`tel:${phone.replace(/\s/g, "")}`}
+      class="inline-flex min-h-11 items-center text-body-sm leading-sm font-medium underline underline-offset-4"
+    >
+      {phone}
+    </a>
+  </p>
+</section>
+
+<style>
+  /* TH9-0 / TYH-0: the photo fades to solid canford-950 top and bottom; desktop adds the left-to-right
+     scrim, phones a vertical one (1 → 0.82 → 0.7 → 0.94 → 1). */
+  .home-cta-scrim {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-canford-950) 0%,
+      color-mix(in oklab, var(--color-canford-950) 82%, transparent) 120px,
+      color-mix(in oklab, var(--color-canford-950) 70%, transparent) 50%,
+      color-mix(in oklab, var(--color-canford-950) 94%, transparent) calc(100% - 80px),
+      var(--color-canford-950) 100%
+    );
+  }
+  @media (min-width: 1024px) {
+    .home-cta-scrim {
+      background-image:
+        linear-gradient(
+          180deg,
+          var(--color-canford-950) 0,
+          color-mix(in oklab, var(--color-canford-950) 70%, transparent) 90px,
+          transparent 220px
+        ),
+        linear-gradient(
+          0deg,
+          var(--color-canford-950) 0,
+          color-mix(in oklab, var(--color-canford-950) 70%, transparent) 90px,
+          transparent 220px
+        ),
+        linear-gradient(
+          90deg,
+          color-mix(in oklab, var(--color-canford-950) 86%, transparent) 0%,
+          color-mix(in oklab, var(--color-canford-950) 50%, transparent) 50%,
+          color-mix(in oklab, var(--color-canford-950) 30%, transparent) 100%
+        );
+    }
+  }
+</style>

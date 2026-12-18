@@ -1,5 +1,6 @@
 ---
 import ArticleCard from "@/components/cards/ArticleCard.astro";
+import Button from "@/components/ui/Button.astro";
 import SectionHead from "@/components/ui/SectionHead.astro";
 import SnapRail from "@/components/ui/SnapRail.astro";
 import { getInsights, TOPIC_LABEL } from "@/lib/insights";
@@ -20,19 +21,29 @@ const card = (n: (typeof notes)[number], i: number) => ({
 });
 ---
 
-<section class="bg-bg px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="insights">
-  <div class="mx-auto flex max-w-page flex-col gap-10 lg:gap-16">
+<section class="bg-bg px-5 py-[72px] lg:px-margin lg:py-section" aria-labelledby="insights">
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-16">
     <SectionHead
       id="insights"
       eyebrow="Insights"
       title="Notes from the market"
       link={{ href: "/insights", label: "All insights" }}
+      class="max-lg:[&_a]:hidden lg:[&>div]:max-w-[760px] [&_.eyebrow]:text-accent lg:[&_h2]:text-[64px] lg:[&_h2]:leading-[70px] [&_h2]:text-figure [&_h2]:leading-2xl"
     />
 
     <div class="hidden gap-6 lg:grid lg:h-[612px] lg:grid-cols-[minmax(0,864fr)_minmax(0,456fr)]" data-motion="reveal">
       {notes[0] && <ArticleCard {...card(notes[0], 0)} class="h-full aspect-auto!" />}
-      <div class="grid min-w-0 grid-rows-2 gap-6">
-        {notes.slice(1).map((n, i) => <ArticleCard {...card(n, i + 1)} class="h-full aspect-auto!" />)}
+      <!-- TGS-0: the two side notes are photo-on-top (200 px, 18 px gap, 26/32 title), not glass panels. -->
+      <div class="flex min-w-0 flex-col justify-between gap-6">
+        {
+          notes.slice(1).map((n, i) => (
+            <ArticleCard
+              {...card(n, i + 1)}
+              stacked
+              class="gap-[18px] [&>div:first-child]:aspect-auto [&>div:first-child]:h-[200px] [&>div:first-child]:rounded-sm [&_p]:justify-start [&_p]:gap-3 [&_h3]:text-title [&_h3]:leading-title"
+            />
+          ))
+        }
       </div>
     </div>
 
@@ -40,6 +51,10 @@ const card = (n: (typeof notes)[number], i: number) => ({
       <SnapRail label="Latest notes" itemWidth="calc(100vw - 64px)" controls={false} class="px-5">
         {notes.map((n, i) => <ArticleCard {...card(n, i)} stacked />)}
       </SnapRail>
+    </div>
+    <!-- TXN-0: on phones the link moves under the rail. -->
+    <div class="lg:hidden">
+      <Button href="/insights" variant="link" arrow>All insights</Button>
     </div>
   </div>
 </section>

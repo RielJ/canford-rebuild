@@ -1,24 +1,70 @@
 ---
-import Ledger from "@/components/sales/Ledger.astro";
-import SectionHead from "@/components/ui/SectionHead.astro";
+import MilestoneLedger from "@/components/home/MilestoneLedger.astro";
+import Button from "@/components/ui/Button.astro";
 import { getSales } from "@/lib/sales";
 
 /**
- * P1 "Milestone sales" (9IY-0 / KDZ-0): heading and the ledger with its sticky stage (MO-10,
- * MO-11, MO-06, MO-08 live inside Ledger). Every figure comes from the sales collection.
+ * P1 "Milestone sales" (T51-0 / TOB-0): heading and the local MilestoneLedger (glass-card stage
+ * plus the list; the shared Ledger stays for the track-record page). Figures come from the sales collection.
  */
 const sales = await getSales();
 ---
 
-<section class="bg-bg px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="milestone-sales">
-  <div class="mx-auto flex max-w-page flex-col gap-12 lg:gap-[88px]">
-    <SectionHead
-      id="milestone-sales"
-      eyebrow="Milestone sales"
-      title="The sales the coast still quotes."
-      intro="Each one ran as a single, confidential campaign: one appraisal, one buyer list, one agent from first call to settlement."
-      link={{ href: "/track-record", label: "Full track record" }}
-    />
-    <Ledger sales={sales} variant="home" base="/track-record" />
+<section
+  class="milestone-bg bg-bg px-5 pt-14 pb-[72px] lg:px-margin lg:pt-[104px] lg:pb-section"
+  aria-labelledby="milestone-sales"
+>
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-[88px]">
+    <!-- T51-0: heading left (760 wide), intro and the track-record link in a 400 column on the right. -->
+    <div data-motion="line-rise" class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <div class="flex flex-col gap-4 lg:w-[760px] lg:gap-6">
+        <p data-follow class="eyebrow text-accent">Milestone sales</p>
+        <h2
+          id="milestone-sales"
+          data-split
+          class="font-display text-figure leading-2xl tracking-snug lg:text-[64px] lg:leading-[70px]"
+        >
+          The sales the coast still quotes.
+        </h2>
+      </div>
+      <div class="flex flex-col gap-4 lg:w-[400px] lg:gap-6">
+        <p data-follow class="text-body-sm leading-6 text-text-secondary lg:text-lead lg:leading-7">
+          Each one ran as a single, confidential campaign: one appraisal, one buyer list, one agent from first call to
+          settlement.
+        </p>
+        <div data-follow>
+          <Button href="/track-record" variant="link" arrow>Full track record</Button>
+        </div>
+      </div>
+    </div>
+    <MilestoneLedger sales={sales} base="/track-record" />
   </div>
 </section>
+
+<style>
+  /* T51-0 / TOB-0: the case study's photo fades into limestone-200 (sand); this section starts on
+     that tone and lightens to limestone-50 over 280 px (180 px on phones). No top border. */
+  .milestone-bg {
+    background-repeat: no-repeat;
+    background-size: 100% 180px;
+    background-image: linear-gradient(
+      180deg,
+      var(--color-limestone-200) 0,
+      color-mix(in srgb, var(--color-limestone-200) 65%, var(--color-limestone-100)) 40px,
+      var(--color-limestone-100) 100px,
+      var(--color-limestone-50) 180px
+    );
+  }
+  @media (min-width: 1024px) {
+    .milestone-bg {
+      background-size: 100% 280px;
+      background-image: linear-gradient(
+        180deg,
+        var(--color-limestone-200) 0,
+        color-mix(in srgb, var(--color-limestone-200) 65%, var(--color-limestone-100)) 60px,
+        var(--color-limestone-100) 150px,
+        var(--color-limestone-50) 280px
+      );
+    }
+  }
+</style>

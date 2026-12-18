@@ -15,17 +15,18 @@ const steps = [
 ];
 ---
 
-<section class="bg-bg-sunken px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="how-a-sale-runs">
-  <div class="mx-auto flex max-w-page flex-col gap-12 lg:gap-[88px]">
-    <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+<section class="bg-bg-sunken px-5 py-[72px] lg:px-margin lg:py-section" aria-labelledby="how-a-sale-runs">
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-[88px]">
+    <!-- TUX-0: on phones the wrapper melts away so the button lands under the steps, full width. -->
+    <div class="max-lg:contents lg:flex lg:flex-row lg:items-end lg:justify-between">
       <SectionHead
         id="how-a-sale-runs"
         eyebrow="Selling a site"
         title="How a sale runs, start to settlement"
         intro="Most campaigns close in eight to twelve weeks. You see every enquiry and every offer as it arrives."
-        class="max-w-[760px]"
+        class="max-w-[760px] lg:[&>div]:max-w-[760px] [&_.eyebrow]:text-accent lg:[&_h2+p]:max-w-[560px] lg:[&_h2+p]:text-[18px] lg:[&_h2+p]:leading-7 lg:[&_h2]:text-[64px] lg:[&_h2]:leading-[70px] [&_h2]:text-figure [&_h2]:leading-2xl"
       />
-      <Button href="/appraisal" size="lg" class="self-start">Book a confidential appraisal</Button>
+      <Button href="/appraisal" size="lg" class="max-lg:order-last max-lg:w-full lg:self-end">Book a confidential appraisal</Button>
     </div>
     <div data-step-scrub>
       <StepRail steps={steps} variant="numerals" label="How a sale runs" motion={false} />
@@ -40,6 +41,48 @@ const steps = [
   }
   [data-step-scrub] h3 {
     transition: color var(--duration-base) var(--ease-standard);
+  }
+  /* TUX-0: phones list each step as a row: 44 px numeral in a 72 px column, title and body beside it. */
+  @media (max-width: 1023px) {
+    [data-step-scrub] ol {
+      gap: 0;
+    }
+    [data-step-scrub] li [data-rule-text] {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      column-gap: 16px;
+      row-gap: 6px;
+      align-content: start;
+      padding: 20px 0;
+    }
+    [data-step-scrub] li [data-rule-text] > p:first-child {
+      grid-row: span 2;
+      margin: 0;
+      font-size: 44px;
+      line-height: 48px;
+      letter-spacing: normal;
+    }
+    [data-step-scrub] li h3 {
+      margin: 0;
+      font-size: var(--text-title-sm);
+      line-height: var(--leading-title-sm);
+    }
+    [data-step-scrub] li [data-rule-text] > p:last-child {
+      margin: 0;
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+  }
+  /* TC4-0: while the scrub runs, steps the rail has not reached yet sit back (numeral limestone-300,
+     title secondary, body tertiary). Without the scrub (phones, reduced motion) all four stay full. */
+  [data-step-scrub][data-scrubbing] li:not([data-reached]) [data-rule-text] > p:first-child {
+    color: var(--color-limestone-300);
+  }
+  [data-step-scrub][data-scrubbing] li:not([data-reached]) h3 {
+    color: var(--color-text-secondary);
+  }
+  [data-step-scrub][data-scrubbing] li:not([data-reached]) [data-rule-text] > p:last-child {
+    color: var(--color-text-tertiary);
   }
 </style>
 
@@ -63,6 +106,7 @@ const steps = [
 
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.set(rules, { scaleX: 0, transformOrigin: "left center" });
+      root.setAttribute("data-scrubbing", "");
       ScrollTrigger.create({
         trigger: root,
         start: "top 75%",
@@ -75,16 +119,22 @@ const steps = [
             const rule = rules[i];
             if (rule) gsap.set(rule, { scaleX: fill });
             li.toggleAttribute("data-active", fill > 0 && (i === n - 1 || progress * n - i < 1));
+            li.toggleAttribute("data-reached", fill > 0);
           });
         },
       });
       return () => {
         gsap.set(rules, { clearProps: "all" });
-        for (const li of steps) li.removeAttribute("data-active");
+        root.removeAttribute("data-scrubbing");
+        for (const li of steps) {
+          li.removeAttribute("data-active");
+          li.removeAttribute("data-reached");
+        }
       };
     });
 
     mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+      root.setAttribute("data-scrubbing", "");
       steps.forEach((li, i) => {
         const rule = rules[i];
         const text = texts[i];
@@ -96,12 +146,17 @@ const steps = [
           start: "top 50%",
           once: true,
           onEnter: () => {
+            li.setAttribute("data-reached", "");
             gsap.to(rule, { scaleX: 1, duration: dur("reveal"), ease: ease("settle") });
             gsap.to(text, { y: 0, autoAlpha: 1, duration: dur("reveal"), ease: ease("settle"), delay: 0.1 });
           },
         });
       });
-      return () => gsap.set([...rules, ...texts], { clearProps: "all" });
+      return () => {
+        gsap.set([...rules, ...texts], { clearProps: "all" });
+        root.removeAttribute("data-scrubbing");
+        for (const li of steps) li.removeAttribute("data-reached");
+      };
     });
     document.addEventListener("astro:before-swap", () => mm.revert(), { once: true });
   });
