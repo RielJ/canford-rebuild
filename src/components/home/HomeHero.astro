@@ -10,7 +10,8 @@ import type { Sale } from "@/lib/sales";
 /**
  * P1 hero: the coast photo with every milestone sale pinned on it, and a glass card that
  * swaps sale (MO-11). Desktop: copy bottom-left, card bottom-right, autoplay 6 s with a brass
- * rail. Below lg: copy under the pins and the card as a bottom sheet, no autoplay.
+ * rail. Below lg: the first screen holds photo, pins and copy; the card follows below it, no
+ * autoplay. VH-1 (DS 10): one screen on both, floors 800 / 640.
  *
  * Motion: P1 comments plus the DS 09 "The coast settles" timeline (1XH-0), once per session,
  * ms from load: photo 1.08 → 1 at 0 (MO-02, tide · settle); headline rises 24 px + fade at 150
@@ -31,7 +32,7 @@ const { sales, openCount, start = 2 } = Astro.props;
 ---
 
 <section
-  class="hero relative isolate overflow-clip bg-canford-950 pt-[500px] text-limestone-50 lg:pt-0"
+  class="hero relative isolate overflow-clip bg-canford-950 text-limestone-50 lg:vh-full"
   aria-label="Milestone sales on the coast"
   data-motion="hero-settle stage"
   data-motion-session="home-hero"
@@ -41,52 +42,54 @@ const { sales, openCount, start = 2 } = Astro.props;
   data-stage-arm="1380"
   data-settle-card-at="900"
 >
-  {/* Photo and pins share one plane geometry, so a pin stays on its site through drift and any
-      crop. .hero-plane places the plane; its child drifts (GSAP owns the child's transform). */}
-  <div class="hero-plane" aria-hidden="true">
-    <div class="size-full" data-motion="drift" data-motion-drift="hero">
-    <Picture
-      src={coastAerial}
-      alt=""
-      widths={[1140, 1600, 2400]}
-      sizes="(min-width: 1024px) max(100vw, 150svh), 1140px"
-      formats={["avif", "webp"]}
-      loading="eager"
-      fetchpriority="high"
-      class="size-full object-cover"
-      data-hero-photo
-      data-motion-prehide
-    />
+  {/* VH-1 (DS 10). Phone: this box is the first screen (photo, pins, copy) and the card follows
+      below it. Desktop: the box dissolves (display: contents) and the whole hero is one screen,
+      copy and card bottom-anchored at 56, the extra height going to the sky. */}
+  <div class="hero-screen relative flex flex-col max-lg:vh-full lg:contents">
+    {/* The stage: photo, scrims and pins share one plane, so a pin stays on its building at any
+        aspect ratio and through drift. It is the size container the plane covers. */}
+    <div class="hero-stage relative min-h-0 flex-1 lg:absolute lg:inset-0">
+      <div class="hero-plane" aria-hidden="true">
+        <div class="size-full" data-motion="drift" data-motion-drift="hero">
+          <Picture
+            src={coastAerial}
+            alt=""
+            widths={[1140, 1600, 2400, 3200]}
+            sizes="(min-width: 1024px) max(100vw, 150vh), max(1140px, 160vh)"
+            formats={["avif", "webp"]}
+            loading="eager"
+            fetchpriority="high"
+            class="size-full object-cover"
+            data-hero-photo
+            data-motion-prehide
+          />
+        </div>
+      </div>
+
+      <div aria-hidden="true" data-hero-scrim class="hero-scrims pointer-events-none absolute inset-0"></div>
+
+      <div class="hero-plane">
+        <ul
+          class="relative size-full"
+          aria-label="Sales on the photo"
+          data-motion="drift marker-drop"
+          data-motion-drift="hero"
+          data-motion-delay="400"
+          data-motion-stagger="80"
+        >
+          {
+            sales.map((sale, i) => (
+              <li>
+                <SalePin sale={sale} index={i} active={i === start} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
-  </div>
 
-  <div aria-hidden="true" data-hero-scrim class="hero-scrims pointer-events-none absolute inset-0"></div>
-
-  {/* On phones the copy starts below the pins (section padding, P1 mobile: y 500), so no box
-      covers them. */}
-  <div class="hero-plane">
-    <ul
-      class="relative size-full"
-      aria-label="Sales on the photo"
-      data-motion="drift marker-drop"
-      data-motion-drift="hero"
-      data-motion-delay="400"
-      data-motion-stagger="80"
-    >
-      {
-        sales.map((sale, i) => (
-          <li>
-            <SalePin sale={sale} index={i} active={i === start} />
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-
-  <div
-    class="relative flex flex-col gap-16 px-5 lg:absolute lg:inset-x-12 lg:bottom-14 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:px-0"
-  >
-    <div class="flex min-w-0 flex-col lg:max-w-[760px] lg:flex-1"
+    <div
+      class="hero-copy relative flex min-w-0 flex-col px-5 pb-6 lg:absolute lg:right-[calc(368px+--spacing(24))] lg:bottom-14 lg:left-12 lg:max-w-[760px] lg:p-0"
       data-motion="line-rise"
       data-motion-load
       data-line-rise="lift"
@@ -123,42 +126,69 @@ const { sales, openCount, start = 2 } = Astro.props;
         </a>
       </div>
     </div>
-
-    <SaleStageCard sales={sales} start={start} title="Six milestone sales" class="-mx-5 lg:mx-0" />
   </div>
+
+  <SaleStageCard
+    sales={sales}
+    start={start}
+    title="Six milestone sales"
+    class="relative mt-10 lg:absolute lg:right-12 lg:bottom-14 lg:mt-0"
+  />
 </section>
 
 <style>
-  /* Desktop: the hero fills the viewport within the designed range (P1: 900 at 1440). */
-  @media (min-width: 1024px) {
-    .hero {
-      height: clamp(760px, 100svh, 960px);
-      container-type: size;
-    }
+  .hero-stage {
+    container-type: size;
   }
 
   /*
-   * The photo plane keeps the photo's 3:2 so pins (in % of the photo) stay on their sites.
-   * Phone: 1140 × 760, shifted so the sales cluster sits centre-left (P1 mobile: left −200 at 390).
-   * Desktop: covers the hero, centred (P1: 1440 × 960 at top −30).
+   * The plane keeps the photo's 3:2, so pins (in % of the photo) stay on their buildings.
+   *
+   * Phone: the stage is the space above the copy; the plane is top-anchored and sized so the
+   * lowest dot (pin 01, 56.5 % down the photo) sits 32 px above the copy. Capped at the P1
+   * mobile scale (760 tall) and never shorter than the stage, so it still covers. On a 664 svh
+   * phone this shrinks the pins' spread so the active chip clears the 64 px header. Across, it
+   * keeps the P1 mobile crop (left −200 at 390: 26.7 % of the overflow).
+   *
+   * Desktop (P1 8M8-0, Stage · photo SY9-0 / Stage · pins SYA-0): covers the hero plus 60 px
+   * of drift overscan, centred both ways.
    */
   .hero-plane {
+    --plane-h: max(min((100cqh - 32px) / 0.565, 760px), 100cqh);
     position: absolute;
     top: 0;
-    left: min(0px, calc(50% - 395px));
-    width: 1140px;
+    left: calc((100cqw - var(--plane-h) * 1.5) * 0.267);
+    height: var(--plane-h);
     aspect-ratio: 3 / 2;
   }
   @media (min-width: 1024px) {
     .hero-plane {
+      --plane-h: calc(max(100cqw, (100cqh + 60px) * 1.5) / 1.5);
+      /* Read by SalePin to keep chips below the header. */
+      --plane-top: calc(50cqh - var(--plane-h) / 2);
       top: 50%;
       left: 50%;
-      width: max(100cqw, 150cqh);
       translate: -50% -50%;
     }
   }
 
-  /* Phone scrims: 0.78 → 0 over the top 200 px; the copy band darkens 280 → 780 px (P1 mobile). */
+  /* Short screens step the headline down one size so the pins keep their room (phones at
+     664 svh: 3xl → 2xl; desktop below 860 tall: 68 → 4xl). */
+  @media (max-width: 1023.98px) and (max-height: 720px) {
+    .hero-copy h1 {
+      font-size: var(--text-2xl);
+      line-height: var(--leading-2xl);
+    }
+  }
+  @media (min-width: 1280px) and (max-height: 859.98px) {
+    .hero-copy h1 {
+      font-size: var(--text-4xl);
+      line-height: var(--leading-4xl);
+    }
+  }
+
+  /* Phone scrims, relative to the stage: 0.78 → 0 over the top 200 px (header), and the last
+     220 px darken to 0.78 into the copy band. */
   .hero-scrims {
     background-image:
       linear-gradient(
@@ -167,12 +197,20 @@ const { sales, openCount, start = 2 } = Astro.props;
         transparent 200px
       ),
       linear-gradient(
-        180deg,
-        transparent 280px,
-        color-mix(in oklab, var(--color-canford-950) 78%, transparent) 505px,
-        color-mix(in oklab, var(--color-canford-950) 96%, transparent) 780px,
-        var(--color-canford-950) 780px
+        0deg,
+        color-mix(in oklab, var(--color-canford-950) 78%, transparent) 0,
+        transparent 220px
       );
+  }
+  /* The copy band continues the scrim to 0.96 (P1 mobile: 78 % at the copy, 96 % at its foot). */
+  @media (max-width: 1023.98px) {
+    .hero-copy {
+      background-image: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-canford-950) 78%, transparent),
+        color-mix(in oklab, var(--color-canford-950) 96%, transparent)
+      );
+    }
   }
   /* Desktop: the token scrims top and bottom, plus a left wash behind the copy. */
   @media (min-width: 1024px) {

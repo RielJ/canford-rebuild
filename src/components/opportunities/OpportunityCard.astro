@@ -1,0 +1,36 @@
+---
+import SiteCard from "@/components/cards/SiteCard.astro";
+import { closingLine, type Opportunity, opportunityNumber } from "@/lib/opportunities";
+import { STATUS_LABEL } from "@/lib/sites";
+
+/**
+ * One listing as a SiteCard (P1 Open now, P2 results). Reads everything from the opportunity
+ * entry; `index` is the 0-based card order, `total` the "/ 12".
+ */
+interface Props {
+  opportunity: Opportunity;
+  index: number;
+  total: number;
+  eager?: boolean;
+  /** Cap the fact columns; three do not fit a 432 px card beside the CTA. */
+  maxFacts?: number;
+  class?: string;
+}
+
+const { opportunity: o, index, total, eager, maxFacts = 3, class: className } = Astro.props;
+const TONE = { eoi: "open", offer: "offer", off: "off" } as const;
+---
+
+<SiteCard
+  title={o.data.name}
+  href={`/opportunities/${o.id}`}
+  photo={o.data.photo}
+  kicker={o.data.suburb}
+  note={closingLine(o)}
+  status={STATUS_LABEL[o.data.status]}
+  statusTone={TONE[o.data.status]}
+  index={`${opportunityNumber(index)} / ${total}`}
+  facts={o.data.facts.slice(0, maxFacts)}
+  eager={eager}
+  class={className}
+/>

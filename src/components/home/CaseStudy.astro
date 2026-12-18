@@ -1,0 +1,135 @@
+---
+import { Picture } from "astro:assets";
+import parcelBeachfront from "@/assets/canford/parcel-beachfront.jpg";
+import LotGrid from "@/components/sales/LotGrid.astro";
+import Button from "@/components/ui/Button.astro";
+
+/**
+ * P1 "Case study · Equinox Sun" (8ZG-0 / KGO-0): a full-bleed photo, the story left and a glass
+ * result card right (phones: card under the story). MO-09 drifts the photo, MO-03 sets the
+ * headline, MO-12 fills the lot grid, MO-08 counts 89. Reduced motion: at rest.
+ *
+ * PLACEHOLDER DATA (P1 thread, "Placeholder data"): the figures, quote and attribution are
+ * invented for the demo. They sit here, in one object, and feed the headline, the card and
+ * the grid so they cannot disagree.
+ */
+const study = {
+  placeholder: true,
+  sold: 89,
+  total: 102,
+  siteArea: "4,044 m²",
+  campaigns: 1,
+  quote: "We sold eighty-nine of a hundred and two lots because every buyer had the survey before they had the brochure.",
+  person: { name: "Roland Evans", role: "Managing Director", initials: "RE" },
+  href: "/insights/equinox-sun-eighty-nine-of-102",
+} as const;
+const percent = Math.round((study.sold / study.total) * 100);
+---
+
+<section
+  class="relative isolate flex flex-col gap-10 overflow-clip bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:h-[920px] lg:block lg:p-0"
+  aria-labelledby="case-study"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-20 h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={parcelBeachfront}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="case-scrim pointer-events-none absolute inset-0 -z-10"></div>
+
+  <div class="relative flex flex-col lg:absolute lg:top-40 lg:left-margin lg:w-text">
+    <div data-motion="line-rise" class="flex flex-col gap-6">
+      <p data-follow class="eyebrow text-brass-100">Case study · Equinox Sun</p>
+      <h2
+        id="case-study"
+        data-split
+        class="font-display text-3xl leading-3xl tracking-snug lg:text-[64px] lg:leading-[70px]"
+      >
+        {study.sold} of {study.total} lots, sold in one campaign.
+      </h2>
+    </div>
+    <span aria-hidden="true" class="mt-8 h-px w-12 bg-brass-100 lg:mt-12"></span>
+    <blockquote class="mt-8 max-w-[600px] font-display text-xl leading-8 text-limestone-50/88 lg:text-2xl lg:leading-10">
+      “{study.quote}”
+    </blockquote>
+    <div class="mt-7 flex items-center gap-3.5">
+      <span
+        aria-hidden="true"
+        class="flex size-11 items-center justify-center rounded-full border border-limestone-50/30 bg-limestone-50/12 text-sm leading-xs font-medium"
+      >
+        {study.person.initials}
+      </span>
+      <p class="flex flex-col">
+        <span class="text-body-sm leading-sm font-medium">{study.person.name}</span>
+        <span class="text-meta leading-xs text-text-on-photo-tertiary">{study.person.role}</span>
+      </p>
+    </div>
+    <div class="mt-10 flex flex-wrap gap-3 lg:mt-14">
+      <Button href={study.href} variant="inverse" size="lg">Read the case study</Button>
+      <Button href="/track-record" variant="outline-inverse" size="lg">Full track record</Button>
+    </div>
+  </div>
+
+  <div class="glass relative flex w-full flex-col overflow-clip rounded-md lg:absolute lg:top-[200px] lg:right-margin lg:w-[456px]">
+    <div class="flex items-center justify-between border-b border-hairline-on-dark px-5 py-[18px] lg:px-7">
+      <p class="label-glass text-text-on-photo-tertiary">Campaign result</p>
+      <p class="label-glass flex items-center gap-2 text-brass-100">
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>
+        Sold
+      </p>
+    </div>
+    <div class="flex flex-col gap-6 p-5 lg:p-7">
+      <p class="figure flex items-baseline gap-3">
+        <span class="text-[72px] leading-[72px] font-light tracking-tight lg:text-[88px] lg:leading-[88px]">
+          <span data-motion="count-up" data-count-to={study.sold}>{study.sold}</span>
+        </span>
+        <span class="text-2xl leading-8 font-light text-text-on-photo-tertiary">/ {study.total} lots</span>
+      </p>
+      <LotGrid sold={study.sold} total={study.total} />
+    </div>
+    <dl class="flex border-t border-hairline-on-dark">
+      {
+        [
+          { value: study.siteArea, label: "Site area" },
+          { value: `${percent}%`, label: "Sold in campaign" },
+          { value: String(study.campaigns), label: "Campaign" },
+        ].map((s) => (
+          <div class="flex flex-1 flex-col-reverse gap-1 border-l border-hairline-on-dark px-5 py-5 first:border-l-0 lg:px-7">
+            <dt class="label-glass text-text-on-photo-tertiary">{s.label}</dt>
+            <dd class="figure text-title-xs leading-7 font-light">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .case-scrim {
+    background-image:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-canford-950) 88%, transparent) 0%,
+        color-mix(in srgb, var(--color-canford-950) 55%, transparent) 45%,
+        color-mix(in srgb, var(--color-canford-950) 15%, transparent) 75%
+      ),
+      linear-gradient(0deg, color-mix(in srgb, var(--color-canford-950) 60%, transparent), transparent 50%);
+  }
+  @media (max-width: 1023px) {
+    .case-scrim {
+      background-image: linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--color-canford-950) 90%, transparent),
+        color-mix(in srgb, var(--color-canford-950) 70%, transparent)
+      );
+    }
+  }
+</style>

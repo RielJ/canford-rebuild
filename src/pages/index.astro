@@ -1,11 +1,20 @@
 ---
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import CaseStudy from "@/components/home/CaseStudy.astro";
 import HomeHero from "@/components/home/HomeHero.astro";
+import HowASaleRuns from "@/components/home/HowASaleRuns.astro";
+import InsightsBand from "@/components/home/InsightsBand.astro";
+import MilestoneSales from "@/components/home/MilestoneSales.astro";
+import OpenNow from "@/components/home/OpenNow.astro";
+import PartnersBand from "@/components/home/PartnersBand.astro";
+import WhatWeSell from "@/components/home/WhatWeSell.astro";
+import AppraisalCta from "@/components/sections/AppraisalCta.astro";
 import Base from "@/layouts/Base.astro";
+import { getOpportunities } from "@/lib/opportunities";
 import { getSales } from "@/lib/sales";
 
 const sales = await getSales();
-// TODO(P1 · Open now): count from the opportunities collection once it exists (next section).
-const openCount = 12;
+const openCount = (await getOpportunities()).length;
 ---
 
 <Base
@@ -14,4 +23,19 @@ const openCount = 12;
   overlayHeader
 >
   <HomeHero sales={sales} openCount={openCount} />
+  <WhatWeSell />
+  <OpenNow />
+  <MilestoneSales />
+  <CaseStudy />
+  <HowASaleRuns />
+  <PartnersBand />
+  <InsightsBand />
+  <AppraisalCta
+    variant="full"
+    photo={coastAerial}
+    eyebrow="Thinking of selling"
+    title="Know what your site is worth before anyone else does."
+    lede="A written appraisal within five working days, with the planning reasons behind the number. Nothing is listed without your say."
+    phone="07 5538 8835"
+  />
 </Base>

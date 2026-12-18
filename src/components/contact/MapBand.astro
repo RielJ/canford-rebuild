@@ -1,0 +1,23 @@
+---
+import OfficeMap from "@/components/map/OfficeMap.astro";
+
+/**
+ * P11 "Map band · dark" R2B-0 (1440 × 600) / R7F-0 (390): the shared `OfficeMap variant="band"`.
+ * On desktop the copy sits inside the map at the left (OfficeMap draws it). On phones the frame
+ * puts the copy in a block above the map and shortens the body to its first sentence, which
+ * OfficeMap does not do (its copy is `max-lg:hidden`), so that block lives here.
+ * MO-21 (marker) and MO-20 (the marker's ring, paused off-screen) come from OfficeMap. The map is
+ * a static image with ± zoom: nothing on it captures a touch or a scroll, so the page still scrolls.
+ */
+---
+
+<section aria-label="Find the office" class="bg-canford-950 text-limestone-50">
+  <div data-motion="reveal" class="flex flex-col gap-4 px-5 pt-18 pb-8 lg:hidden">
+    <p data-reveal class="eyebrow text-brass-100">Find us</p>
+    <h2 data-reveal class="font-display text-figure leading-2xl text-limestone-50">Five minutes from Surfers Paradise.</h2>
+    <p data-reveal class="text-body-sm leading-6 text-text-on-photo-secondary">
+      On the river side of the Gold Coast Highway, with parking at the door.
+    </p>
+  </div>
+  <OfficeMap variant="band" />
+</section>

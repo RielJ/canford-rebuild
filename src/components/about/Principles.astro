@@ -1,0 +1,55 @@
+---
+import parcelSurfers from "@/assets/canford/parcel-surfers.jpg";
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import PhotoBand from "@/components/sell-with-us/PhotoBand.astro";
+
+/**
+ * P9 "Principles" O0Q-0 / O8G-0: four glass cards over a drifting photo (PhotoBand, MO-09).
+ * The cards fade up 24 px, 100 ms apart (recipe `about-cards`); on hover (pointer only) a card
+ * lifts 6 px and its border brightens over 240 ms.
+ *
+ * PLACEHOLDER DATA (thread "Placeholder data"): the four principles.
+ */
+const principles = [
+  { title: "Price the envelope first", body: "We read the planning scheme before we name a number, so owners negotiate from what the site can carry." },
+  { title: "Tell owners the number", body: "Every campaign opens with a disclosed range and the evidence behind it. No guessing at the first meeting." },
+  { title: "Sell as one", body: "Adjoining owners get one agent, one timetable and one contract, so no lot is left holding out." },
+  { title: "Stay until settlement", body: "The same people who list the site run the campaign, the due diligence and the settlement." },
+];
+---
+
+<PhotoBand photo={parcelSurfers} position="center 45%" label="How we work" class="px-5 py-18 lg:px-margin lg:py-32">
+  <div class="mx-auto flex max-w-page flex-col gap-10 lg:gap-[72px]">
+    <BandHead id="principles" tone="dark" eyebrow="How we work" title="Four principles on every campaign." />
+    <ol data-motion="about-cards" class="grid gap-4 lg:grid-cols-4 lg:gap-6">
+      {
+        principles.map((p, i) => (
+          <li
+            data-card
+            class="principle glass flex flex-col gap-3.5 rounded-md px-5 py-6 lg:min-h-[380px] lg:gap-[120px] lg:px-7 lg:py-8"
+          >
+            <p class="figure text-meta leading-xs font-light tracking-snug text-brass-100 lg:text-sm lg:leading-5">{String(i + 1).padStart(2, "0")}</p>
+            <div class="flex flex-col gap-3.5">
+              <h3 class="font-display text-title leading-8 text-limestone-50 lg:text-[30px] lg:leading-2xl">{p.title}</h3>
+              <p class="text-body-sm leading-6 text-text-on-photo-tertiary">{p.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</PhotoBand>
+
+<style>
+  .principle {
+    transition:
+      transform var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .principle:hover {
+      transform: translateY(-6px);
+      border-color: color-mix(in oklab, var(--color-limestone-50) 40%, transparent);
+    }
+  }
+</style>

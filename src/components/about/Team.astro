@@ -1,0 +1,24 @@
+---
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import TeamGrid from "@/components/team/TeamGrid.astro";
+
+/**
+ * P9 "Team" O1H-0 / O93-0: heading, then `TeamGrid variant="about"` (eight people, 120 px
+ * monograms; two across on phones). The monograms scale 0.9 → 1 with a 60 ms stagger (recipe
+ * `about-monograms`); the brass hover ring and the MO-04 reveal come from TeamGrid.
+ *
+ * PLACEHOLDER DATA (thread): the last four names, roles and monograms.
+ */
+---
+
+<section aria-labelledby="team" class="bg-bg px-5 py-18 lg:px-margin lg:py-32">
+  <div data-motion="about-monograms" class="mx-auto flex max-w-page flex-col gap-10 lg:gap-[72px]">
+    <BandHead
+      id="team"
+      eyebrow="The team"
+      title="The people who run your sale."
+      intro="Placeholder names and roles. A short team, so owners deal with the same people from first call to settlement."
+    />
+    <TeamGrid variant="about" />
+  </div>
+</section>

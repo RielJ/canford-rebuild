@@ -1,0 +1,45 @@
+---
+import ArticleCard from "@/components/cards/ArticleCard.astro";
+import SectionHead from "@/components/ui/SectionHead.astro";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import { getInsights, TOPIC_LABEL } from "@/lib/insights";
+
+/**
+ * P1 "Insights" (94B-0 / KNB-0): one lead note (two columns) and two beside it from the insights
+ * collection. MO-03 heading, MO-05 image-wipe and MO-13 inside ArticleCard, MO-04 on the grid.
+ * Phones: a snap rail (MO-17) with a 24 px peek.
+ */
+const notes = (await getInsights()).slice(0, 3);
+const card = (n: (typeof notes)[number], i: number) => ({
+  title: n.data.title,
+  href: `/insights/${n.id}`,
+  photo: n.data.photo,
+  category: TOPIC_LABEL[n.data.topic],
+  readTime: `${n.data.readMinutes} min read`,
+  position: i === 0 ? "center 30%" : "center",
+});
+---
+
+<section class="bg-bg px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="insights">
+  <div class="mx-auto flex max-w-page flex-col gap-10 lg:gap-16">
+    <SectionHead
+      id="insights"
+      eyebrow="Insights"
+      title="Notes from the market"
+      link={{ href: "/insights", label: "All insights" }}
+    />
+
+    <div class="hidden gap-6 lg:grid lg:h-[612px] lg:grid-cols-[minmax(0,864fr)_minmax(0,456fr)]" data-motion="reveal">
+      {notes[0] && <ArticleCard {...card(notes[0], 0)} class="h-full aspect-auto!" />}
+      <div class="grid min-w-0 grid-rows-2 gap-6">
+        {notes.slice(1).map((n, i) => <ArticleCard {...card(n, i + 1)} class="h-full aspect-auto!" />)}
+      </div>
+    </div>
+
+    <div class="-mx-5 lg:hidden">
+      <SnapRail label="Latest notes" itemWidth="calc(100vw - 64px)" controls={false} class="px-5">
+        {notes.map((n, i) => <ArticleCard {...card(n, i)} stacked />)}
+      </SnapRail>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,196 @@
+/* P10 · Register. Tokens only. State lives on the root: `[data-unlocked]` (hero swap, photo, rows). */
+
+/* ── Locked / unlocked pairs: stacked in one grid cell, crossfaded, the hidden one leaves the a11y tree ── */
+.rg-swap {
+  display: grid;
+}
+.rg-swap > [data-when] {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    visibility 0s linear var(--duration-base);
+  /* the outgoing one fades at once and leaves the tree after it */
+  transition-delay: 0s, var(--duration-base);
+}
+.rg-swap > [data-when="unlocked"] {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-unlocked] .rg-swap > [data-when="locked"] {
+  opacity: 0;
+  visibility: hidden;
+}
+/* the incoming one waits for the outgoing one, and is in the tree at once */
+[data-unlocked] .rg-swap > [data-when="unlocked"] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: var(--duration-base), 0s;
+}
+
+/* ── Photo: blurred while locked, sharp once signed (MO-05 image-wipe: 900 ms, tide) ── */
+.rg-photo {
+  --rg-blur: 20px;
+  filter: blur(var(--rg-blur)) saturate(0.8);
+  transition: filter var(--duration-reveal) var(--ease-tide);
+}
+@media (min-width: 1024px) {
+  .rg-photo {
+    --rg-blur: 22px;
+  }
+}
+[data-unlocked] .rg-photo {
+  filter: blur(0) saturate(1);
+}
+
+/* Scrims (frames: F7K-0, FIZ-0, GBX-0). Two top layers swap on unlock; the bottom one is shared. */
+.rg-scrim {
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+.rg-scrim-top {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-canford-950) 78%, transparent) 0%,
+    color-mix(in oklab, var(--color-canford-950) 30%, transparent) 30%,
+    color-mix(in oklab, var(--color-canford-950) 55%, transparent) 100%
+  );
+}
+.rg-scrim-bottom {
+  display: none;
+  background-image: linear-gradient(
+    0deg,
+    color-mix(in oklab, var(--color-canford-950) 62%, transparent) 0%,
+    color-mix(in oklab, var(--color-canford-950) 20%, transparent) 50%,
+    color-mix(in oklab, var(--color-canford-950) 40%, transparent) 100%
+  );
+}
+.rg-scrim-open {
+  display: none;
+  opacity: 0;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-canford-950) 80%, transparent) 0%,
+    color-mix(in oklab, var(--color-canford-950) 70%, transparent) 30%,
+    color-mix(in oklab, var(--color-canford-950) 50%, transparent) 45%,
+    transparent 55%
+  );
+}
+@media (min-width: 1024px) {
+  .rg-scrim-top {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 72%, transparent) 0%,
+      transparent 22%
+    );
+  }
+  .rg-scrim-bottom,
+  .rg-scrim-open {
+    display: block;
+  }
+}
+[data-unlocked] .rg-scrim-top {
+  opacity: 0;
+}
+[data-unlocked] .rg-scrim-open {
+  opacity: 1;
+}
+@media (max-width: 1023px) {
+  [data-unlocked] .rg-scrim-top {
+    opacity: 1;
+  }
+}
+
+/* ── Document rows: the lock flips to a tick, 80 ms apart; "Open" replaces the file size ── */
+.rg-ico {
+  color: var(--color-limestone-50);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+}
+[data-unlocked] .rg-ico {
+  color: var(--color-canford-950);
+  background-color: var(--color-limestone-50);
+  border-color: var(--color-limestone-50);
+}
+.rg-ico .rg-lock,
+.rg-ico .rg-tick {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-base) var(--ease-standard);
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+}
+.rg-ico .rg-tick {
+  opacity: 0;
+}
+.rg-ico .rg-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-settle);
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger) + var(--duration-quick));
+}
+[data-unlocked] .rg-ico .rg-lock {
+  opacity: 0;
+}
+[data-unlocked] .rg-ico .rg-tick {
+  opacity: 1;
+}
+[data-unlocked] .rg-ico .rg-tick path {
+  stroke-dashoffset: 0;
+}
+.rg-shackle {
+  transform-origin: 6px 8px;
+  transition: transform var(--duration-base) var(--ease-standard);
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+}
+[data-unlocked] .rg-shackle {
+  transform: rotate(-25deg);
+}
+/* "Open" fades in as its row unlocks */
+[data-unlocked] .rg-row .rg-swap > [data-when="unlocked"] {
+  transition-delay: calc(var(--i, 0) * var(--motion-stagger) + var(--duration-base)), 0s;
+}
+
+/* Status dot of the hero chip: limestone while locked, open-green once signed */
+.rg-dot {
+  background-color: var(--color-limestone-50);
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+[data-unlocked] .rg-dot {
+  background-color: var(--color-status-open);
+}
+
+/* ── Form column ── */
+.rg-form [data-field] label {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  font-weight: var(--font-weight-regular, 400);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+.rg-form [data-field] input {
+  border-color: var(--color-border-ink);
+}
+.rg-form [data-chip-group] label {
+  height: 44px;
+  padding-inline: 18px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  border-color: var(--color-border-ink);
+}
+.rg-form [data-chip-group] label:has(input:checked) {
+  border-color: var(--color-canford-900);
+}
+
+/* The agreement scrolls on its own; the fade at its foot clears at the end. */
+.rg-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-ink-900) 35%, transparent) transparent;
+}
+.rg-fade {
+  background-image: linear-gradient(0deg, var(--color-bg-raised) 0%, transparent 100%);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.rg-fade[data-end] {
+  opacity: 0;
+}

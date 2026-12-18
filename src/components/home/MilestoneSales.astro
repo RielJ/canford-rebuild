@@ -1,0 +1,24 @@
+---
+import Ledger from "@/components/sales/Ledger.astro";
+import SectionHead from "@/components/ui/SectionHead.astro";
+import { getSales } from "@/lib/sales";
+
+/**
+ * P1 "Milestone sales" (9IY-0 / KDZ-0): heading and the ledger with its sticky stage (MO-10,
+ * MO-11, MO-06, MO-08 live inside Ledger). Every figure comes from the sales collection.
+ */
+const sales = await getSales();
+---
+
+<section class="bg-bg px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="milestone-sales">
+  <div class="mx-auto flex max-w-page flex-col gap-12 lg:gap-[88px]">
+    <SectionHead
+      id="milestone-sales"
+      eyebrow="Milestone sales"
+      title="The sales the coast still quotes."
+      intro="Each one ran as a single, confidential campaign: one appraisal, one buyer list, one agent from first call to settlement."
+      link={{ href: "/track-record", label: "Full track record" }}
+    />
+    <Ledger sales={sales} variant="home" base="/track-record" />
+  </div>
+</section>

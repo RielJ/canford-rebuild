@@ -1,0 +1,22 @@
+---
+/**
+ * An article H2 (KW4-0 / L1O-0). Mapped over MDX `##` through `<Content components={{ h2 }}>`.
+ * Astro gives the heading its slug as `id`; the contents list links to it, and the row is the
+ * trigger (`article-read` recipe) for its contents item. Rises 16 px as it enters (page recipe via
+ * `data-reveal`).
+ */
+interface Props {
+  id?: string;
+}
+
+const { id } = Astro.props;
+---
+
+<h2
+  id={id}
+  data-reveal
+  data-article-heading
+  class="scroll-mt-24 pt-4 font-display text-2xl leading-[34px] tracking-snug text-text-heading lg:text-[38px] lg:leading-[44px]"
+>
+  <slot />
+</h2>

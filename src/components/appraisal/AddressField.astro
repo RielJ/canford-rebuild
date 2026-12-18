@@ -1,0 +1,62 @@
+---
+/**
+ * SFO-0 · Address search. The kit dark Field (underline, caps label, MO-19 brass line and error)
+ * plus a combobox. The Field has no slot for the resolved tick, the match count or the
+ * suggestion list, so they render here, hidden, and flow.ts moves them into the field's input
+ * wrapper where they sit over the underline. Without JS this is a plain text field.
+ */
+import { Check, MapPin } from "@lucide/astro";
+import Field from "@/components/ui/Field.astro";
+import { PREFILL } from "./data";
+
+interface Props {
+  /** Show the resolved tick on load (the filled-state frame). */
+  resolved?: boolean;
+}
+const { resolved = true } = Astro.props;
+---
+
+<div data-address class="flex flex-col">
+  <Field
+    tone="dark"
+    label="Site address"
+    name="address"
+    id="f-address"
+    value={PREFILL.address}
+    placeholder="Start typing a street address"
+    autocomplete="off"
+    required
+    invalidMessage="Enter the site address"
+  />
+  <div data-address-extras hidden>
+    <span
+      data-address-count
+      aria-live="polite"
+      class="pointer-events-none absolute inset-y-0 right-0 flex items-center text-xs leading-xs text-text-on-photo-tertiary tabular-nums"
+    ></span>
+    <span data-address-check aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 flex items-center text-brass-100" data-resolved={resolved ? "" : undefined}>
+      <Check class="size-[18px]" stroke-width={1.5} data-check-icon />
+    </span>
+    <ul
+      id="address-list"
+      role="listbox"
+      aria-label="Address suggestions"
+      data-address-list
+      hidden
+      class="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-sm border border-border-inverse bg-canford-950 shadow-overlay"
+    >
+    </ul>
+    <template data-address-row>
+      <li
+        role="option"
+        class="flex min-h-11 cursor-pointer items-center gap-3 border-b border-border-inverse px-3.5 text-body-sm leading-sm text-text-on-photo-secondary last:border-b-0 aria-selected:bg-limestone-50/8"
+      >
+        <MapPin class="size-4 shrink-0 text-brass-100" stroke-width={1.5} aria-hidden="true" />
+        <span class="min-w-0 truncate">
+          <b data-row-match class="font-medium text-limestone-50"></b><span data-row-rest class="text-limestone-50"></span>
+          <span data-row-place class="text-text-on-photo-tertiary"></span>
+        </span>
+      </li>
+    </template>
+  </div>
+</div>

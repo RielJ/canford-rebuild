@@ -1,0 +1,21 @@
+---
+/**
+ * Pull quote (KX1-0 / L2C-0): a 2 px brass rule, the quote in the display face, a caps byline.
+ * Rises 16 px with the headings (`data-reveal`). The quote marks are added here; pass the bare text.
+ */
+interface Props {
+  cite?: string;
+}
+
+const { cite } = Astro.props;
+---
+
+<blockquote data-reveal data-pull-quote class="m-0 flex gap-4 py-3 lg:gap-7 lg:py-6">
+  <span aria-hidden="true" class="w-0.5 shrink-0 bg-brass-100"></span>
+  <div class="flex flex-col gap-4">
+    <div class="font-display text-2xl leading-2xl tracking-snug text-text-heading lg:text-3xl lg:leading-[50px]">
+      “<slot />”
+    </div>
+    {cite && <cite class="text-meta leading-xs tracking-caps text-text-tertiary uppercase not-italic">{cite}</cite>}
+  </div>
+</blockquote>

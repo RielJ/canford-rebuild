@@ -1,0 +1,32 @@
+---
+/**
+ * "What happens next" (SBW-0 / SJP-0). Four rows between hairlines. The flow script draws the
+ * hairlines (MO-06 rule-draw, `[data-rule]`, text `[data-rule-text]`) when step 3 opens, because
+ * the list is hidden until then and a scroll trigger would fire unseen. Rendered twice: in the
+ * copy on desktop, below the card on phones.
+ */
+import { NEXT_STEPS } from "./data";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<section aria-label="What happens next" data-next-steps class:list={["flex flex-col", className]}>
+  <h2 data-rule-text class="label-glass pb-3 text-brass-100">What happens next</h2>
+  <ol class="flex flex-col">
+    {
+      NEXT_STEPS.map((s) => (
+        <li class="relative grid grid-cols-[28px_1fr] gap-x-5 gap-y-0.5 py-4 lg:grid-cols-[28px_1fr_auto]">
+          <span data-rule aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-limestone-50/14" />
+          <span data-rule-text class="figure text-sm leading-sm font-medium text-brass-100 lg:row-span-2">{s.n}</span>
+          <p data-rule-text class="col-start-2 text-base leading-sm font-medium text-limestone-50">{s.title}</p>
+          <p data-rule-text class="col-start-2 text-sm leading-5 text-text-on-photo-tertiary lg:row-start-2">{s.body}</p>
+          <p data-rule-text class="col-start-2 text-meta leading-sm text-text-on-photo-secondary lg:col-start-3 lg:row-start-1 lg:row-span-2">{s.when}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <span data-rule aria-hidden="true" class="block h-px bg-limestone-50/14"></span>
+</section>

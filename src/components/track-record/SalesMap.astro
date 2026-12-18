@@ -1,0 +1,438 @@
+---
+import { ArrowRight, ChevronLeft, ChevronRight, CornerDownLeft } from "@lucide/astro";
+import { Image } from "astro:assets";
+import MapStage from "@/components/map/MapStage.astro";
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import { roundButtonClass } from "@/components/ui/variants";
+import { MAP_ZOOM, onMap } from "@/lib/map";
+import { saleToMapSite } from "@/lib/opportunities";
+import { type Row, yearColour } from "./data";
+
+/**
+ * Sales map (EO3-0 / RPF-0). MapStage with the 2880 px plane and 1 km scale bar; markers are
+ * small year-coloured dots with a price pill and leader that follow the pan (the script moves
+ * them into each `.map-site`). The side card follows `map:select` through the MO-11 stage
+ * (slides = sales); its prev / next dispatches `map:select-id`. The legend is a toggle that dims
+ * the other years to 24 %. The sale that is off the map (06, Willow Vale) has an off-map button
+ * that opens its card and pans the plane to the edge facing it (a static plane cannot reach 24 km).
+ * The zoom control is left out (ER5-0).
+ */
+interface Props {
+  rows: Row[];
+  /** 0-based sale shown first (03 in the frame). */
+  start?: number;
+  /** PLACEHOLDER: distance of the off-map site, "24 km" (docs §6). */
+  offMapDistance?: string;
+}
+const { rows, start = 2, offMapDistance = "24 km" } = Astro.props;
+
+const onMapRows = rows.filter((r) => onMap(r.sale.data.coords.lat, r.sale.data.coords.lng));
+const offRows = rows.filter((r) => !onMapRows.includes(r));
+/* Oldest first, so the markers drop in by year (MO-21). */
+const sites = [...onMapRows]
+  .sort((a, b) => a.year - b.year || a.index - b.index)
+  .map((r) => ({ ...saleToMapSite(r.sale, r.index), shortName: r.pillText }));
+const years = [...new Set(rows.map((r) => r.year))].sort();
+const colour = (r: Row) => yearColour(r.yearRank, years.length);
+const colours = Object.fromEntries(rows.map((r) => [r.id, colour(r)]));
+const yearOf = Object.fromEntries(rows.map((r) => [r.id, String(r.year)]));
+
+/* Where each idle pill hangs from its dot, in px (EOK-0 … EP2-0). Sites not listed get a default. */
+const HANG: Record<string, { dx: number; dy: number }> = {
+  "01": { dx: 101, dy: 53 },
+  "02": { dx: -95, dy: 40 },
+  "04": { dx: -100, dy: -76 },
+  "05": { dx: 84, dy: -36 },
+};
+const hang = (id: string) => HANG[id] ?? { dx: 90, dy: -40 };
+const mapIds = rows.map((r) => r.id);
+---
+
+<section aria-labelledby="map-title" class="bg-bg px-5 py-section-mobile lg:px-12 lg:py-[140px]">
+  <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-14">
+    <BandHead
+      id="map-title"
+      eyebrow="Where they sold"
+      title="Five on the coast. One in the hinterland."
+      intro="Each marker is a sale Canford ran, placed on its street. Tap one to open the sale; tap a year to see what sold that year."
+    />
+
+    <div
+      data-sales-map
+      data-motion="stage"
+      data-stage-start={start}
+      data-sm-ids={JSON.stringify(mapIds)}
+      data-sm-colours={JSON.stringify(colours)}
+      data-sm-years={JSON.stringify(yearOf)}
+      class="sales-map relative isolate h-[640px] overflow-clip rounded-md bg-map-water text-limestone-50 lg:h-[760px]"
+    >
+      <MapStage
+        sites={sites}
+        selectedId={rows[start]?.id}
+        planeWidth={2880}
+        scale={{ zoom: MAP_ZOOM, latitude: -28, widthPx: 2880, mobileWidthPx: 2880 }}
+        class="h-full w-full"
+        creditClass="bottom-[18px] right-6 max-lg:hidden"
+        label="Sales map"
+      />
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 max-lg:hidden" style="background-image:linear-gradient(90deg,color-mix(in oklab,var(--color-canford-950) 55%,transparent) 0%,color-mix(in oklab,var(--color-canford-950) 20%,transparent) 34%,transparent 50%)"></div>
+
+      {/* Price pills and leaders; the script moves each into its .map-site so it follows the pan. */}
+      <div hidden>
+        {
+          onMapRows.map((r) => {
+            const { dx, dy } = hang(r.id);
+            const right = dx < 0;
+            return (
+              <div data-sm-ann={r.id} class="sm-ann max-lg:hidden" aria-hidden="true">
+                <svg class="sm-leader" width="1" height="1" overflow="visible">
+                  <line x1="0" y1="0" x2={dx} y2={dy} />
+                </svg>
+                <span class:list={["sm-pill", right && "sm-pill-r"]} style={`left:${dx}px;top:${dy}px;--dot:${colour(r)}`}>
+                  <span class="sm-pill-num">{r.number}</span>
+                  <span>{r.pillText}</span>
+                  {r.pillNote && <span class="sm-pill-note">{r.pillNote}</span>}
+                </span>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      {/* Side card: one stage slide per sale. Desktop top-left 400 px; phones overlay the bottom. */}
+      <div class="absolute inset-x-3 bottom-3 z-10 lg:inset-x-auto lg:top-6 lg:bottom-auto lg:left-6 lg:w-[400px]">
+        <section aria-label="Sale on the map" class="glass overflow-clip rounded-md lg:rounded-lg">
+          <div class="stage-stack" data-stage-live aria-live="off">
+            {
+              rows.map((r, i) => (
+                <article data-stage-slide={i} data-active={i === start ? "" : undefined} class="flex flex-col">
+                  <div class="relative hidden h-[200px] overflow-clip lg:block">
+                    <Image
+                      src={r.sale.data.photo}
+                      alt=""
+                      widths={[400, 800]}
+                      sizes="400px"
+                      loading="lazy"
+                      class="size-full object-cover"
+                    />
+                    <div aria-hidden="true" class="absolute inset-0" style="background-image:linear-gradient(180deg,color-mix(in oklab,var(--color-canford-950) 35%,transparent) 0%,transparent 40%)"></div>
+                    <p class="glass-chip absolute top-3.5 left-3.5 flex h-8 items-center gap-2 rounded-full pr-3.5 pl-3 text-meta leading-xs font-medium">
+                      <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>Sold · {r.soldMonth}
+                    </p>
+                  </div>
+                  <div class="flex flex-col gap-3 px-5 pt-4 pb-3 lg:gap-[18px] lg:px-6 lg:pt-[22px] lg:pb-4">
+                    <div class="flex flex-col gap-1.5">
+                      <p class="label-glass text-brass-100">{r.sale.data.type}</p>
+                      <h3 class="font-display text-xl leading-xl lg:text-2xl lg:leading-2xl">{r.name}</h3>
+                      <p class="text-meta leading-xs text-text-on-photo-tertiary">{r.sale.data.location}</p>
+                    </div>
+                    <div class="flex items-baseline justify-between border-t border-hairline-on-dark pt-3 lg:pt-4">
+                      <p class="label-glass text-text-on-photo-tertiary">{r.slot.label}</p>
+                      {
+                        r.slot.kind === "price" ? (
+                          <p class="figure text-figure leading-figure font-light tracking-[-0.03em] lg:text-[44px] lg:leading-12">
+                            $<span data-count-to={r.slot.countTo}>{r.slot.figure}</span>m
+                          </p>
+                        ) : (
+                          <p class="figure text-figure leading-figure font-light tracking-[-0.03em] lg:text-3xl lg:leading-12">{r.slot.value}</p>
+                        )
+                      }
+                    </div>
+                    <dl class="flex border-t border-hairline-on-dark pt-3 lg:pt-4">
+                      {[
+                        ["Land", r.land ?? "—"],
+                        ["Per m²", r.perM2 ?? "—"],
+                        ["Campaign", `${r.days} days`],
+                      ].map(([label, value], k) => (
+                        <div class:list={["flex flex-1 flex-col gap-1", k > 0 && "border-l border-hairline-on-dark pl-3 lg:pl-4"]}>
+                          <dd class="figure order-1 text-sm leading-5 font-light lg:text-lg lg:leading-6">{value}</dd>
+                          <dt class="label-glass order-2 text-text-on-photo-tertiary">{label}</dt>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+          <div class="flex items-center gap-2 px-5 pb-4 lg:gap-3 lg:px-6 lg:pb-6">
+            <button type="button" data-stage-prev aria-label="Previous sale" class={roundButtonClass({ size: "md" })}>
+              <ChevronLeft aria-hidden="true" class="size-3.5" stroke-width={1.4} />
+            </button>
+            <p class="figure w-[52px] text-center text-meta leading-xs font-light">
+              <span data-stage-current>{rows[start]?.number}</span> <span class="text-limestone-50/45">/ {String(rows.length).padStart(2, "0")}</span>
+            </p>
+            <button type="button" data-stage-next aria-label="Next sale" class={roundButtonClass({ size: "md" })}>
+              <ChevronRight aria-hidden="true" class="size-3.5" stroke-width={1.4} />
+            </button>
+            <div class="stage-stack ml-auto">
+              {
+                rows.map((r, i) => (
+                  <a
+                    data-stage-slide={i}
+                    data-active={i === start ? "" : undefined}
+                    href={`#sale-${r.id}`}
+                    class="group/link flex min-h-11 items-center gap-2 text-sm leading-5 font-medium"
+                  >
+                    Read the sale<span class="sr-only">: {r.name}</span>
+                    <ArrowRight aria-hidden="true" class="size-3.5 transition-transform duration-(--duration-quick) ease-standard group-hover/link:translate-x-0.5" stroke-width={1.5} />
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {
+        offRows.map((r) => (
+          <button
+            type="button"
+            data-sm-off={r.index}
+            data-year={r.year}
+            aria-label={`Show sale ${r.number}: ${r.name}, ${r.sale.data.suburb}, ${offMapDistance} off the map`}
+            class="glass absolute top-3 left-3 z-10 flex min-h-11 items-center gap-2.5 rounded-full pr-3.5 pl-2.5 text-meta leading-xs lg:top-6 lg:left-[448px] lg:h-9 lg:min-h-0 max-lg:hidden"
+          >
+            <CornerDownLeft aria-hidden="true" class="size-3.5 -rotate-90 text-brass-100" stroke-width={1.3} />
+            <span class="figure text-xs leading-label font-medium text-brass-100">{r.number}</span>
+            <span>{r.name}, {r.sale.data.suburb}</span>
+            <span class="text-xs leading-label text-text-on-photo-tertiary">{offMapDistance}</span>
+          </button>
+        ))
+      }
+
+      {/* Legend: a toggle. Picking a year dims the other markers to 24 %. */}
+      <div class="glass absolute top-6 right-6 z-10 hidden w-[260px] flex-col gap-1 rounded-md px-[18px] py-4 lg:flex">
+        <p class="label-glass mb-1.5 text-text-on-photo-tertiary">Sold · by year</p>
+        {
+          [...rows].sort((a, b) => a.year - b.year || a.index - b.index).map((r) => (
+            <button
+              type="button"
+              data-sm-year={r.year}
+              data-stage-index={r.index}
+              aria-pressed="false"
+              class="sm-legend group flex min-h-7 items-center gap-2.5 text-left"
+            >
+              <span aria-hidden="true" class="size-2 shrink-0 rounded-full" style={`background-color:${colour(r)}`}></span>
+              <span class="figure w-[38px] shrink-0 text-meta leading-xs font-light">{r.year}</span>
+              <span class="min-w-0 flex-1 truncate text-meta leading-xs">{r.name}</span>
+            </button>
+          ))
+        }
+        <p class="mt-1 flex items-center gap-2.5 border-t border-hairline-on-dark pt-2.5 text-xs leading-label text-text-on-photo-tertiary">
+          <span aria-hidden="true" class="size-2 rounded-full border border-brass-100"></span>Older sales are darker
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .sales-map .map-site:not([data-active]) .map-pin {
+    width: 10px;
+    height: 10px;
+    background-color: var(--dot);
+    border: 1.5px solid var(--color-canford-950);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brass-100) 22%, transparent);
+  }
+  .sales-map .map-site:not([data-active]) .map-pin::before {
+    inset: -17px;
+  }
+  .sales-map .map-site:not([data-active]) .map-pin-num,
+  .sales-map .map-site:not([data-active]) .map-pin-status {
+    display: none;
+  }
+  .sales-map .sm-pin-year {
+    display: none;
+    font-size: var(--text-xs);
+    line-height: var(--leading-label);
+    font-weight: var(--font-weight-normal);
+    opacity: 0.6;
+  }
+  .sales-map .map-site[data-active] .sm-pin-year {
+    display: block;
+  }
+  .sales-map .map-site {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  .sales-map [data-sm-off][data-active] {
+    background-color: var(--color-limestone-50);
+    color: var(--color-canford-950);
+  }
+  .sales-map [data-sm-off][data-active] span {
+    color: inherit;
+  }
+  .sales-map .map-site[data-dim],
+  .sales-map [data-sm-off][data-dim] {
+    opacity: 0.24;
+  }
+  .sales-map .map-site[data-active] .sm-ann {
+    display: none;
+  }
+  /* Leader and pill hang from the dot (zero-size anchor). */
+  .sm-ann {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  .sm-leader line {
+    stroke: color-mix(in oklab, var(--color-limestone-50) 55%, transparent);
+    stroke-width: 1;
+  }
+  .sm-pill {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px 0 6px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    background-color: color-mix(in oklab, var(--color-canford-950) 82%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-limestone-50) 30%, transparent);
+    box-shadow: var(--shadow-marker);
+    color: var(--color-limestone-50);
+    font-size: var(--text-meta);
+    line-height: var(--leading-xs);
+    font-weight: var(--font-weight-medium);
+    translate: 0 -50%;
+  }
+  .sm-pill-r {
+    translate: -100% -50%;
+  }
+  .sm-pill-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    background-color: var(--dot);
+    color: var(--color-canford-950);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-snug);
+    font-variant-numeric: tabular-nums;
+  }
+  .sm-pill-note {
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-text-on-photo-tertiary);
+  }
+  .sm-legend {
+    color: var(--color-text-on-photo-tertiary);
+    transition: color var(--duration-quick) var(--ease-standard);
+  }
+  .sm-legend[data-active],
+  .sm-legend[aria-pressed="true"] {
+    color: var(--color-limestone-50);
+  }
+  .sm-legend[aria-pressed="true"] span:last-child {
+    font-weight: var(--font-weight-medium);
+  }
+  .sm-legend:focus-visible,
+  [data-sm-off]:focus-visible {
+    outline: 2px solid var(--color-brass-100);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .sm-legend:hover {
+      color: var(--color-limestone-50);
+    }
+  }
+</style>
+
+<script>
+  import { panOffset } from "@/lib/map";
+  import { stageOf } from "@/motion/stage";
+
+  type Detail = { id?: string; index?: number; user?: boolean };
+
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-sales-map]");
+    if (!root || root.dataset.smReady) return;
+    root.dataset.smReady = "1";
+    const map = root.querySelector<HTMLElement>(".map-stage");
+    if (!map) return;
+    const ids: string[] = JSON.parse(root.dataset.smIds ?? "[]");
+    const colours: Record<string, string> = JSON.parse(root.dataset.smColours ?? "{}");
+    const years: Record<string, string> = JSON.parse(root.dataset.smYears ?? "{}");
+    const sites = [...map.querySelectorAll<HTMLElement>(".map-site")];
+
+    for (const site of sites) {
+      const id = site.dataset.siteId ?? "";
+      site.style.setProperty("--dot", colours[id] ?? "");
+      site.dataset.year = years[id] ?? "";
+      const ann = root.querySelector<HTMLElement>(`[data-sm-ann="${CSS.escape(id)}"]`);
+      if (ann) site.append(ann);
+      site.querySelector(".map-pin")?.insertAdjacentHTML("beforeend", `<span class="sm-pin-year">Sold ${years[id] ?? ""}</span>`);
+    }
+
+    const clearActive = () => {
+      for (const s of sites) {
+        s.removeAttribute("data-active");
+        s.querySelector(".map-pin")?.setAttribute("aria-pressed", "false");
+      }
+    };
+
+    // A marker was chosen: the card follows.
+    map.addEventListener("map:select", (e) => {
+      const i = ids.indexOf((e as CustomEvent<Detail>).detail.id ?? "");
+      if (i >= 0) stageOf(root)?.go(i);
+    });
+    // Prev / next (or the off-map button) moved the card: the map follows; a sale off the map clears the marker.
+    root.addEventListener("stage:change", (e) => {
+      const { index = 0, user } = (e as CustomEvent<Detail>).detail;
+      if (!user) return;
+      const id = ids[index] ?? "";
+      if (sites.some((s) => s.dataset.siteId === id)) {
+        markOff(-1);
+        map.dispatchEvent(new CustomEvent("map:select-id", { detail: { id } }));
+      } else {
+        clearActive();
+        panToEdge();
+        markOff(index);
+      }
+    });
+    // The off-map sale: its card opens and the plane pans to the edge that faces it (NW for Willow Vale).
+    const plane = map.querySelector<HTMLElement>("[data-map-plane]");
+    const offBtns = [...root.querySelectorAll<HTMLElement>("[data-sm-off]")];
+    const panToEdge = () => {
+      if (!plane) return;
+      const { x, y } = panOffset({ x: 0, y: 0 }, { w: plane.offsetWidth, h: plane.offsetHeight }, { w: map.clientWidth, h: map.clientHeight });
+      plane.style.setProperty("--pan-x", `${x}px`);
+      plane.style.setProperty("--pan-y", `${y}px`);
+    };
+    const markOff = (index: number) => {
+      for (const b of offBtns) b.toggleAttribute("data-active", Number(b.dataset.smOff) === index);
+    };
+    for (const btn of offBtns) {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.smOff);
+        stageOf(root)?.go(i, { user: true });
+        clearActive();
+        panToEdge();
+        markOff(i);
+      });
+    }
+    map.addEventListener("map:select", () => markOff(-1));
+
+    // Legend: a toggle that dims the other years.
+    let picked: string | null = null;
+    const legend = [...root.querySelectorAll<HTMLButtonElement>("[data-sm-year]")];
+    const apply = () => {
+      for (const s of sites) s.toggleAttribute("data-dim", picked !== null && s.dataset.year !== picked);
+      for (const b of root.querySelectorAll<HTMLElement>("[data-sm-off]")) b.toggleAttribute("data-dim", picked !== null && b.dataset.year !== picked);
+      for (const b of legend) b.setAttribute("aria-pressed", String(picked !== null && b.dataset.smYear === picked));
+    };
+    for (const b of legend) {
+      b.addEventListener("click", () => {
+        picked = picked === b.dataset.smYear ? null : (b.dataset.smYear ?? null);
+        apply();
+      });
+    }
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

@@ -1,0 +1,92 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+import { roundButtonClass } from "@/components/ui/variants";
+import { type Insight, insightDate, TOPIC_LABEL } from "@/lib/insights";
+
+/**
+ * P7 library card (IDM-0 / HZK-0) and the P8 related card (KYA-0). A 432 × 500 photo with a topic
+ * chip at the top-left and the glass panel at the foot: date and read time, the title, then
+ * "Read" and a round arrow. One link, on the title. MO-13 card-hover comes from the kit's
+ * `data-card-hover` hooks; MO-04 reveal and MO-15 filter are set by the grid that holds the card.
+ */
+interface Props {
+  entry: Insight;
+  /** Eager-load the photo (first row). */
+  eager?: boolean;
+  class?: string;
+}
+
+const { entry, eager = false, class: className } = Astro.props;
+const { title, topic, photo, readMinutes } = entry.data;
+---
+
+<article
+  data-card-hover
+  data-filter-item
+  data-filter-topic={topic}
+  class:list={[
+    "relative isolate aspect-[7/8] overflow-clip rounded-md bg-canford-950 text-limestone-50 lg:aspect-auto lg:h-[500px]",
+    className,
+  ]}
+>
+  <div data-card-media class="absolute inset-0">
+    <Picture
+      src={photo}
+      alt=""
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 1024px) 432px, 100vw"
+      formats={["avif", "webp"]}
+      loading={eager ? "eager" : "lazy"}
+      class="size-full object-cover"
+    />
+  </div>
+  <div aria-hidden="true" class="insight-scrim pointer-events-none absolute inset-0"></div>
+
+  <p
+    class="glass-chip absolute top-4 left-4 inline-flex h-8 items-center gap-2 rounded-full pr-3.5 pl-3 text-meta leading-xs font-medium"
+  >
+    <span aria-hidden="true" class="insight-dot size-1.5 rounded-full bg-brass-100"></span>
+    {TOPIC_LABEL[topic]}
+  </p>
+
+  <GlassPanel radius="inset" data-card-panel class="absolute inset-x-3 bottom-3 flex flex-col overflow-clip">
+    <div class="flex flex-col gap-3.5 px-7 pt-6 pb-5.5">
+      <p class="label-glass flex items-center justify-between">
+        <span class="text-brass-100">{insightDate(entry)}</span>
+        <span class="text-text-on-photo-tertiary">{readMinutes} min read</span>
+      </p>
+      <h3 class="min-h-24 font-display text-title leading-8">
+        <a
+          href={`/insights/${entry.id}`}
+          class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+        >
+          {title}
+        </a>
+      </h3>
+    </div>
+    <div class="flex items-center justify-between border-t border-border-inverse py-3 pr-4 pl-7">
+      <span class="text-sm leading-5 font-medium text-text-on-photo-tertiary">Read</span>
+      <span aria-hidden="true" data-card-arrow class={roundButtonClass({ size: "sm", tone: "dark" })}>
+        <ArrowRight class="size-4" />
+      </span>
+    </div>
+  </GlassPanel>
+</article>
+
+<style>
+  /* Top 0.4 → clear at 26 %, clear to 46 %, 0.55 at the foot (IDM-0). */
+  .insight-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 40%, transparent) 0%,
+      transparent 26%,
+      transparent 46%,
+      color-mix(in oklab, var(--color-canford-950) 55%, transparent) 100%
+    );
+  }
+  .insight-dot {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brass-100) 16%, transparent);
+  }
+</style>

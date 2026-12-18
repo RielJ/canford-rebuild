@@ -1,0 +1,158 @@
+---
+import { Picture } from "astro:assets";
+import { Search } from "@lucide/astro";
+import beachfront from "@/assets/canford/beachfront-tower.jpg";
+import Button from "@/components/ui/Button.astro";
+import RoundButton from "@/components/ui/RoundButton.astro";
+import Base from "@/layouts/Base.astro";
+
+/**
+ * P12 404 (LL1-0 desktop / LNG-0 phone). Photo hero with the glass card holding copy, a stub search
+ * and three links. Motion: MO-02 hero-settle (card rises 24 px at 900 ms), MO-03 line-rise on the
+ * headline, MO-09 drift. Search focuses on load on desktop only (no keyboard pop-up on phones).
+ */
+const LINKS = [
+  { href: "/opportunities", title: "Opportunities", caption: "Sites on and off the market" },
+  { href: "/track-record", title: "Track record", caption: "Six milestone sales, line by line" },
+  { href: "/", title: "Home", caption: "Back to the start" },
+] as const;
+---
+
+<Base
+  title="Page not found"
+  description="This page has moved on. Search Canford, or head back to the sites on and off the market."
+  overlayHeader
+>
+  <section
+    aria-labelledby="nf-title"
+    data-motion="hero-settle"
+    data-settle-card-at="900"
+    class="relative isolate vh-full-min flex flex-col justify-end overflow-clip bg-canford-950 text-limestone-50 lg:block lg:vh-full"
+  >
+    <div aria-hidden="true" class="absolute inset-x-0 -top-[15%] h-[115%]">
+      <div class="size-full" data-motion="drift" data-motion-drift="hero">
+        <Picture
+          src={beachfront}
+          alt=""
+          widths={[828, 1440, 2400]}
+          sizes="100vw"
+          formats={["avif", "webp"]}
+          loading="eager"
+          fetchpriority="high"
+          class="size-full object-cover object-[center_40%]"
+          data-hero-photo
+          data-motion-prehide
+        />
+      </div>
+    </div>
+    <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-top pointer-events-none absolute inset-0"></div>
+    <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-bottom pointer-events-none absolute inset-0"></div>
+    <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-left pointer-events-none absolute inset-0 max-lg:hidden"></div>
+
+    <div class="relative z-2 lg:absolute lg:bottom-[72px] lg:left-12 lg:w-[680px]">
+      <aside
+        aria-label="Page not found"
+        data-hero-card
+        data-motion-prehide
+        data-motion="sheet"
+        class="glass ph-card ph-sheet text-limestone-50"
+      >
+        <div data-sheet-handle class="lg:hidden">
+          <button
+            type="button"
+            data-sheet-toggle
+            aria-expanded="true"
+            aria-label="Show or hide this panel"
+            class="flex h-6 w-full items-end justify-center"
+          >
+            <span aria-hidden="true" class="h-1 w-9 rounded-full bg-limestone-50/40"></span>
+          </button>
+        </div>
+        <div data-sheet-body>
+          <div>
+            <div class="flex flex-col gap-4 px-5 pt-4 pb-6 lg:gap-5 lg:px-10 lg:pt-10 lg:pb-8">
+              <div data-motion="line-rise" data-motion-load class="flex flex-col gap-4 lg:gap-5">
+                <p class="label-glass text-brass-100">Error 404 · Page not found</p>
+                <h1
+                  id="nf-title"
+                  data-split
+                  class="font-display text-3xl leading-3xl tracking-snug text-limestone-50 lg:text-4xl lg:leading-4xl"
+                >
+                  This site has<br class="lg:hidden" /> moved on.
+                </h1>
+                <p data-follow class="text-base leading-6 text-text-on-photo-secondary lg:text-lead lg:leading-[27px]">
+                  The page you are after has been sold, withdrawn, or never existed. The coast is still here, and so
+                  are we.<span class="max-lg:hidden"> Search, or head back to where the good sites are.</span>
+                </p>
+              </div>
+              <form action="/opportunities" method="get" role="search" class="flex flex-col">
+                <label for="nf-search" class="sr-only">Search sites, suburbs, sales</label>
+                <div
+                  class="flex h-14 items-center gap-3 rounded-xs border border-control-border-on-dark bg-canford-950/30 pr-2 pl-4.5 focus-within:border-limestone-50"
+                >
+                  <Search aria-hidden="true" class="size-[18px] shrink-0" stroke-width={1.3} />
+                  <input
+                    id="nf-search"
+                    name="q"
+                    type="search"
+                    placeholder="Search sites, suburbs, sales"
+                    autocomplete="off"
+                    data-autofocus-desktop
+                    class="min-w-0 flex-1 bg-transparent text-base leading-6 text-limestone-50 placeholder:text-limestone-50/55 focus-visible:outline-none"
+                  />
+                  <Button type="submit" variant="inverse" size="sm" class="px-4.5">Search</Button>
+                </div>
+              </form>
+            </div>
+            <ul class="mx-5 flex flex-col border-t border-limestone-50/14 pb-3 lg:mx-10 lg:pt-2 lg:pb-3">
+              {
+                LINKS.map((l, i) => (
+                  <li class:list={[i > 0 && "border-t border-limestone-50/14"]}>
+                    <a
+                      href={l.href}
+                      data-nf-link
+                      class="group flex min-h-11 items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-limestone-50 lg:py-[18px]"
+                    >
+                      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span class="font-display text-title-xs leading-title-xs text-limestone-50">{l.title}</span>
+                        <span class="text-meta leading-5 text-text-on-photo-tertiary lg:text-sm">{l.caption}</span>
+                      </span>
+                      <RoundButton direction="arrow" label={l.title} tabindex="-1" aria-hidden="true" class="nf-arrow pointer-events-none" />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* MO-13 on the link rows: the arrow nudges 2 px right on hover (fine pointers only). */
+  @media (hover: hover) and (pointer: fine) {
+    [data-nf-link]:hover .nf-arrow {
+      transform: translateX(2px);
+    }
+  }
+  .nf-arrow {
+    transition: transform var(--duration-quick) var(--ease-standard);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-arrow {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Desktop only: focus the search on load (no keyboard pop-up on phones).
+  document.addEventListener("astro:page-load", () => {
+    const input = document.querySelector<HTMLInputElement>("[data-autofocus-desktop]");
+    if (input && window.matchMedia("(min-width: 1024px) and (hover: hover)").matches) {
+      input.focus({ preventScroll: true });
+    }
+  });
+</script>

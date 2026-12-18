@@ -1,0 +1,162 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import type { Opportunity } from "@/lib/opportunities";
+import { STATUS_LABEL } from "@/lib/sites";
+
+/**
+ * P3 close card: header ("Expressions of interest close" + status), the close date, the live
+ * clock and the footer row (P3 AJ3-0 inside the hero glass; RGR-0 as its own phone section).
+ * MO-20 live-status: the status dot pulses (CSS, paused off-screen) and the clock ticks every
+ * second; only the digits that changed roll (old digit up out, new one up in, `base`). The
+ * server renders the clock at build time so it reads right without script. Reduced motion: the
+ * digits swap with no roll. When the time has passed the clock reads zeros and the header
+ * "Closed". Under offer and off-market sites have no clock: the card says where they stand.
+ * The date and times come from `closes`, never typed here.
+ */
+interface Props {
+  opportunity: Opportunity;
+  registerHref: string;
+  class?: string;
+}
+const { opportunity: o, registerHref, class: className } = Astro.props;
+
+const TONE = { eoi: "open", offer: "offer", off: "off" } as const;
+const closesAt = o.data.closes ? new Date(o.data.closes.getTime() + 6 * 3600 * 1000) : undefined; // 4 pm AEST = 06:00 UTC
+const left = closesAt ? Math.max(0, closesAt.getTime() - Date.now()) : 0;
+const parts = [Math.floor(left / 864e5), Math.floor(left / 36e5) % 24, Math.floor(left / 6e4) % 60, Math.floor(left / 1e3) % 60];
+const UNITS = ["Days", "Hours", "Minutes", "Seconds"] as const;
+const dateLabel = o.data.closes
+  ? `${new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "long", timeZone: "UTC" }).format(o.data.closes)}, 4 pm`
+  : undefined;
+const NOTE = {
+  offer: { title: "Under offer", body: "Expressions of interest have closed. Register to hear if the site returns." },
+  off: { title: "Off-market", body: "The address, plans and title are released once the confidentiality agreement is signed." },
+  eoi: { title: "", body: "" },
+} as const;
+const note = NOTE[o.data.status];
+---
+
+<div class={className} data-close-card data-close-at={closesAt?.toISOString()}>
+  <div class="flex items-center justify-between border-b border-hairline-on-dark px-5 py-3.5 lg:px-6">
+    <p class="label-glass text-text-on-photo-tertiary">
+      {closesAt ? <><span class="max-lg:hidden">Expressions of interest close</span><span class="lg:hidden">EOI close</span></> : "Status"}
+    </p>
+    <p class="label-glass flex items-center gap-2 text-limestone-50">
+      <StatusDot tone={TONE[o.data.status]} pulse={o.data.status === "eoi"} />
+      <span data-close-state>{closesAt ? "Open" : STATUS_LABEL[o.data.status]}</span>
+    </p>
+  </div>
+  <div class="flex flex-col gap-4.5 px-5 pt-5 pb-5.5 lg:px-6 lg:pt-5.5 lg:pb-6">
+    {
+      closesAt ? (
+        <>
+          <p class="font-display text-title leading-8 text-limestone-50 lg:text-figure lg:leading-10">
+            {dateLabel} <span class="font-sans text-sm text-text-on-photo-tertiary">AEST</span>
+          </p>
+          <div class="flex gap-2" role="timer" aria-label={`Closes ${dateLabel} AEST`}>
+            {UNITS.map((u, i) => (
+              <div data-unit class="flex flex-1 flex-col gap-1 rounded-xs border border-hairline-on-dark bg-limestone-50/6 py-3 pl-3 lg:px-3.5">
+                <span aria-hidden="true" class="figure flex h-8 overflow-clip text-title leading-8 font-light lg:text-2xl">
+                  {String(parts[i]).padStart(2, "0").split("").map((d) => (
+                    <span data-digit class="inline-block">{d}</span>
+                  ))}
+                </span>
+                <span class="label-glass text-text-on-photo-tertiary">{u}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <p class="font-display text-title leading-8 text-limestone-50 lg:text-figure lg:leading-10">{note.title}</p>
+          <p class="text-sm leading-5 text-text-on-photo-secondary">{note.body}</p>
+        </>
+      )
+    }
+  </div>
+  <div class="flex items-center justify-between gap-4 border-t border-hairline-on-dark bg-canford-950/20 px-5 lg:py-1 lg:pr-4 lg:pl-6">
+    <a href={registerHref} class="flex min-h-14 items-center gap-2.5 text-sm leading-5 font-medium text-limestone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse">
+      Request the memorandum
+      <ArrowRight size={16} stroke-width={1.4} aria-hidden="true" />
+    </a>
+    {
+      closesAt && (
+        <button
+          type="button"
+          data-demo="add-to-calendar"
+          class="hidden min-h-11 items-center text-meta leading-xs text-text-on-photo-tertiary underline underline-offset-[3px] hover:text-limestone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse max-lg:hidden lg:flex"
+        >
+          Add to calendar
+        </button>
+      )
+    }
+  </div>
+  {
+    closesAt && (
+      <button
+        type="button"
+        data-demo="add-to-calendar"
+        class="flex min-h-12 w-full items-center px-5 text-meta leading-xs text-text-on-photo-tertiary underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse lg:hidden"
+      >
+        Add to calendar
+      </button>
+    )
+  }
+</div>
+
+<script>
+  import { gsap } from "gsap";
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  function setDigit(el: HTMLElement, next: string) {
+    if (el.textContent === next) return;
+    if (reduced) {
+      el.textContent = next;
+      return;
+    }
+    // Two stacked glyphs in a one-line clip: both rise one line, so the old one leaves up and
+    // the new one arrives from below.
+    const out = Object.assign(document.createElement("span"), { textContent: el.textContent ?? "" });
+    const inn = Object.assign(document.createElement("span"), { textContent: next });
+    out.style.display = inn.style.display = "block";
+    el.textContent = "";
+    el.append(out, inn);
+    gsap.to([out, inn], {
+      yPercent: -100,
+      duration: 0.24,
+      ease: "power2.out",
+      onComplete: () => {
+        el.textContent = next;
+      },
+    });
+  }
+
+  let timer: number | undefined;
+  function start() {
+    window.clearInterval(timer);
+    const roots = [...document.querySelectorAll<HTMLElement>("[data-close-card][data-close-at]")];
+    if (!roots.length) return;
+    const tick = () => {
+      for (const root of roots) {
+        const end = Date.parse(root.dataset.closeAt ?? "");
+        if (Number.isNaN(end)) continue;
+        const left = Math.max(0, end - Date.now());
+        const vals = [Math.floor(left / 864e5), Math.floor(left / 36e5) % 24, Math.floor(left / 6e4) % 60, Math.floor(left / 1e3) % 60];
+        root.querySelectorAll<HTMLElement>("[data-unit]").forEach((unit, i) => {
+          const text = pad(vals[i] ?? 0);
+          unit.querySelectorAll<HTMLElement>("[data-digit]").forEach((d, k) => setDigit(d, text[k] ?? ""));
+        });
+        const state = root.querySelector<HTMLElement>("[data-close-state]");
+        if (state) state.textContent = left === 0 ? "Closed" : "Open";
+      }
+    };
+    timer = window.setInterval(() => {
+      if (!document.hidden) tick();
+    }, 1000);
+    tick();
+  }
+  document.addEventListener("astro:page-load", start);
+</script>

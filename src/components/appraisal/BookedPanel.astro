@@ -1,0 +1,93 @@
+---
+/**
+ * Step 3 · Booked (SBW-0 / SJP-0). The panel the form crossfades to. Reveal order (MO-04, 80 ms
+ * stagger, driven by flow.ts): slot, calendar buttons, agent card. `data-fill` spans take the
+ * name, email and address the visitor typed; the defaults are the frame's placeholder data.
+ */
+import { ArrowRight, Check } from "@lucide/astro";
+import Button from "@/components/ui/Button.astro";
+import { BOOKING, CALENDARS, LINKS, PREFILL, STEP_COUNT } from "./data";
+
+const { appraiser } = BOOKING;
+const place = PREFILL.address.replace(/\s+QLD\s+\d{4}$/, "");
+---
+
+<div id="booked-panel" data-panel="3" class="flex flex-col gap-7">
+  <div class="flex items-start justify-between gap-4">
+    <div class="flex flex-col gap-3.5">
+      <span data-booked-tick class="flex size-12 items-center justify-center rounded-full bg-limestone-50 text-canford-900">
+        <Check class="size-5" stroke-width={1.5} aria-hidden="true" />
+      </span>
+      <h2 data-step-title tabindex="-1" class="font-display text-figure leading-figure text-limestone-50 outline-none">
+        Appraisal booked
+      </h2>
+    </div>
+    <div class="flex gap-1" role="img" aria-label={`Step ${STEP_COUNT} of ${STEP_COUNT}`}>
+      {
+        Array.from({ length: STEP_COUNT }, (_, i) => (
+          <span class="h-[3px] w-7 overflow-hidden rounded-xs bg-control-border-on-dark">
+            <span data-seg={i + 1} class="block size-full origin-left bg-brass-100"></span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="-mt-3 text-sm leading-5 text-text-on-photo-tertiary">
+    Reference {BOOKING.reference} · Confirmation sent to <span data-fill="email">{PREFILL.email}</span>
+  </p>
+
+  <div data-booked-item class="flex items-center gap-5 rounded-sm border border-limestone-50/14 bg-limestone-50/6 p-5">
+    <div class="flex h-20 w-18 shrink-0 flex-col items-center justify-center rounded-sm bg-limestone-50 text-canford-950">
+      <span class="label-caps">{BOOKING.month}</span>
+      <span class="font-display text-figure leading-title-sm">{BOOKING.day}</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-1">
+      <p class="font-display text-title-sm leading-title-sm text-limestone-50">{BOOKING.when}</p>
+      <p class="text-sm leading-5 text-text-on-photo-tertiary">
+        {BOOKING.length} · on site at <span data-fill="place">{place}</span>
+      </p>
+    </div>
+  </div>
+
+  <div data-booked-item class="flex flex-col gap-2.5">
+    <p class="label-glass text-text-on-photo-tertiary">Add to calendar</p>
+    <div class="flex gap-2">
+      {
+        CALENDARS.map((name) => (
+          <Button variant="outline-inverse" size="md" demo="add-to-calendar" demoDetail={name} class="flex-1 text-sm">
+            {name}
+          </Button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div data-booked-item class="flex items-center gap-4 rounded-sm border border-limestone-50/14 px-5 py-4.5">
+    <span class="flex size-14 shrink-0 items-center justify-center rounded-full border border-limestone-50/30 bg-canford-900 font-display text-title-xs leading-sm tracking-caps text-limestone-50">
+      {appraiser.initials}
+    </span>
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <p class="label-caps text-text-on-photo-tertiary">Your appraiser</p>
+      <p class="font-display text-xl leading-7 text-limestone-50">{appraiser.name}</p>
+      <p class="text-sm leading-5 text-text-on-photo-tertiary">
+        {appraiser.title}<span class="max-lg:hidden"> · {appraiser.phone}</span>
+      </p>
+    </div>
+    <Button variant="inverse" size="md" demo="call" demoDetail={appraiser.phone}>Call</Button>
+  </div>
+
+  <nav aria-label="Next" data-booked-item class="flex flex-col pt-1 lg:flex-row lg:justify-between max-lg:border-t max-lg:border-limestone-50/14">
+    {
+      LINKS.map((l) => (
+        <a
+          href={l.href}
+          class="inline-flex min-h-11 items-center justify-between text-sm leading-5 font-medium text-limestone-50 underline decoration-text-on-photo-tertiary decoration-1 underline-offset-4 transition-[text-decoration-color] duration-(--duration-quick) ease-standard hover:decoration-limestone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse max-lg:border-b max-lg:border-limestone-50/14 max-lg:no-underline"
+        >
+          {l.label}
+          <ArrowRight size={16} stroke-width={1.5} aria-hidden="true" class="lg:hidden" />
+        </a>
+      ))
+    }
+  </nav>
+</div>

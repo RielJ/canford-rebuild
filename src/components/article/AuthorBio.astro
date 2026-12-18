@@ -1,0 +1,27 @@
+---
+import type { Insight } from "@/lib/insights";
+
+/** The author box at the foot of the body (KY4-0 / L3F-0): monogram, name, one line. */
+interface Props {
+  author: Insight["data"]["author"];
+}
+
+const { author } = Astro.props;
+const bio =
+  author.name === "Roland Evans"
+    ? "Principal. Has led development-site campaigns on the Gold Coast since 1985."
+    : `${author.role ?? "Canford"}. Writes on Gold Coast development sites.`;
+---
+
+<div data-reveal class="flex items-center gap-5 border-y border-border-ink py-6 lg:py-8">
+  <span
+    aria-hidden="true"
+    class="flex size-14 shrink-0 items-center justify-center rounded-full border border-limestone-50/16 bg-canford-900 font-display text-title-xs leading-6 tracking-[0.06em] text-limestone-50 lg:size-18 lg:text-title lg:leading-[30px]"
+  >
+    {author.initials}
+  </span>
+  <div class="flex flex-col gap-1">
+    <p class="m-0 font-display text-title-xs leading-base text-text-heading lg:text-title-sm lg:leading-[30px]">{author.name}</p>
+    <p class="m-0 text-sm leading-sm text-text-secondary">{bio}</p>
+  </div>
+</div>

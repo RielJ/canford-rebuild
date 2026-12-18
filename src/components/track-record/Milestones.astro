@@ -1,0 +1,292 @@
+---
+import { ArrowDown } from "@lucide/astro";
+import { Image } from "astro:assets";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import { type Row } from "./data";
+
+/**
+ * Milestones (ERF-0 / RRB-0). Desktop: the section is 6 × 100vh tall and a 100vh panel sticks
+ * inside it (CSS sticky); the page script (`milestone-scroll`, registered from the page) reads the
+ * scroll progress and calls the MO-11 stage, so one sale shows per screen: photo crossfade, the
+ * big numeral, the rail marker (MO-14: one marker slides) and the glass panel (price counts,
+ * MO-08). The photo stack opens once with MO-05 image-wipe, then crossfades per sale. Anchors
+ * `#sale-01` … sit at i × 100vh so "Read the sale" lands on that sale. Phones: a SnapRail (MO-17)
+ * of cards with a 24 px peek; the price counts when a card snaps in; MO-04 reveals the rail.
+ */
+interface Props {
+  rows: Row[];
+}
+const { rows } = Astro.props;
+const n = rows.length;
+const LABEL: Array<[string, (r: Row) => string | undefined]> = [
+  ["Sale date", (r) => r.soldMonth],
+  ["Campaign", (r) => `${r.days} days`],
+  ["Buyer", (r) => r.buyer],
+  ["Site area", (r) => r.land],
+];
+---
+
+<section id="milestones" aria-labelledby="milestones-title" class="relative bg-canford-950 text-limestone-50" data-milestones data-motion="stage milestone-scroll" data-stage-start="0">
+  {/* Anchors for "Read the sale": each sits where its sale is in view. */}
+  {rows.map((r) => <span id={`sale-${r.id}`} aria-hidden="true" class="pointer-events-none absolute left-0 h-px w-px max-lg:top-0 lg:top-(--at)" style={`--at:calc(${r.index} * 100vh + 1px)`}></span>)}
+
+  {/* Desktop: pinned, one sale per screen. */}
+  <div class="max-lg:hidden" style={`height:calc(${n} * 100vh)`}>
+    <div class="sticky top-0 h-screen min-h-[640px] overflow-clip">
+      <div class="stage-stack absolute inset-0" aria-hidden="true" data-motion="image-wipe">
+        {
+          rows.map((r, i) => (
+            <div data-stage-slide={i} data-stage-fx="fade" data-active={i === 0 ? "" : undefined} class="relative size-full">
+              <Image src={r.sale.data.photo} alt="" widths={[1440, 2400]} sizes="100vw" loading={i === 0 ? "eager" : "lazy"} class="size-full object-cover" style="object-position:center 30%" />
+            </div>
+          ))
+        }
+      </div>
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0" style="background-image:linear-gradient(90deg,color-mix(in oklab,var(--color-canford-950) 78%,transparent) 0%,color-mix(in oklab,var(--color-canford-950) 40%,transparent) 45%,color-mix(in oklab,var(--color-canford-950) 15%,transparent) 70%,color-mix(in oklab,var(--color-canford-950) 50%,transparent) 100%)"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0" style="background-image:linear-gradient(0deg,color-mix(in oklab,var(--color-canford-950) 75%,transparent) 0%,transparent 45%),linear-gradient(180deg,color-mix(in oklab,var(--color-canford-950) 50%,transparent) 0%,transparent 30%)"></div>
+
+      <div class="absolute top-14 left-12 flex w-[560px] flex-col gap-3.5">
+        <h2 id="milestones-title" class="label-caps text-brass-100">Milestones · one sale per screen</h2>
+        <p class="text-body-sm leading-sm text-text-on-photo-secondary">Keep scrolling to move through all six.</p>
+      </div>
+
+      <div aria-hidden="true" class="stage-stack absolute top-[150px] left-11 font-display text-[220px] leading-[220px] tracking-[-0.03em] text-limestone-50/22">
+        {rows.map((r, i) => <span data-stage-slide={i} data-active={i === 0 ? "" : undefined}>{r.number}</span>)}
+      </div>
+
+      <ol class="absolute top-30 right-12 flex w-[260px] flex-col border-l border-limestone-50/22" aria-label="Milestone sales" data-ms-rail>
+        <span aria-hidden="true" data-ms-marker class="ms-marker"></span>
+        {
+          rows.map((r) => (
+            <li class="group relative">
+              <a href={`#sale-${r.id}`} data-stage-index={r.index} class="ms-rail flex min-h-11 items-baseline gap-3.5 py-3.5 pl-5 text-sm leading-5 text-limestone-50/60">
+                <span class="figure w-5 text-meta leading-xs font-medium text-limestone-50/45">{r.number}</span>
+                <span>{r.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="stage-stack absolute bottom-12 left-12 w-[820px]" data-stage-live aria-live="off">
+        {
+          rows.map((r, i) => (
+            <article data-stage-slide={i} data-active={i === 0 ? "" : undefined} class="glass flex flex-col overflow-clip rounded-md">
+              <div class="flex items-center justify-between border-b border-hairline-on-dark px-7 py-4">
+                <p class="label-glass flex items-center gap-2 text-brass-100"><span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>Sold · {r.sale.data.type}</p>
+                <p class="label-glass text-text-on-photo-tertiary">{r.number} / {String(n).padStart(2, "0")}</p>
+              </div>
+              <div class="flex items-end justify-between gap-8 px-7 pt-7 pb-6">
+                <div class="flex w-[420px] flex-col gap-2.5">
+                  <h3 class="font-display text-[52px] leading-[58px]">{r.name}</h3>
+                  <p class="text-sm leading-5 text-text-on-photo-tertiary">{r.sale.data.location}</p>
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <p class="label-glass text-text-on-photo-tertiary">{r.slot.label}</p>
+                  {
+                    r.slot.kind === "price" ? (
+                      <p class="figure text-6xl leading-6xl font-light tracking-[-0.04em]">$<span data-count-to={r.slot.countTo}>{r.slot.figure}</span>m</p>
+                    ) : (
+                      <p class="figure text-6xl leading-6xl font-light tracking-[-0.04em]">{r.slot.value}</p>
+                    )
+                  }
+                </div>
+              </div>
+              {r.sale.data.blurb && <p class="px-7 pb-6 text-base leading-6 text-text-on-photo-secondary">{r.sale.data.blurb}</p>}
+              <dl class="flex border-t border-hairline-on-dark">
+                {
+                  LABEL.map(([label, get], k) => (
+                    <div class:list={["flex flex-1 flex-col gap-1 px-7 py-[18px]", k > 0 && "border-l border-hairline-on-dark"]}>
+                      <dd class="figure order-1 text-title-xs leading-base font-light">{get(r) ?? "—"}</dd>
+                      <dt class="label-glass order-2 text-text-on-photo-tertiary">{label}</dt>
+                    </div>
+                  ))
+                }
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="stage-stack absolute right-12 bottom-12 justify-items-end">
+        {
+          rows.map((_, i) => {
+            const next = rows[i + 1];
+            return (
+              <a data-stage-slide={i} data-active={i === 0 ? "" : undefined} href={next ? `#sale-${next.id}` : "#ledger"} class="flex items-center gap-3.5">
+                <span class="flex flex-col items-end gap-1">
+                  <span class="label-glass text-text-on-photo-tertiary">{next ? `Next · ${next.number}` : "Next"}</span>
+                  <span class="text-body-sm leading-5 font-medium">{next ? next.name : "The ledger"}</span>
+                </span>
+                <span class="flex size-11 items-center justify-center rounded-full border border-limestone-50/30"><ArrowDown aria-hidden="true" class="size-3.5" stroke-width={1.4} /></span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+
+  {/* Phones: a swipe rail, one card plus a 24 px peek. */}
+  <div class="px-5 py-section-mobile lg:hidden" data-motion="reveal">
+    <h2 class="label-caps text-brass-100" data-reveal>Milestones</h2>
+    <p class="mt-3 text-body-sm leading-6 text-text-on-photo-secondary" data-reveal>Swipe through all six.</p>
+    <SnapRail label="Milestone sales" tone="dark" peek={24} controls={false} class="mt-6" itemWidth="420px">
+      {
+        rows.map((r) => (
+          <div role="listitem" data-ms-card class="glass w-[calc(100vw-2.5rem-24px)] max-w-[420px] overflow-clip rounded-md">
+            <div class="relative h-[200px]">
+              <Image src={r.sale.data.photo} alt="" widths={[420, 840]} sizes="(min-width: 480px) 420px, 100vw" loading="lazy" class="size-full object-cover" />
+              <p class="glass-chip absolute top-3 left-3 flex h-8 items-center gap-2 rounded-full px-3 text-meta leading-xs font-medium">{r.number} · Sold {r.soldMonth}</p>
+            </div>
+            <div class="flex flex-col gap-3 px-5 py-5">
+              <p class="label-glass text-brass-100">{r.sale.data.type}</p>
+              <h3 class="font-display text-title-sm leading-title-sm">{r.name}</h3>
+              <p class="text-meta leading-xs text-text-on-photo-tertiary">{r.sale.data.location}</p>
+              <p class="figure text-3xl leading-10 font-light tracking-[-0.03em]">
+                {r.slot.kind === "price" ? <>$<span data-ms-count data-count-to={r.slot.countTo}>{r.slot.figure}</span>m</> : r.slot.value}
+              </p>
+              <p class="label-glass text-text-on-photo-tertiary">{r.slot.label}</p>
+              {r.sale.data.blurb && <p class="text-body-sm leading-6 text-text-on-photo-secondary">{r.sale.data.blurb}</p>}
+            </div>
+          </div>
+        ))
+      }
+    </SnapRail>
+  </div>
+</section>
+
+<style is:global>
+  .ms-rail[data-active] {
+    color: var(--color-limestone-50);
+    font-weight: var(--font-weight-medium);
+  }
+  .ms-rail[data-active] > span:first-child {
+    color: var(--color-brass-100);
+  }
+  .ms-marker {
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 2px;
+    height: var(--ms-h, 0px);
+    translate: 0 var(--ms-y, 0px);
+    background-color: var(--color-brass-100);
+    transition:
+      translate var(--duration-base) var(--ease-standard),
+      height var(--duration-base) var(--ease-standard);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ms-marker {
+      transition: none;
+    }
+  }
+  .ms-rail:focus-visible {
+    outline: 2px solid var(--color-brass-100);
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .ms-rail:hover {
+      color: var(--color-limestone-50);
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { registerRecipe } from "@/motion";
+  import { formatCount } from "@/motion/countUp";
+  import { dur, ease } from "@/motion/tokens";
+  import { stageOf } from "@/motion/stage";
+
+  /**
+   * Page-only motion. Desktop: the pinned section drives the stage by scroll progress (MO-10 + MO-11),
+   * and one rail marker slides to the active sale (MO-14). Phones: the price counts when a card snaps
+   * in (MO-08), once per card.
+   */
+  registerRecipe("milestone-scroll", (root, { reduced }) => {
+    const count = new Set([...root.querySelectorAll<HTMLElement>("[data-stage-slide]")].map((el) => el.dataset.stageSlide)).size;
+    const mq = matchMedia("(min-width: 1024px)");
+    const cleanups: Array<() => void> = [];
+
+    if (count > 1) {
+      const trigger = ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => {
+          if (!mq.matches) return;
+          stageOf(root)?.go(Math.round(self.progress * (count - 1)));
+        },
+      });
+      cleanups.push(() => trigger.kill());
+    }
+
+    const rail = root.querySelector<HTMLElement>("[data-ms-rail]");
+    const marker = rail?.querySelector<HTMLElement>("[data-ms-marker]");
+    const moveMarker = (index: number) => {
+      const item = rail?.querySelectorAll<HTMLElement>("li")[index];
+      if (!item || !marker) return;
+      marker.style.setProperty("--ms-y", `${item.offsetTop}px`);
+      marker.style.setProperty("--ms-h", `${item.offsetHeight}px`);
+    };
+    const onChange = (e: Event) => moveMarker((e as CustomEvent<{ index: number }>).detail.index);
+    root.addEventListener("stage:change", onChange);
+    moveMarker(Number(root.dataset.stageStart ?? 0));
+    cleanups.push(() => root.removeEventListener("stage:change", onChange));
+
+    const track = root.querySelector<HTMLElement>("[data-rail-track]");
+    if (track) {
+      const counted = new Set<Element>();
+      const countCard = (card: Element) => {
+        if (counted.has(card)) return;
+        counted.add(card);
+        const el = card.querySelector<HTMLElement>("[data-ms-count]");
+        if (!el || reduced) return;
+        const final = el.textContent ?? "";
+        const target = Number(el.dataset.countTo);
+        const decimals = el.dataset.countTo?.split(".")[1]?.length ?? 0;
+        const state = { v: 0 };
+        gsap.to(state, {
+          v: target,
+          duration: dur("reveal"),
+          ease: ease("settle"),
+          onUpdate: () => {
+            el.textContent = formatCount(state.v, decimals);
+          },
+          onComplete: () => {
+            el.textContent = final;
+          },
+        });
+      };
+      const cards = [...track.querySelectorAll<HTMLElement>("[data-ms-card]")];
+      let settle: ReturnType<typeof setTimeout> | undefined;
+      const onScroll = () => {
+        clearTimeout(settle);
+        settle = setTimeout(() => {
+          const left = track.getBoundingClientRect().left;
+          const nearest = cards.reduce((a, b) => (Math.abs(b.getBoundingClientRect().left - left) < Math.abs(a.getBoundingClientRect().left - left) ? b : a));
+          countCard(nearest);
+        }, 120);
+      };
+      track.addEventListener("scroll", onScroll, { passive: true });
+      const first = cards[0];
+      const io = new IntersectionObserver(([entry]) => {
+        if (entry?.isIntersecting && first) {
+          countCard(first);
+          io.disconnect();
+        }
+      }, { threshold: 0.6 });
+      io.observe(track);
+      cleanups.push(() => {
+        track.removeEventListener("scroll", onScroll);
+        clearTimeout(settle);
+        io.disconnect();
+      });
+    }
+    return () => {
+      for (const c of cleanups) c();
+    };
+  });
+</script>

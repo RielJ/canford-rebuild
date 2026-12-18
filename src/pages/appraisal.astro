@@ -1,0 +1,31 @@
+---
+/**
+ * P6 · Book an appraisal (/appraisal). Three steps in one glass card over a photo that changes
+ * with the step; the step lives in the URL (`?step=2`). See AppraisalHero for the no-JS path.
+ */
+import AppraisalHero from "@/components/appraisal/AppraisalHero.astro";
+import Base from "@/layouts/Base.astro";
+---
+
+<Base
+  title="Book an appraisal"
+  description="Three short steps: the site, you, and a time to talk. A written appraisal follows within five working days."
+  overlayHeader
+>
+  <AppraisalHero />
+  <!-- Sets the step before first paint so a reload at ?step=2 does not flash step 1. -->
+  <script is:inline>
+    (() => {
+      const root = document.querySelector("[data-appraisal]");
+      if (!root) return;
+      const n = Number(new URLSearchParams(location.search).get("step"));
+      const step = location.hash === "#booked" || n === 3 ? 3 : n === 2 ? 2 : 1;
+      root.setAttribute("data-step", String(step));
+      root.setAttribute("data-pstep", String(step));
+      root.setAttribute("data-enhanced", "");
+    })();
+  </script>
+  <script>
+    import "@/components/appraisal/flow";
+  </script>
+</Base>

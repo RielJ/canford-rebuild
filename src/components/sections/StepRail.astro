@@ -23,10 +23,12 @@ interface Props {
   tone?: "light" | "dark";
   /** Accessible label of the list. */
   label?: string;
+  /** Set `false` when the page draws the rules itself (P1 scrub / viewport-centre draw). */
+  motion?: boolean;
   class?: string;
 }
 
-const { steps, variant = "numerals", tone = "light", label = "Process", class: className } = Astro.props;
+const { steps, variant = "numerals", tone = "light", label = "Process", motion = true, class: className } = Astro.props;
 const dark = tone === "dark";
 const COLS: Record<number, string> = {
   3: "lg:grid-cols-3",
@@ -38,7 +40,7 @@ const COLS: Record<number, string> = {
 
 <ol
   aria-label={label}
-  data-motion="rule-draw"
+  data-motion={motion ? "rule-draw" : undefined}
   class:list={["grid grid-cols-1 gap-10 lg:gap-8", COLS[steps.length] ?? "lg:grid-cols-4", className]}
 >
   {

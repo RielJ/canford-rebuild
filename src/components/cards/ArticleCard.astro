@@ -21,6 +21,8 @@ interface Props {
   cta?: string;
   /** Skip MO-05 (the page reveals the grid itself). */
   wipe?: boolean;
+  /** Photo on top, text below on the page (P1 phone rail, KNB-0: no glass overlay on the note). */
+  stacked?: boolean;
   eager?: boolean;
   class?: string;
 }
@@ -35,11 +37,43 @@ const {
   readTime,
   cta = "Read the note",
   wipe = true,
+  stacked = false,
   eager = false,
   class: className,
 } = Astro.props;
 ---
 
+{
+  stacked ? (
+    <article data-card-hover class:list={["relative flex flex-col gap-4 text-text-heading", className]}>
+      <div
+        data-motion={wipe ? "image-wipe" : undefined}
+        class="relative isolate aspect-[334/220] overflow-clip rounded-md bg-canford-950"
+      >
+        <Picture
+          src={photo}
+          alt={alt}
+          widths={[480, 800]}
+          sizes="100vw"
+          formats={["avif", "webp"]}
+          loading={eager ? "eager" : "lazy"}
+          class="card-photo absolute inset-0 size-full object-cover"
+          style={`object-position:${position}`}
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        {(category || readTime) && (
+          <p class="label-caps flex items-center justify-between gap-3">
+            {category && <span class="text-accent">{category}</span>}
+            {readTime && <span class="text-text-tertiary">{readTime}</span>}
+          </p>
+        )}
+        <h3 class="font-display text-2xl leading-2xl">
+          <a href={href} class="after:absolute after:inset-0 after:content-[''] focus-visible:underline">{title}</a>
+        </h3>
+      </div>
+    </article>
+  ) : (
 <article
   data-card-hover
   data-motion={wipe ? "image-wipe" : undefined}
@@ -82,6 +116,8 @@ const {
     </p>
   </div>
 </article>
+  )
+}
 
 <style>
   /* Photo scrim: 0.55 at the foot (94K-0). */

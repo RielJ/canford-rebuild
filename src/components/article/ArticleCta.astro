@@ -1,0 +1,77 @@
+---
+import { Picture } from "astro:assets";
+import beachfrontTower from "@/assets/canford/beachfront-tower.jpg";
+import Button from "@/components/ui/Button.astro";
+
+/**
+ * Appraisal band at the foot of an article (KZX-0 / L5E-0). The kit's `AppraisalCta variant="slim"`
+ * stacks copy and button in one column; this frame sets the headline left and the lede and button
+ * right (720 + 360 on desktop), with a 0.9 → 0.6 left-to-right scrim. Same motion: MO-09 drift on
+ * the photo, the arrow grows 4 px right on hover, the button presses to 0.98 (kit Button).
+ */
+const id = "article-cta";
+---
+
+<section
+  aria-labelledby={id}
+  class="article-cta relative isolate flex flex-col gap-6 overflow-clip bg-canford-950 px-5 py-18 text-limestone-50 lg:h-[520px] lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-12 lg:py-0"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={beachfrontTower}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="article-cta-scrim pointer-events-none absolute inset-0"></div>
+
+  <div class="relative z-2 flex flex-col gap-4 lg:w-[720px] lg:gap-5" data-motion="line-rise">
+    <p data-follow class="m-0 text-label leading-label tracking-label text-brass-100 uppercase">Free appraisal</p>
+    <h2
+      id={id}
+      data-split
+      class="m-0 font-display text-[36px] leading-10 tracking-snug lg:text-[64px] lg:leading-[70px]"
+    >
+      Know what your site can carry before a buyer tells you.
+    </h2>
+    <p data-follow class="m-0 text-body-sm leading-6 text-text-on-photo-secondary lg:hidden">
+      A 30-minute call with Roland Evans. We read the planning scheme, run the envelope and give you a number.
+    </p>
+  </div>
+  <div class="relative z-2 flex flex-col items-start gap-4 max-lg:w-full lg:w-[360px]">
+    <p class="m-0 text-base leading-base text-text-on-photo-secondary max-lg:hidden">
+      A 30-minute call with Roland Evans. We read the planning scheme, run the envelope and give you a number.
+    </p>
+    <Button href="/appraisal" variant="inverse" size="lg" arrow class="max-lg:w-full">Book an appraisal</Button>
+  </div>
+</section>
+
+<style>
+  .article-cta-scrim {
+    background-color: color-mix(in oklab, var(--color-canford-950) 80%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .article-cta-scrim {
+      background-color: transparent;
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 90%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 60%, transparent) 100%
+      );
+    }
+  }
+  .article-cta :global(a svg) {
+    transition: translate var(--duration-quick) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .article-cta :global(a:hover svg) {
+      translate: 4px 0;
+    }
+  }
+</style>

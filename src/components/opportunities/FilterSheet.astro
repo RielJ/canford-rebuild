@@ -1,0 +1,88 @@
+---
+import { X } from "@lucide/astro";
+import { buttonClass, chipClass } from "@/components/ui/variants";
+import { countBy, type Opportunity } from "@/lib/opportunities";
+import { STATUS_LABEL, TYPE_LABEL } from "@/lib/sites";
+import { STATUSES, TYPES } from "@/lib/urlState";
+
+/**
+ * P2 Filters sheet (phones, I40-0 / I52-0 "Filters opens a bottom sheet"). A native <dialog>
+ * that slides up: status and site-type choices, "Clear all" and "Show N sites". The choices are
+ * plain buttons (not a ChipGroup), so MO-15 filter does not see them; on Apply the page script
+ * clicks the real chips and writes the URL once. See `filterSheet.ts`.
+ */
+interface Props {
+  items: Opportunity[];
+}
+const { items } = Astro.props;
+const byType = countBy<(typeof TYPES)[number]>(items, "type");
+const byStatus = countBy<(typeof STATUSES)[number]>(items, "status");
+
+const groups = [
+  {
+    name: "status",
+    label: "Status",
+    options: [
+      { value: "all", label: "Any status" },
+      ...STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s], count: byStatus[s] ?? 0 })),
+    ],
+  },
+  {
+    name: "type",
+    label: "Site type",
+    options: [
+      { value: "all", label: "All types", count: items.length },
+      ...TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t], count: byType[t] ?? 0 })),
+    ],
+  },
+];
+---
+
+<dialog
+  data-filter-sheet
+  aria-labelledby="filters-title"
+  class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[16px] border border-b-0 border-hairline-on-dark bg-canford-950 p-0 text-limestone-50 transition-[translate,opacity] duration-(--duration-base) ease-standard backdrop:bg-canford-950/70 backdrop:backdrop-blur-xs starting:open:translate-y-full motion-reduce:transition-none lg:hidden"
+>
+  <form method="dialog" class="flex flex-col gap-6 px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-filter-sheet-form>
+    <div aria-hidden="true" class="mx-auto h-1 w-10 rounded-full bg-limestone-50/36"></div>
+    <div class="flex items-center justify-between">
+      <h2 id="filters-title" class="font-display text-2xl leading-8">Filters</h2>
+      <button
+        type="button"
+        data-sheet-close
+        aria-label="Close filters"
+        class="grid size-11 place-items-center rounded-full border border-control-border-on-dark"
+      >
+        <X class="size-4" aria-hidden="true" />
+      </button>
+    </div>
+    {
+      groups.map((g) => (
+        <fieldset class="flex flex-col gap-3" data-sheet-group={g.name}>
+          <legend class="label-glass mb-3 text-text-on-photo-tertiary">{g.label}</legend>
+          <div class="flex flex-wrap gap-2">
+            {g.options.map((o) => (
+              <button
+                type="button"
+                data-sheet-option={o.value}
+                aria-pressed={o.value === "all" ? "true" : "false"}
+                class={chipClass({ tone: "dark", className: "h-11" })}
+              >
+                {o.label}
+                {"count" in o && <span class="text-xs opacity-50 figure">{o.count}</span>}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+    <div class="flex items-center gap-3 border-t border-hairline-on-dark pt-5">
+      <button type="button" data-sheet-clear class={buttonClass({ variant: "link-inverse", size: "sm", className: "min-h-11" })}>
+        Clear all
+      </button>
+      <button type="button" data-sheet-apply class={buttonClass({ variant: "inverse", size: "lg", full: true, className: "flex-1" })}>
+        <span>Show <span data-sheet-count class="figure">{items.length}</span> sites</span>
+      </button>
+    </div>
+  </form>
+</dialog>

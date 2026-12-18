@@ -23,7 +23,7 @@ const number = pad2(index + 1);
 
 <div
   class:list={["sale-pin group absolute", !pin.mobile && "max-lg:hidden"]}
-  style={`left:${pin.x}%;top:${pin.y}%`}
+  style={`left:${pin.x}%;top:${pin.y}%;--py:${pin.y / 100}`}
   data-marker
   data-motion-prehide
   data-stage-index={index}
@@ -99,6 +99,19 @@ const number = pad2(index + 1);
     .sale-pin[data-active][data-stem="short"] {
       --stem: 44px;
     }
+    /*
+     * The chip never rides under the header: chip top ≥ header + 8. The dot stays on its
+     * building; only the stem shortens, by the overlap (P1 at the 800 floor, 1280×720: pin 05
+     * loses 8 px). Needs the parent plane's --plane-top / --plane-h (HomeHero); without them
+     * --stem-fit is invalid and the stem keeps its design length.
+     */
+    .sale-pin {
+      --stem-fit: clamp(
+        8px,
+        var(--plane-top) + var(--py) * var(--plane-h) - var(--dot) / 2 - var(--chip) - var(--header-h) - 8px,
+        var(--stem)
+      );
+    }
   }
 
   .sale-pin-dot {
@@ -110,11 +123,11 @@ const number = pad2(index + 1);
   .sale-pin-stem {
     left: 0;
     bottom: calc(var(--dot) / 2);
-    height: var(--stem);
+    height: var(--stem-fit, var(--stem));
   }
   .sale-pin-chip {
     left: 0;
-    bottom: calc(var(--stem) + var(--dot) / 2);
+    bottom: calc(var(--stem-fit, var(--stem)) + var(--dot) / 2);
     height: var(--chip);
     min-width: var(--chip);
     translate: -50% 0;

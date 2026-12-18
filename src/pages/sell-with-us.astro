@@ -1,0 +1,454 @@
+---
+import { getCollection } from "astro:content";
+import { ArrowRight, Check } from "@lucide/astro";
+import beachfront from "@/assets/canford/beachfront-tower.jpg";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import parcelBeachfront from "@/assets/canford/parcel-beachfront.jpg";
+import parcelSurfers from "@/assets/canford/parcel-surfers.jpg";
+import { Picture } from "astro:assets";
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import PhotoBand from "@/components/sell-with-us/PhotoBand.astro";
+import LotGrid from "@/components/sales/LotGrid.astro";
+import AppraisalCta from "@/components/sections/AppraisalCta.astro";
+import PartnersWall from "@/components/sections/PartnersWall.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import StepRail from "@/components/sections/StepRail.astro";
+import Accordion from "@/components/ui/Accordion.astro";
+import Button from "@/components/ui/Button.astro";
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import StickyCtaBar from "@/components/ui/StickyCtaBar.astro";
+import Base from "@/layouts/Base.astro";
+import { OFFICE, telHref } from "@/lib/site";
+import { countTarget, formatLand, millionsFigure, pad2 } from "@/lib/format";
+import { disclosedTotalM, getSales, priceSlot } from "@/lib/sales";
+
+const sales = await getSales();
+const total = disclosedTotalM(sales);
+const bySlug = (id: string) => sales.find((s) => s.id === id)!;
+
+// ── PLACEHOLDER copy (docs §6; the P5 `Placeholder data` thread). Replace before launch. ──
+const days = sales.map((s) => s.data.example.campaignDays).sort((a, b) => a - b);
+const MEDIAN_DAYS = Math.round((days[Math.floor((days.length - 1) / 2)]! + days[Math.ceil((days.length - 1) / 2)]!) / 2);
+const BIDDERS = 9;
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
+const privateCount = sales.filter((s) => s.data.priceM === undefined).length;
+const APPRAISAL_DAYS = "5 days";
+
+const reasons = [
+  {
+    title: "Buyers who already know the coast",
+    body: "Our buyers are developers, funds and private groups who have bought on the Gold Coast before. They answer the phone because we have brought them sites that closed.",
+    figure: { text: `${sales.length} of ${sales.length}`, label: "Milestone sites sold" },
+  },
+  {
+    title: "Collective sales are routine, not rare",
+    body: "Whole buildings and blocks come to market as one site. We run the owner meetings, the shared timetable and the single buyer list, so thirty owners move together.",
+    figure: { text: "30+", label: "Owners, one decision" },
+  },
+  {
+    title: "Planning advice before the price",
+    body: "Buyers see the survey, the zoning and the likely yield before the first call. It is why they bid on a site, rather than ask for a discount on it.",
+    figure: { text: APPRAISAL_DAYS, label: "To a written appraisal" },
+  },
+  {
+    title: "One team, appraisal to settlement",
+    body: "The same small team runs your campaign from the first walk-through. You get a weekly update, and one number to call.",
+    figure: { text: "1985", label: "Selling coast land since" },
+  },
+];
+
+const steps = [
+  { title: "Appraisal", body: "We walk the site, read the title and the planning, and send a written appraisal with comparable sales.", duration: "5 working days" },
+  { title: "Strategy", body: "Sale method, buyer list, timetable and the price range you will accept, agreed in writing.", duration: "1 week" },
+  { title: "Marketing", body: "Private approach to qualified buyers first. Data room, site inspections and a briefing for each.", duration: "3 to 4 weeks" },
+  { title: "EOI or auction", body: "Offers close on a set date. You choose the buyer on price, terms and certainty.", duration: "2 weeks" },
+  { title: "Settlement", body: "Contract signed, deposit paid. We stay on until the funds clear.", duration: "60 to 90 days" },
+];
+
+const LOTS = 36;
+const stages = [
+  { name: "Owners meet", sold: 8, body: "A committee forms. Everyone sees the same appraisal." },
+  { name: "Owners instruct", sold: 19, body: "The committee appoints Canford and signs the sale authority." },
+  { name: "Owners vote", sold: 31, body: "Each lot votes on the buyer and the terms before we sign." },
+  { name: "One contract", sold: 36, body: "Every lot signs one contract for the whole site." },
+];
+
+const documentItems = ["Land value range", "Highest and best use", "Planning and zoning summary", "Recommended sale method"];
+const comparables = ["01", "02", "03"].map(bySlug).map((s) => ({
+  name: s.data.name,
+  land: formatLand(s.data.land ?? { value: s.data.example.landM2 ?? 0, unit: "m2" as const }),
+  price: priceSlot(s).value,
+}));
+const buyers = [
+  { label: "Developers", count: 5 },
+  { label: "Funds", count: 2 },
+  { label: "Private groups", count: 2 },
+];
+const fees = [
+  { title: "Commission", body: "A fee on the sale price, agreed in writing before you sign. If the site does not sell, you pay no commission." },
+  { title: "Marketing", body: "Quoted up front and itemised. Nothing is added without your approval." },
+  { title: "Agency term", body: "An exclusive term of 90 days, with a review at day 45. The full terms are in your appraisal." },
+];
+
+const faqs = [
+  { q: "What does an appraisal cost?", a: "Nothing. The written appraisal is free and confidential, and you are under no obligation to list. It names the land value range, the comparable sales behind it and the buyers we would approach." },
+  { q: "How long does a sale take?", a: "A typical development site takes about three months from appraisal to contract, then 60 to 90 days to settle. A collective sale adds the weeks it takes the owners to agree." },
+  { q: "Can a body corporate sell as one site?", a: "Yes. We run the owner meetings, the vote and the single contract. The approval threshold depends on the scheme and the law that governs it, so your solicitor confirms it first." },
+  { q: "Will my site be advertised publicly?", a: "Only if you want it to be. Most campaigns start with a private approach to qualified buyers, and you decide whether the site is ever listed." },
+  { q: "Do I need development approval first?", a: "No. Buyers price the planning risk themselves, and we show them the zoning and likely yield. Where an approval would lift the price, the appraisal says so." },
+  { q: "What if one owner will not sell?", a: "We talk to them early and often, and we show them the same appraisal as everyone else. If the threshold is met they are bound; if not, we tell the committee before any money is spent." },
+];
+
+const wanted = ["deloitte", "pwc", "morgan-stanley", "deutsche-bank", "amp", "cartier"];
+const partnerEntries = await getCollection("partners");
+const partners = wanted
+  .map((id) => partnerEntries.find((p) => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .map((p) => ({ name: p.data.name, logo: p.data.logo }));
+
+const year = (d: Date) => d.getUTCFullYear();
+---
+
+<Base
+  title="Sell with us"
+  description="Sell development sites, beachfront parcels and whole buildings on the Gold Coast to the buyers who build. A free written appraisal, in five working days."
+  overlayHeader
+>
+  <PhotoHero
+    photo={coastAerial}
+    position="center"
+    viewport
+    breadcrumb={[{ label: "Home", href: "/" }, { label: "Sell with us" }]}
+    eyebrow="Sell with us · Landowners and bodies corporate"
+    title="Sell to the buyers who build."
+    copyWidth="md"
+    lede="Canford has sold development sites, beachfront parcels and whole buildings on the Gold Coast since 1985. If you own a site, or share one with thirty other owners, this is how we take it to market."
+    drift
+    cardLabel="Our record"
+  >
+    <Fragment slot="actions">
+      <Button href="/appraisal" variant="inverse" size="lg" arrow class="max-lg:w-full">Book a confidential appraisal</Button>
+      <Button href="#campaign" variant="outline-inverse" size="lg" class="max-lg:w-full">See how a campaign runs</Button>
+    </Fragment>
+    <Fragment slot="card">
+      <div class="w-full">
+        <div class="flex items-center justify-between border-b border-hairline-on-dark px-6 py-3.5">
+          <p class="label-glass text-text-on-photo-tertiary">Our record</p>
+          <p class="label-glass flex items-center gap-2"><StatusDot tone="open" /> {sales.length} of {sales.length} sold</p>
+        </div>
+        <div class="flex flex-col gap-3 border-b border-hairline-on-dark px-6 py-6">
+          <p class="figure font-display text-[64px] leading-[72px] font-light lg:text-[72px] lg:leading-[84px]">
+            $<span data-motion="count-up" data-motion-load data-count-to={countTarget(total)} data-count-duration="tide" data-count-ease="tide">{millionsFigure(total)}</span>m
+          </p>
+          <p class="text-sm leading-5 text-text-on-photo-secondary">
+            Disclosed sale prices across {WORDS[sales.length]!.toLowerCase()} milestone sales. {WORDS[privateCount]} {privateCount === 1 ? "price stays" : "prices stay"} private.
+          </p>
+        </div>
+        <dl class="grid grid-cols-2 divide-x divide-hairline-on-dark">
+          <div class="flex flex-col gap-1 px-6 py-5">
+            <dt class="order-2 text-sm leading-5 text-text-on-photo-secondary">Median campaign, in days</dt>
+            <dd class="figure order-1 font-display text-[36px] leading-11 font-light" data-motion="count-up" data-motion-delay="1400" data-count-to={MEDIAN_DAYS}>{MEDIAN_DAYS}</dd>
+          </div>
+          <div class="flex flex-col gap-1 px-6 py-5">
+            <dt class="order-2 text-sm leading-5 text-text-on-photo-secondary">Qualified bidders, median</dt>
+            <dd class="figure order-1 font-display text-[36px] leading-11 font-light" data-motion="count-up" data-motion-delay="1400" data-count-to={BIDDERS}>{BIDDERS}</dd>
+          </div>
+        </dl>
+      </div>
+    </Fragment>
+  </PhotoHero>
+
+  <section aria-labelledby="why" class="bg-bg px-5 py-section-mobile lg:px-12 lg:py-section">
+    <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-[72px]">
+      <BandHead id="why" eyebrow="Why sell with Canford" title="Four reasons owners choose us." intro="No brochure promises. Each reason has a sale or a number behind it." />
+      <ol data-motion="rule-draw">
+        {
+          reasons.map((r, i) => (
+            <li class="relative">
+              <span aria-hidden="true" data-rule class="absolute inset-x-0 top-0 h-px origin-left bg-border-ink" />
+              <div data-rule-text class="grid gap-4 py-8 lg:grid-cols-[64px_520px_440px_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:py-10">
+                <span class="figure text-title-xs leading-6 font-light text-accent">{pad2(i + 1)}</span>
+                <h3 class="font-display text-title leading-8 text-text-heading lg:text-[40px] lg:leading-11">{r.title}</h3>
+                <p class="text-body-sm leading-6 text-text-secondary lg:text-base lg:leading-7">{r.body}</p>
+                <p class="flex flex-col gap-1 lg:items-end lg:text-right">
+                  <span class="figure font-display text-[40px] leading-12 font-light text-text-heading">{r.figure.text}</span>
+                  <span class="label-caps text-text-tertiary">{r.figure.label}</span>
+                </p>
+              </div>
+            </li>
+          ))
+        }
+        <li aria-hidden="true" class="relative h-px"><span data-rule class="absolute inset-0 origin-left bg-border-ink"></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <PhotoBand id="campaign" photo={parcelSurfers} position="center" class="px-5 py-section-mobile lg:px-12 lg:py-section" label="The campaign">
+    <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-[72px]">
+      <BandHead
+        eyebrow="The campaign"
+        title="From appraisal to settlement in five steps."
+        intro="Typical timings for a development site. A collective sale adds the owner agreement stage, shown next."
+        tone="dark"
+      />
+      <StepRail steps={steps} variant="nodes" tone="dark" label="Campaign steps" />
+    </div>
+  </PhotoBand>
+
+  <section aria-labelledby="collective" class="bg-bg-sunken px-5 py-section-mobile lg:px-12 lg:py-section">
+    <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:flex-row lg:gap-24">
+      <div class="flex flex-col gap-7 lg:w-[448px] lg:shrink-0">
+        <BandHead id="collective" eyebrow="Collective sales" title="Thirty owners. One decision." column />
+        <p class="text-body-sm leading-6 text-text-secondary lg:text-lead lg:leading-7">
+          A collective sale puts every lot in a building or block to market as one site. Developers pay a premium for a site they can build on without assembling it themselves.
+        </p>
+        <p class="text-body-sm leading-6 text-text-secondary lg:text-lead lg:leading-7">
+          We run the process so no owner is guessing. Everyone gets the same appraisal, the same buyer feedback and the same dates, and nobody signs until the owners have voted.
+        </p>
+        <a
+          href="/track-record"
+          class="inline-flex min-h-11 w-fit items-center gap-2 text-sm leading-5 font-medium text-text-heading underline underline-offset-4"
+        >
+          Read the {bySlug("01").data.name} sale <ArrowRight class="size-3.5" aria-hidden="true" />
+        </a>
+      </div>
+      <div class="flex min-w-0 flex-1 flex-col gap-8 rounded-md border border-border bg-bg-raised p-6 lg:px-10 lg:pt-9 lg:pb-8">
+        <div class="flex items-center justify-between gap-4">
+          <p class="label-caps text-text-tertiary">Example · a {LOTS}-lot scheme</p>
+          <p class="flex items-center gap-4 text-xs leading-xs text-text-secondary">
+            <span class="flex items-center gap-2"><span class="size-2.5 rounded-xs bg-canford-900"></span>Lot agreed</span>
+            <span class="flex items-center gap-2"><span class="size-2.5 rounded-xs border border-border-strong"></span>Not yet</span>
+          </p>
+        </div>
+        <ol class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+          {
+            stages.map((s, i) => (
+              <li class="flex flex-col gap-4" data-motion="reveal" data-motion-delay={i * 120}>
+                <p class="flex items-baseline justify-between text-sm leading-5">
+                  <span class="text-text-tertiary">Step {i + 1}</span>
+                  <span class="figure font-medium text-text-heading">
+                    {s.sold}
+                    <span class="text-text-tertiary"> / {LOTS}</span>
+                  </span>
+                </p>
+                <LotGrid sold={s.sold} total={LOTS} size="sm" tone="light" noun="lots" class="[&>div]:max-w-[152px]" />
+                <div class="flex flex-col gap-1.5">
+                  <h3 class="font-display text-xl leading-7 text-text-heading">{s.name}</h3>
+                  <p class="text-sm leading-5 text-text-secondary">{s.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="flex items-start gap-3 border-t border-border pt-5 text-sm leading-5 text-text-secondary">
+          <Check class="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+          The approval threshold depends on the scheme and the law that governs it. Your solicitor confirms it before we list.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <PhotoBand photo={coastDawn} position="center" class="px-5 py-section-mobile lg:px-12 lg:py-section" label="What you receive">
+    <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-[72px]">
+      <BandHead
+        eyebrow="What you receive"
+        title="Before you sign anything."
+        intro="The appraisal is free. It comes in writing, with three things in it."
+        tone="dark"
+      />
+
+      <div class="grid gap-6 lg:grid-cols-3" data-motion="reveal" data-motion-stagger="80">
+        <GlassPanel as="article" class="flex flex-col gap-8 p-8">
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-brass-100">01 · Document</p>
+            <h3 class="font-display text-2xl leading-8">A written appraisal</h3>
+            <p class="text-body-sm leading-6 text-text-on-photo-secondary">
+              A land value range and the reasoning behind it, in plain language you can show your co-owners or your adviser.
+            </p>
+          </div>
+          <ul class="flex flex-col">
+            {
+              documentItems.map((d) => (
+                <li class="flex items-center gap-3 border-t border-hairline-on-dark py-3 text-body-sm leading-6">
+                  <Check class="size-4 shrink-0 text-brass-100" aria-hidden="true" />
+                  {d}
+                </li>
+              ))
+            }
+          </ul>
+        </GlassPanel>
+
+        <GlassPanel as="article" class="flex flex-col gap-8 p-8">
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-brass-100">02 · Evidence</p>
+            <h3 class="font-display text-2xl leading-8">Comparable sales</h3>
+            <p class="text-body-sm leading-6 text-text-on-photo-secondary">
+              Real Gold Coast sales of sites like yours, with land area and price, so the number is not our opinion alone.
+            </p>
+          </div>
+          <ul class="flex flex-col">
+            {
+              comparables.map((c) => (
+                <li class="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 border-t border-hairline-on-dark py-3 text-body-sm leading-6">
+                  <span class="truncate">{c.name}</span>
+                  <span class="figure text-xs leading-xs text-text-on-photo-secondary">{c.land}</span>
+                  <span class="figure min-w-[60px] text-right text-base leading-6 font-light">{c.price}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </GlassPanel>
+
+        <GlassPanel as="article" class="flex flex-col gap-8 p-8">
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-brass-100">03 · Depth</p>
+            <h3 class="font-display text-2xl leading-8">Buyer depth</h3>
+            <p class="text-body-sm leading-6 text-text-on-photo-secondary">
+              How many qualified buyers we expect to bid on a site of your size, and who they are. A typical campaign draws nine.
+            </p>
+          </div>
+          <ul class="flex flex-col">
+            {
+              buyers.map((b) => (
+                <li class="grid grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-x-4 border-t border-hairline-on-dark py-3 text-body-sm leading-6">
+                  <span>{b.label}</span>
+                  <span aria-hidden="true" class="flex gap-1.5">
+                    {Array.from({ length: b.count }, (_, k) => (
+                      <span class="depth-dot size-3 rounded-full bg-brass-100" style={`--i:${k}`} />
+                    ))}
+                  </span>
+                  <span class="figure text-base leading-6 font-light">{b.count}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </GlassPanel>
+      </div>
+
+      <GlassPanel class="grid gap-8 p-8 lg:grid-cols-[320px_repeat(3,minmax(0,1fr))] lg:gap-12 lg:px-10 lg:py-9" data-motion="reveal">
+        <div class="flex flex-col gap-3">
+          <p class="label-glass text-brass-100">Fees and terms</p>
+          <h3 class="font-display text-2xl leading-8">No fee to appraise. Pay on result.</h3>
+        </div>
+        {
+          fees.map((f) => (
+            <div class="flex flex-col gap-2">
+              <h4 class="text-body-sm leading-6 font-medium">{f.title}</h4>
+              <p class="text-sm leading-5 text-text-on-photo-secondary">{f.body}</p>
+            </div>
+          ))
+        }
+      </GlassPanel>
+    </div>
+  </PhotoBand>
+
+  <section aria-labelledby="faq" class="bg-bg px-5 py-section-mobile lg:px-12 lg:py-section">
+    <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:flex-row lg:gap-24">
+      <div class="flex flex-col gap-7 lg:w-[448px] lg:shrink-0">
+        <BandHead id="faq" eyebrow="Questions" title="Before you book." column />
+        <p class="text-body-sm leading-6 text-text-secondary lg:text-lead lg:leading-7">
+          If your question is not here, call the office. We answer the phone.
+        </p>
+        <a href={telHref(OFFICE.phone)} class="figure inline-flex min-h-11 w-fit items-center font-display text-xl leading-7 text-text-heading">
+          {OFFICE.phone}
+        </a>
+      </div>
+      <div class="min-w-0 flex-1">
+        <Accordion items={faqs.map((f) => ({ title: f.q }))} open={0} single>
+          {
+            faqs.map((f, i) => (
+              <Fragment slot={`item-${i}`}>
+                <p class="max-w-[640px] pb-6 text-body-sm leading-6 text-text-secondary lg:text-base lg:leading-7">{f.a}</p>
+              </Fragment>
+            ))
+          }
+        </Accordion>
+      </div>
+    </div>
+  </section>
+
+  <PhotoBand photo={beachfront} position="center" class="px-5 pt-section-mobile pb-16 lg:px-12 lg:pt-section lg:pb-[120px]" label="Proof">
+    <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-[72px]">
+      <BandHead
+        eyebrow="Proof"
+        title="Six milestone sales, one coast."
+        intro="Prices appear where the vendor agreed to publish them."
+        tone="dark"
+      />
+      <ul class="flex snap-x snap-mandatory gap-4 overflow-x-auto max-lg:-mx-5 max-lg:px-5 lg:grid lg:grid-cols-6 lg:overflow-visible" data-motion="reveal" data-motion-stagger="80">
+        {
+          sales.map((s, i) => (
+            <li class="group/sale relative aspect-[208/320] w-[208px] shrink-0 snap-start overflow-clip rounded-md lg:w-auto">
+              <Picture
+                src={s.data.photo}
+                alt=""
+                widths={[208, 416]}
+                sizes="208px"
+                formats={["avif", "webp"]}
+                loading="lazy"
+                class="size-full object-cover transition-transform duration-(--duration-base) ease-(--ease-standard) [@media(hover:hover)]:group-hover/sale:scale-[1.04]"
+              />
+              <a href="/track-record" class="absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-brass-100" aria-label={`${s.data.name}, ${priceSlot(s).value}`} />
+              <div class="pointer-events-none absolute inset-x-2 bottom-2 flex flex-col gap-1.5 rounded-sm glass p-3">
+                <p class="label-glass flex justify-between text-text-on-photo-secondary">
+                  <span>{pad2(i + 1)}</span>
+                  <span>{year(s.data.example.soldOn)}</span>
+                </p>
+                <p class="text-body-sm leading-5 font-medium">{s.data.name}</p>
+                <p class="figure text-body-sm leading-5 font-light">{priceSlot(s).value}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between gap-4">
+          <p class="label-caps text-text-on-photo-tertiary">Partners and advisers</p>
+          <a href="/track-record" class="inline-flex min-h-11 items-center gap-2 text-sm leading-5 font-medium">
+            See the full track record <ArrowRight class="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+        <PartnersWall partners={partners} variant="row" />
+      </div>
+    </div>
+  </PhotoBand>
+
+  <AppraisalCta
+    id="cta-appraisal"
+    photo={parcelBeachfront}
+    eyebrow="Start with an appraisal"
+    title="Tell us about your site."
+    lede="Three short steps: the site, you, and a time to talk. A written appraisal follows in five working days."
+    phone={OFFICE.phone}
+    formTitle="Book an appraisal"
+    formStep="Step 1 of 3 · The site"
+  />
+
+  <StickyCtaBar
+    title="Written, in 5 working days"
+    cta={{ label: "Book an appraisal", href: "/appraisal" }}
+    target="#cta-appraisal"
+    delay={1.2}
+  />
+</Base>
+
+<style>
+  /* MO-04 dots: fill in turn, 60 ms apart. */
+  .depth-dot {
+    animation: depth-dot var(--duration-base) var(--ease-standard) both;
+    animation-delay: calc(var(--i) * 60ms + 200ms);
+  }
+  @keyframes depth-dot {
+    from {
+      opacity: 0.25;
+      transform: scale(0.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .depth-dot {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import DirectLines from "@/components/contact/DirectLines.astro";
+import Enquiry from "@/components/contact/Enquiry.astro";
+import MapBand from "@/components/contact/MapBand.astro";
+import OfficeCard from "@/components/contact/OfficeCard.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import Base from "@/layouts/Base.astro";
+
+/**
+ * P11 · Contact (p-q-0): IJM-0 desktop, JNJ-0 phone.
+ * Title hero at its design height (700 desktop; no viewport rule) with the office card (a glass
+ * bottom sheet on phones), the map band, the enquiry form over a drifting photo, the four direct
+ * lines, then the shared footer.
+ *
+ * PLACEHOLDER DATA (thread "Contact · hero"): the opening hours and "Open today" status, the street
+ * number left off Thomas Drive, the team (all but Roland Evans's name) and titles, the direct lines
+ * 07 5538 8801 to 8804 and @canford.au addresses, the map copy, the sample enquiry, and the map
+ * marker at Chevron Island (-27.9995, 153.4235), which is not a surveyed address. Real: 07 5538 8835.
+ */
+---
+
+<Base
+  title="Contact"
+  description="Call, visit or write to Canford Estate Agents on Thomas Drive, Chevron Island. One office, one phone line, and the people who sell the coast."
+  overlayHeader
+>
+  <PhotoHero
+    drift
+    height={700}
+    mobileHeight={700}
+    photo={coastDawn}
+    position="center 38%"
+    breadcrumb={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+    eyebrow="Contact"
+    title="Come and see us on Chevron Island."
+    copyWidth="sm"
+    cardWidth={440}
+    settleCardAt={900}
+    cardLabel="Canford office"
+    lede="One office, one phone line, and the people who sell the coast. Drop in, ring, or tell us what you are looking for below."
+  >
+    <OfficeCard slot="card" />
+  </PhotoHero>
+
+  <MapBand />
+  <Enquiry />
+  <DirectLines />
+</Base>

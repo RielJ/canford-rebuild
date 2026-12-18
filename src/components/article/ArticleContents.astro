@@ -1,0 +1,49 @@
+---
+import { ChevronDown } from "@lucide/astro";
+
+/**
+ * Phone contents box (L1P-0): "In this article" with a chevron; the numbered list collapses and
+ * expands over 240 ms (MO-18 disclose, same markup as the Accordion). Open at first.
+ * Desktop uses ArticleRail instead.
+ */
+interface Props {
+  items: Array<{ slug: string; text: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<div data-motion="disclose" class="lg:hidden">
+  <details open class="disclose-item group rounded-sm border border-border-ink p-5">
+    <summary
+      class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-label leading-label tracking-label text-brass-600 uppercase [&::-webkit-details-marker]:hidden"
+    >
+      In this article
+      <ChevronDown
+        aria-hidden="true"
+        class="size-4 shrink-0 text-text-heading transition-transform duration-(--duration-base) ease-standard group-data-[state=open]:rotate-180"
+      />
+    </summary>
+    <div data-disclose-body class="disclose-body">
+      <div class="disclose-inner">
+        <ol data-disclose-content class="m-0 list-none p-0 pt-1">
+          {
+            items.map((item, i) => (
+              <li class="border-border-ink not-first:border-t">
+                <a
+                  href={`#${item.slug}`}
+                  data-sync-target
+                  data-sync-key={item.slug}
+                  class="flex min-h-11 items-center gap-3 py-2.5 text-body-sm leading-5 text-text-heading"
+                >
+                  <span class="text-xs leading-5 font-medium text-brass-600">{String(i + 1).padStart(2, "0")}</span>
+                  {item.text}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </details>
+</div>

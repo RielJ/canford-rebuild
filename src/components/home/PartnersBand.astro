@@ -1,0 +1,76 @@
+---
+import { getCollection } from "astro:content";
+import PartnersWall from "@/components/sections/PartnersWall.astro";
+import SectionHead from "@/components/ui/SectionHead.astro";
+
+/**
+ * P1 "Partners" (9M3-0 / KLD-0) on ink: heading, three region columns with MO-06 rules, then the
+ * wall (filter MO-14 + MO-15 dim, MO-04 cells). Phones: a grid of 10 logos plus a "+7" tile
+ * (the mobile frame wins over the desktop thread's marquee note, see docs §4).
+ *
+ * PLACEHOLDER DATA: the logo → category map. The partners collection holds names and logos
+ * only; the categories on the frame's filter chips are assigned here.
+ */
+const CATEGORY: Record<string, string> = {
+  AMP: "Capital",
+  "Deutsche Bank": "Capital",
+  "Morgan Stanley": "Capital",
+  Forise: "Capital",
+  Deloitte: "Advisory",
+  EY: "Advisory",
+  PwC: "Advisory",
+  "Hall Chadwick": "Advisory",
+  RDG: "Development",
+  "Ho Bee Land": "Development",
+  Wanda: "Development",
+  Songcheng: "Development",
+  Balmain: "Lifestyle",
+  Bentley: "Lifestyle",
+  BMW: "Lifestyle",
+  Cartier: "Lifestyle",
+  "Land Rover": "Lifestyle",
+};
+const entries = await getCollection("partners");
+const partners = entries.map((p) => {
+  const category = CATEGORY[p.data.name];
+  return { name: p.data.name, logo: p.data.logo, region: category, sector: category };
+});
+const regions = [
+  { name: "Australia", note: "Gold Coast head office" },
+  { name: "Asia", note: "Investor and developer network" },
+  { name: "United Kingdom", note: "Private and institutional buyers" },
+];
+---
+
+<section
+  class="relative isolate overflow-clip bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:px-margin lg:py-section"
+  aria-labelledby="partners"
+>
+  <div class="mx-auto flex max-w-page flex-col gap-12 lg:gap-[72px]">
+    <SectionHead
+      id="partners"
+      tone="dark"
+      eyebrow="Our partners"
+      title="A network that reaches well past the coast."
+      intro="Buyers for Gold Coast land come from across Australia, Asia and the UK. The firms we work with put each site in front of them, under one confidential process."
+      class="max-w-page lg:[&>div]:max-w-[760px]"
+    />
+    <ul class="hidden grid-cols-3 lg:grid" data-motion="rule-draw" aria-label="Regions">
+      {
+        regions.map((r) => (
+          <li class="relative flex flex-col gap-1 pt-5 pr-8">
+            <span data-rule aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-hairline-on-dark" />
+            <span data-rule-text class="font-display text-title leading-title">{r.name}</span>
+            <span data-rule-text class="text-meta leading-xs text-text-on-photo-tertiary">{r.note}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <PartnersWall
+      partners={partners}
+      variant="wall"
+      filter
+      join={{ label: "Partner with Canford", href: "/contact", note: "Your firm" }}
+    />
+  </div>
+</section>

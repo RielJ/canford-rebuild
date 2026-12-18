@@ -1,0 +1,36 @@
+---
+import { Picture } from "astro:assets";
+
+/**
+ * Figure (KX7-0 / L2I-0): a rounded photo, then "Fig. n" in brass and the caption. The photo fades
+ * in with a 1.03 → 1 zoom as it enters (page recipe `article-read`, on `[data-figure-media]`).
+ */
+interface Props {
+  image: ImageMetadata;
+  alt?: string;
+  n?: number;
+  position?: string;
+}
+
+const { image, alt = "", n = 1, position = "center 55%" } = Astro.props;
+---
+
+<figure data-figure class="m-0 flex flex-col gap-3">
+  <div data-figure-media class="relative aspect-[350/220] overflow-clip rounded-sm bg-canford-100 lg:aspect-[680/400]">
+    <Picture
+      src={image}
+      alt={alt}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 1024px) 680px, 100vw"
+      formats={["avif", "webp"]}
+      loading="lazy"
+      pictureAttributes={{ class: "absolute inset-0 block" }}
+      class="size-full object-cover"
+      style={`object-position:${position}`}
+    />
+  </div>
+  <figcaption class="flex gap-3">
+    <span class="shrink-0 text-xs leading-xs tracking-label text-brass-600 uppercase">Fig. {n}</span>
+    <span class="text-meta leading-5 text-text-tertiary"><slot /></span>
+  </figcaption>
+</figure>

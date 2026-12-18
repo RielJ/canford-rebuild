@@ -1,0 +1,108 @@
+---
+import StepRail from "@/components/sections/StepRail.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionHead from "@/components/ui/SectionHead.astro";
+
+/**
+ * P1 "How a sale runs" (93E-0 / KKL-0). MO-03 on the heading, MO-06 rule-draw in StepRail.
+ * Step copy is from the frame.
+ */
+const steps = [
+  { title: "Appraisal", body: "A written price range within five working days, with the planning reasons behind it." },
+  { title: "Due diligence", body: "Searches, surveys and town-planning advice packaged before a buyer asks." },
+  { title: "Campaign", body: "Four to six weeks to our buyer ledger, then the open market if the brief allows." },
+  { title: "Contract", body: "Offers compared on price, terms and certainty. We stay on until settlement." },
+];
+---
+
+<section class="bg-bg-sunken px-5 py-section-mobile lg:px-margin lg:py-section" aria-labelledby="how-a-sale-runs">
+  <div class="mx-auto flex max-w-page flex-col gap-12 lg:gap-[88px]">
+    <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <SectionHead
+        id="how-a-sale-runs"
+        eyebrow="Selling a site"
+        title="How a sale runs, start to settlement"
+        intro="Most campaigns close in eight to twelve weeks. You see every enquiry and every offer as it arrives."
+        class="max-w-[760px]"
+      />
+      <Button href="/appraisal" size="lg" class="self-start">Book a confidential appraisal</Button>
+    </div>
+    <div data-step-scrub>
+      <StepRail steps={steps} variant="numerals" label="How a sale runs" motion={false} />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* 93E-0: the active step's heading turns brass as the rail fills. */
+  [data-step-scrub] li[data-active] h3 {
+    color: var(--color-accent);
+  }
+  [data-step-scrub] h3 {
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { dur, ease } from "@/motion/tokens";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 93E-0 (desktop): one scrubbed trigger fills the four rules in turn and marks the active step.
+  // KKL-0 (phones): steps stack; each rule draws left to right as its step reaches the viewport
+  // centre, no horizontal progress. Reduced motion leaves everything drawn.
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-step-scrub]");
+    if (!root) return;
+    const steps = [...root.querySelectorAll<HTMLElement>("ol > li")];
+    const rules = steps.map((s) => s.querySelector<HTMLElement>("[data-rule]"));
+    const texts = steps.map((s) => s.querySelector<HTMLElement>("[data-rule-text]"));
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.set(rules, { scaleX: 0, transformOrigin: "left center" });
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top 75%",
+        end: "bottom 45%",
+        scrub: true,
+        onUpdate: ({ progress }) => {
+          const n = steps.length;
+          steps.forEach((li, i) => {
+            const fill = Math.min(1, Math.max(0, progress * n - i));
+            const rule = rules[i];
+            if (rule) gsap.set(rule, { scaleX: fill });
+            li.toggleAttribute("data-active", fill > 0 && (i === n - 1 || progress * n - i < 1));
+          });
+        },
+      });
+      return () => {
+        gsap.set(rules, { clearProps: "all" });
+        for (const li of steps) li.removeAttribute("data-active");
+      };
+    });
+
+    mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+      steps.forEach((li, i) => {
+        const rule = rules[i];
+        const text = texts[i];
+        if (!rule || !text) return;
+        gsap.set(rule, { scaleX: 0, transformOrigin: "left center" });
+        gsap.set(text, { y: 12, autoAlpha: 0 });
+        ScrollTrigger.create({
+          trigger: li,
+          start: "top 50%",
+          once: true,
+          onEnter: () => {
+            gsap.to(rule, { scaleX: 1, duration: dur("reveal"), ease: ease("settle") });
+            gsap.to(text, { y: 0, autoAlpha: 1, duration: dur("reveal"), ease: ease("settle"), delay: 0.1 });
+          },
+        });
+      });
+      return () => gsap.set([...rules, ...texts], { clearProps: "all" });
+    });
+    document.addEventListener("astro:before-swap", () => mm.revert(), { once: true });
+  });
+</script>

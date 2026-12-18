@@ -1,0 +1,81 @@
+---
+import { PLANNING } from "./data";
+
+/**
+ * P3 planning list (AKN-0 "What the scheme allows"; phones RHJ-0, 44 px targets). MO-18 disclose:
+ * one item open at a time (items share a `name`; the recipe animates the one that closes too).
+ * The kit Accordion is a 17 px text row; this frame is numbered with display titles and a round
+ * toggle, so it keeps the kit's disclose markup and classes and styles its own rows.
+ */
+interface Props {
+  /** Intro of the zoning item names the zone: "MD1 allows …". */
+  zone?: string;
+}
+const { zone } = Astro.props;
+const bodies = PLANNING.map((p, i) => (i === 0 && zone ? `${zone} ${p.body.charAt(0).toLowerCase()}${p.body.slice(1)}` : p.body));
+---
+
+<div data-motion="disclose" class="border-t border-border-ink">
+  {
+    PLANNING.map((p, i) => (
+      <details name="planning" open={i === 0} class="disclose-item plan-item border-b border-border-ink py-4.5 lg:py-6">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
+          <span class="flex items-baseline gap-3.5 lg:gap-5">
+            <span class="plan-num figure w-5 shrink-0 text-meta leading-xs font-light tracking-snug lg:w-5.5">{String(i + 1).padStart(2, "0")}</span>
+            <span class="plan-title font-display text-title-xs leading-7 lg:text-title-sm lg:leading-8.5">{p.title}</span>
+          </span>
+          <span aria-hidden="true" class="plan-toggle flex size-11 shrink-0 items-center justify-center">
+            <span class="plan-disc flex size-8 items-center justify-center rounded-full border border-border-ink lg:size-9">
+              <svg viewBox="0 0 12 12" class="size-3" fill="none" stroke="currentColor" stroke-width="1.3">
+                <path d="M2 6 H10" />
+                <path d="M6 2 V10" class="disclose-icon-v" />
+              </svg>
+            </span>
+          </span>
+        </summary>
+        <div data-disclose-body class="disclose-body">
+          <div class="disclose-inner">
+            <div data-disclose-content class="max-w-text pl-8.5 text-body-sm leading-6 text-text-secondary lg:pl-10.5 lg:text-base lg:leading-base">
+              {bodies[i]}
+            </div>
+          </div>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .plan-title,
+  .plan-num {
+    color: var(--color-text-secondary);
+  }
+  .plan-num {
+    color: var(--color-text-tertiary);
+  }
+  .plan-disc {
+    color: var(--color-text-secondary);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+  .plan-item[open]:not([data-state]) .plan-title,
+  .plan-item[data-state="open"] .plan-title {
+    color: var(--color-text-heading);
+  }
+  .plan-item[open]:not([data-state]) .plan-num,
+  .plan-item[data-state="open"] .plan-num {
+    color: var(--color-accent);
+  }
+  .plan-item[open]:not([data-state]) .plan-disc,
+  .plan-item[data-state="open"] .plan-disc {
+    background-color: var(--color-canford-900);
+    border-color: var(--color-canford-900);
+    color: var(--color-limestone-50);
+  }
+  @media (hover: hover) {
+    .plan-item summary:hover .plan-title {
+      color: var(--color-text-heading);
+    }
+  }
+</style>

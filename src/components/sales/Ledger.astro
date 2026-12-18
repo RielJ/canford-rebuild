@@ -45,7 +45,22 @@ const COLS = "lg:grid-cols-[22px_minmax(0,1fr)_160px_180px_130px_130px] lg:gap-x
   data-motion={home ? "sticky-sync" : undefined}
 >
   {/* Phones: one Accordion item per sale. */}
-  <div class="lg:hidden">
+  <div class="lg:hidden" data-ledger-mobile>
+    {
+      home && (
+        <div class="relative mb-6 aspect-[350/320] overflow-clip rounded-md bg-canford-950" aria-hidden="true">
+          {rows.map((r, i) => (
+            <div data-m-photo={i} data-active={i === 0 ? "" : undefined} class="ledger-mphoto absolute inset-0">
+              <Picture src={r.sale.data.photo} alt="" widths={[390, 780]} sizes="100vw" formats={["avif", "webp"]} loading="lazy" class="size-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-canford-950/90 to-transparent px-5 pt-16 pb-4 text-limestone-50">
+                <p class="label-glass text-brass-100">{soldLine(r.sale)}</p>
+                <p class="mt-1 font-display text-2xl leading-8">{r.sale.data.name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
     <Accordion items={rows.map((r) => ({ title: `${r.index}  ${r.summary}` }))} single>
       {
         rows.map((r, i) => (
@@ -168,7 +183,59 @@ const COLS = "lg:grid-cols-[22px_minmax(0,1fr)_160px_180px_130px_130px] lg:gap-x
   }
 </div>
 
+<script>
+  // KDZ-0 (phones): opening a row swaps the photo above it (stage-swap + image-wipe, a clip-path
+  // reveal). 9IY-0 (desktop): hovering a row previews it after a 120 ms intent delay; leaving
+  // returns to the row the scroll picked (sticky-sync's data-sync-index).
+  document.addEventListener("astro:page-load", () => {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-ledger-mobile]")) {
+      const photos = [...root.querySelectorAll<HTMLElement>("[data-m-photo]")];
+      const items = [...root.querySelectorAll<HTMLDetailsElement>("details")];
+      items.forEach((d, i) => {
+        d.addEventListener("toggle", () => {
+          if (!d.open) return;
+          photos.forEach((p, j) => p.toggleAttribute("data-active", j === i));
+        });
+      });
+    }
+    for (const root of document.querySelectorAll<HTMLElement>("[data-motion~='sticky-sync']")) {
+      const rows = [...root.querySelectorAll<HTMLElement>("[data-sync-row]")];
+      const targets = [...root.querySelectorAll<HTMLElement>("[data-sync-target]")];
+      const show = (key: string | undefined) => {
+        for (const t of targets) t.toggleAttribute("data-active", t.dataset.syncKey === key);
+      };
+      let timer: number | undefined;
+      for (const row of rows) {
+        row.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse") return;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => show(row.dataset.syncKey), 120);
+        });
+        row.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse") return;
+          window.clearTimeout(timer);
+          show(rows[Number(root.dataset.syncIndex ?? 0)]?.dataset.syncKey);
+        });
+      }
+    }
+  });
+</script>
+
 <style>
+  .ledger-mphoto {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--duration-slow) var(--ease-settle);
+    z-index: 0;
+  }
+  .ledger-mphoto[data-active] {
+    clip-path: inset(0);
+    z-index: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ledger-mphoto {
+      transition: none;
+    }
+  }
   .ledger-stage {
     opacity: 0;
     transition: opacity var(--duration-base) var(--ease-standard);

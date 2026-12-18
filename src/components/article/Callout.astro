@@ -1,0 +1,59 @@
+---
+import { Picture } from "astro:assets";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+
+/**
+ * "By the numbers" callout (KXI-0 / L2T-0): three statistics in a glass card over a darkened photo.
+ * Each `[data-callout-value]` counts up over 900 ms when the callout is 40 % in view (page recipe
+ * `article-read`); the markup holds the final text, so no script and reduced motion read it as is.
+ */
+interface Props {
+  stats: Array<{ value: string; label: string }>;
+  note?: string;
+  head?: string;
+  flag?: string;
+}
+
+const {
+  stats,
+  note = "Illustrative figures for layout. Source and method to be confirmed before publication.",
+  head = "By the numbers",
+  flag = "Placeholder data",
+} = Astro.props;
+---
+
+<aside data-callout aria-label={head} class="relative isolate overflow-clip rounded-md bg-canford-950">
+  <div aria-hidden="true" class="absolute inset-0">
+    <Picture
+      src={coastAerial}
+      alt=""
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 1024px) 680px, 100vw"
+      formats={["avif", "webp"]}
+      loading="lazy"
+      class="size-full object-cover"
+      style="object-position:center 60%"
+    />
+  </div>
+  <div aria-hidden="true" class="absolute inset-0 bg-canford-950/66"></div>
+  <GlassPanel radius="inset" class="relative z-1 m-4 flex flex-col gap-6 p-5 lg:m-8 lg:gap-7 lg:p-8">
+    <p class="label-glass flex items-center justify-between">
+      <span class="text-brass-100">{head}</span>
+      <span class="text-text-on-photo-tertiary">{flag}</span>
+    </p>
+    <dl class="m-0 flex flex-col gap-5 lg:flex-row lg:gap-8">
+      {
+        stats.map((s) => (
+          <div class="flex flex-1 flex-col-reverse justify-end gap-2">
+            <dt class="text-meta leading-5 text-text-on-photo-tertiary">{s.label}</dt>
+            <dd class="figure m-0 font-display text-3xl leading-[44px] text-limestone-50 lg:text-[48px] lg:leading-[52px]" data-callout-value>
+              {s.value}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="m-0 border-t border-border-inverse pt-4 text-xs leading-xs text-text-on-photo-tertiary lg:pt-5">{note}</p>
+  </GlassPanel>
+</aside>

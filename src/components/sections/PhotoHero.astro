@@ -24,13 +24,21 @@ interface Props {
   photo: ImageMetadata;
   /** `object-position` of the photo, e.g. "center 62%" (the frames set it per page). */
   position?: string;
-  /** Desktop height in px (900 P3/P4/P12, 860 P5/P9, 820 P7, 760 P8, 720 P2, 700 P11). */
+  /**
+   * VH-1 (DS 10): the hero is one screen. Desktop: exactly 100dvh (floor 800); the copy and
+   * card stay bottom-anchored and the extra height goes to the sky. Phone: at least 100svh
+   * (floor 640), growing when the copy and card run past one screen. P1, P3, P4, P5, P9, P12.
+   * Without it the hero keeps the design height below (title heroes of P2, P7, P8, P11).
+   */
+  viewport?: boolean;
+  /** Desktop height in px when not `viewport` (820 P7, 760 P8, 720 P2, 700 P11). */
   height?: number;
-  /** Phone min-height in px (the phone frames run 700–1013). */
+  /** Phone min-height in px when not `viewport` (the phone frames run 700–1013). */
   mobileHeight?: number;
   breadcrumb?: Array<{ label: string; href?: string }>;
   eyebrow?: string;
-  title: string;
+  /** The headline text. Omit when the `heading` slot supplies the h1's content (P4 figure). */
+  title?: string;
   lede?: string;
   /** Headline size: `xl` 88/92 (P3), `lg` 64/70 (most pages). Phones step 3xl → 4xl. */
   titleSize?: "xl" | "lg";
@@ -42,6 +50,10 @@ interface Props {
   drift?: boolean;
   /** ms from load that the glass card rises (800 default; home uses 900, P3 phone 600). */
   settleCardAt?: number;
+  /** Desktop offset of the copy and card from the bottom: 56 (most) or 88 (P4). */
+  bottom?: 56 | 88;
+  /** Desktop width of the glass card: 400 (most) or 440 (P4). */
+  cardWidth?: 400 | 440;
   /** Below lg the card is a swipeable sheet; `false` keeps it a plain card in the flow. */
   sheet?: boolean;
   /** Accessible name of the card and its grabber. */
@@ -52,6 +64,7 @@ interface Props {
 const {
   photo,
   position = "center",
+  viewport = false,
   height = 900,
   mobileHeight = 640,
   breadcrumb,
@@ -63,6 +76,8 @@ const {
   scrims = ["top", "bottom", "left"],
   drift = false,
   settleCardAt = 800,
+  bottom = 56,
+  cardWidth = 400,
   sheet = true,
   cardLabel = "Details",
   class: className,
@@ -72,6 +87,9 @@ const hasCard = Astro.slots.has("card");
 const hasTop = Astro.slots.has("top");
 const hasMeta = Astro.slots.has("meta");
 const hasActions = Astro.slots.has("actions");
+const hasHeading = Astro.slots.has("heading");
+const BOTTOM = { 56: "lg:bottom-14", 88: "lg:bottom-22" } as const;
+const CARD_WIDTH = { 400: "lg:w-[400px]", 440: "lg:w-[440px]" } as const;
 const titleId = `hero-${Math.random().toString(36).slice(2, 8)}`;
 
 const COPY_WIDTH = { sm: "lg:w-[640px]", md: "lg:w-[760px]", lg: "lg:w-[820px]" } as const;
@@ -85,9 +103,10 @@ const TITLE = {
   aria-labelledby={titleId}
   data-motion="hero-settle"
   data-settle-card-at={settleCardAt}
-  style={`--hero-h:${height}px;--hero-m:${mobileHeight}px`}
+  style={viewport ? undefined : `--hero-h:${height}px;--hero-m:${mobileHeight}px`}
   class:list={[
-    "ph relative isolate flex min-h-(--hero-m) flex-col justify-end overflow-clip bg-canford-950 text-limestone-50 lg:block lg:h-(--hero-h) lg:min-h-0",
+    "ph relative isolate flex flex-col justify-end overflow-clip bg-canford-950 text-limestone-50 lg:block",
+    viewport ? "vh-full-min lg:vh-full" : "min-h-(--hero-m) lg:h-(--hero-h) lg:min-h-0",
     className,
   ]}
 >
@@ -124,7 +143,8 @@ const TITLE = {
 
   <div
     class:list={[
-      "relative z-2 flex flex-col px-5 pt-28 pb-6 lg:absolute lg:bottom-14 lg:left-12 lg:p-0",
+      "relative z-2 flex flex-col px-5 pt-28 pb-6 lg:absolute lg:left-12 lg:p-0",
+      BOTTOM[bottom],
       hasTop && "max-lg:pt-6",
       COPY_WIDTH[copyWidth],
     ]}
@@ -140,16 +160,24 @@ const TITLE = {
         </p>
       )
     }
-    <h1 id={titleId} data-split class:list={["mt-4 font-display tracking-snug text-limestone-50 lg:mt-5", TITLE[titleSize]]}>
-      {title}
-    </h1>
+    {
+      hasHeading ? (
+        <h1 id={titleId} class="mt-4 text-limestone-50 lg:mt-5">
+          <slot name="heading" />
+        </h1>
+      ) : (
+        <h1 id={titleId} data-split class:list={["mt-4 font-display tracking-snug text-limestone-50 lg:mt-5", TITLE[titleSize]]}>
+          {title}
+        </h1>
+      )
+    }
     {lede && <p data-follow class="mt-4 max-w-[620px] text-body-sm leading-6 text-text-on-photo-secondary lg:mt-[18px] lg:text-[18px] lg:leading-7">{lede}</p>}
     {hasActions && <div data-follow class="mt-6 flex flex-col gap-3 lg:mt-8 lg:flex-row lg:items-center"><slot name="actions" /></div>}
   </div>
 
   {
     hasCard && (
-      <div class="relative z-2 lg:absolute lg:right-12 lg:bottom-14 lg:w-[400px]">
+      <div class:list={["relative z-2 lg:absolute lg:right-12", BOTTOM[bottom], CARD_WIDTH[cardWidth]]}>
         <aside
           aria-label={cardLabel}
           data-hero-card

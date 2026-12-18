@@ -1,0 +1,46 @@
+---
+import { Picture } from "astro:assets";
+
+/**
+ * A dark band with a drifting photo under a flat ink scrim (P5 HJI-0, HQY-0, HUE-0: 0.86 ink so
+ * the copy keeps at least 0.6 behind it). MO-09 drifts the photo. Reduced motion: static.
+ */
+interface Props {
+  photo: ImageMetadata;
+  position?: string;
+  id?: string;
+  label?: string;
+  class?: string;
+}
+
+const { photo, position = "center", id, label, class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-label={label}
+  class:list={["relative isolate overflow-clip bg-canford-950 text-limestone-50", className]}
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-2 h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={photo}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+        style={`object-position:${position}`}
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="band-scrim pointer-events-none absolute inset-0 -z-1"></div>
+  <slot />
+</section>
+
+<style>
+  .band-scrim {
+    background-color: color-mix(in oklab, var(--color-canford-950) 88%, transparent);
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+/**
+ * P10 · Register: the form column (F7K-0 right half, GBX-0 below the hero) and the signed state
+ * (FIZ-0). The two panels share the column; register.ts crossfades from the form to the signed
+ * panel. The agreement form is a demo form: it validates on blur and on submit, but the
+ * submit is handled by register.ts (not lib/demoForm.ts) because the form must keep its values
+ * while the button runs label → progress → tick.
+ * MO-04 reveal · MO-14 pill-slide (buyer type) · MO-19 form-states.
+ */
+import { ArrowRight } from "@lucide/astro";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+import { BUYER_TYPES, CLAUSES, NEXT_STEPS, PREFILL } from "./data";
+
+const firstName = PREFILL.fullName.split(" ")[0];
+const label = "label-caps text-text-tertiary";
+const box =
+  "peer absolute inset-0 size-full cursor-pointer appearance-none rounded-none border border-border-ink bg-bg-raised transition-[background-color,border-color] duration-(--duration-quick) checked:border-canford-900 checked:bg-canford-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+---
+
+<div class="rg-form flex flex-col bg-bg px-5 py-18 lg:items-start lg:px-18 lg:pt-[152px] lg:pb-28">
+  <section data-panel="form" data-motion="reveal" aria-labelledby="register-form-title" class="flex w-full max-w-[576px] flex-col gap-8">
+    <div class="flex flex-col gap-3.5 lg:gap-4" data-reveal>
+      <p class="label-caps text-brass-600">Confidentiality agreement</p>
+      <h2 id="register-form-title" class="font-display text-figure leading-2xl tracking-snug text-text-heading lg:text-[48px] lg:leading-[54px]">
+        Register to unlock
+      </h2>
+      <p class="text-body-sm leading-6 text-text-secondary lg:text-base lg:leading-base">
+        About two minutes. An agent checks your details and opens the data room the moment you sign.
+      </p>
+    </div>
+
+    <form
+      data-register-form
+      data-motion="form-states"
+      method="post"
+      action="/register"
+      novalidate
+      class="flex flex-col gap-8"
+    >
+      <div data-reveal>
+        <ChipGroup label="I am registering as" name="buyer" tone="light" value="developer" options={BUYER_TYPES} class="pt-0" />
+      </div>
+      <div data-reveal class="grid gap-5 lg:grid-cols-2">
+        <Field label="Company" name="company" required autocomplete="organization" value={PREFILL.company} invalidMessage="Add the company you act for." />
+        <Field label="Full name" name="fullName" required autocomplete="name" value={PREFILL.fullName} invalidMessage="Add your full name." />
+        <Field label="Email" name="email" type="email" required autocomplete="email" inputmode="email" value={PREFILL.email} invalidMessage="Enter an email address, for example you@company.com" />
+        <Field label="Phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" value={PREFILL.phone} pattern="[0-9+() \-]{8,}" invalidMessage="Enter a phone number we can ring, for example 0412 345 678." />
+      </div>
+
+      <div data-reveal class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-4">
+          <p id="agreement-label" class={label}>Read before you sign</p>
+          <button
+            type="button"
+            data-demo="download-report"
+            data-demo-detail="Confidentiality agreement (PDF)"
+            class="inline-flex cursor-pointer items-center gap-2 text-sm leading-sm font-medium text-text-heading underline decoration-1 underline-offset-4 hover:text-action-hover"
+          >
+            <span class="max-lg:hidden">Download the full PDF</span><span class="lg:hidden">Full PDF</span>
+            <ArrowRight size={14} stroke-width={1.4} aria-hidden="true" />
+          </button>
+        </div>
+        <div class="relative border border-border-ink bg-bg-raised">
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby="agreement-label"
+            data-agreement
+            class="rg-scroll flex h-[300px] flex-col gap-[18px] overflow-y-auto overscroll-contain py-[18px] pr-8 pl-[18px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus lg:h-[248px] lg:py-6 lg:pr-[38px] lg:pl-6"
+          >
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="font-display text-title-xs leading-base text-text-heading">Confidentiality Agreement</h3>
+              <p class="text-xs leading-label text-text-tertiary">Clauses 1 to 6 of 9</p>
+            </div>
+            <ol class="flex flex-col gap-[18px]">
+              {
+                CLAUSES.map((c, i) => (
+                  <li class="flex gap-3.5">
+                    <span aria-hidden="true" class="figure w-5 shrink-0 text-sm leading-sm font-medium text-brass-600">{i + 1}</span>
+                    <span class="flex flex-col gap-0.5">
+                      <span class="text-body-sm leading-sm font-medium text-text-heading">{c.title}</span>
+                      <span class="text-sm leading-sm text-text-secondary">{c.body}</span>
+                    </span>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+          <div aria-hidden="true" data-agreement-fade class="rg-fade pointer-events-none absolute inset-x-0 bottom-0 h-14"></div>
+        </div>
+      </div>
+
+      <div data-reveal class="flex flex-col gap-4">
+        {
+          [
+            { name: "read", text: "I have read the Confidentiality Agreement and agree to its terms." },
+            { name: "authority", text: "I act for the company named above and may share the file with my advisers on the same terms." },
+          ].map((c) => (
+            <label class="flex cursor-pointer items-start gap-3.5">
+              <span class="relative mt-px size-[22px] shrink-0">
+                <input type="checkbox" name={c.name} data-agree class={box} />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 14 14"
+                  class="pointer-events-none absolute inset-0 m-auto size-3 text-limestone-50 opacity-0 transition-opacity duration-(--duration-quick) peer-checked:opacity-100"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path d="M2.5 7.5 L5.5 10.5 L11.5 3.5" />
+                </svg>
+              </span>
+              <span class="text-body-sm leading-sm text-text">{c.text}</span>
+            </label>
+          ))
+        }
+      </div>
+
+      <!-- Phones: once both boxes are ticked the button stays in reach (above the keyboard). -->
+      <div data-reveal class="max-lg:bottom-4 max-lg:z-3 max-lg:has-[[data-sign]:not(:disabled)]:sticky">
+        <Button type="submit" size="lg" full disabled data-sign aria-describedby="sign-hint">
+          <svg aria-hidden="true" viewBox="0 0 18 18" class="size-4" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="3.5" y="8" width="11" height="8" rx="1"></rect>
+            <path d="M6 8 V5.5 a3 3 0 0 1 6 0 V8"></path>
+          </svg>
+          Sign and unlock
+          <ArrowRight size={16} stroke-width={1.4} aria-hidden="true" />
+        </Button>
+        <p id="sign-hint" class="sr-only">Tick both boxes to enable signing.</p>
+      </div>
+      <div data-reveal class="-mt-4">
+        <p class="flex items-start gap-3 text-meta leading-5 text-text-secondary">
+          <span aria-hidden="true" class="mt-2.5 h-px w-5 shrink-0 bg-brass-600"></span>
+          Signed electronically. Your name, time and IP address are recorded, and a signed copy is emailed to you. Valid under the Electronic Transactions Act 2001 (Qld).
+        </p>
+      </div>
+    </form>
+  </section>
+
+  <section
+    data-panel="done"
+    aria-labelledby="register-done-title"
+    hidden
+    class="flex w-full max-w-[576px] flex-col gap-9 lg:pt-4"
+  >
+    <span data-done-item class="flex size-16 items-center justify-center rounded-full bg-canford-900 text-limestone-50">
+      <svg aria-hidden="true" viewBox="0 0 14 14" class="size-6" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path data-done-path d="M2.5 7.5 L5.5 10.5 L11.5 3.5"></path>
+      </svg>
+    </span>
+    <div data-done-item class="flex flex-col gap-4">
+      <p class="label-caps text-brass-600">Agreement signed</p>
+      <h2 id="register-done-title" tabindex="-1" class="font-display text-figure leading-2xl tracking-snug text-text-heading outline-none lg:text-[48px] lg:leading-[54px]">
+        You are in, <span data-fill="firstName">{firstName}</span>.
+      </h2>
+      <p class="text-body-sm leading-6 text-text-secondary lg:text-base lg:leading-base">
+        Signed <span data-fill="signed">{PREFILL.signed}</span>. A copy of the agreement is on its way to <span data-fill="email" class="break-words">{PREFILL.email}</span>.
+      </p>
+    </div>
+    <ol data-done-item class="flex flex-col">
+      {
+        NEXT_STEPS.map((s, i) => (
+          <li class="flex gap-5 border-t border-border py-5 last:border-b">
+            <span aria-hidden="true" class="figure w-6 shrink-0 text-sm leading-sm font-medium text-brass-600">{i + 1}</span>
+            <span class="flex flex-col gap-0.5">
+              <span class="text-base leading-6 font-medium text-text-heading">{s.title}</span>
+              <span class="text-sm leading-sm text-text-secondary">{s.body}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    <div data-done-item class="flex flex-col gap-3 lg:flex-row">
+      <Button size="lg" arrow demo="data-room-doc" demoDetail="Data room" class="lg:flex-1">Open the data room</Button>
+      <Button variant="secondary" size="lg" href="/opportunities">Back to opportunities</Button>
+    </div>
+  </section>
+</div>

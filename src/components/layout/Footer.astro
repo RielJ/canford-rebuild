@@ -6,14 +6,14 @@ import { CONCEPT_NOTE, NAV, OFFICE } from "@/lib/site";
 
 /** P1 · Footer (shared by every page). Newsletter validates, then raises the demo toast. */
 const linkClass =
-  "text-body-sm leading-sm text-text-on-photo transition-colors duration-(--duration-quick) hover:text-brass-100";
+  "text-body-sm leading-sm text-text-on-photo max-lg:flex max-lg:min-h-11 max-lg:items-center transition-colors duration-(--duration-quick) hover:text-brass-100";
 ---
 
 <footer
   data-surface="dark"
   class="bg-bg-inverse px-5 pt-16 pb-10 text-text-on-photo lg:px-12 lg:pt-28"
 >
-  <div class="flex flex-col gap-14 lg:flex-row lg:items-start lg:justify-between">
+  <div data-motion="reveal" class="flex flex-col gap-14 lg:flex-row lg:items-start lg:justify-between">
     <div class="flex flex-col gap-6 lg:w-[520px] lg:gap-7">
       <Wordmark class="self-start" />
       <p class="font-display text-[28px] leading-[34px] lg:text-3xl lg:leading-3xl">

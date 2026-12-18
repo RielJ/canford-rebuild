@@ -1,0 +1,30 @@
+---
+import parcelRiverside from "@/assets/canford/parcel-riverside.jpg";
+import PhotoBand from "@/components/sell-with-us/PhotoBand.astro";
+import Button from "@/components/ui/Button.astro";
+
+/**
+ * P9 "CTA · book an appraisal" O5I-0 / OCQ-0. KIT GAP: `AppraisalCta variant="slim"` stacks the
+ * copy and button on a bright photo, but the frames are a 520 px dark band with the headline at
+ * the left and the lede and button in a right column (stacked on phones). So this uses PhotoBand
+ * (MO-09 drift under an ink scrim) and the shared limestone Button. The button presses to 0.98
+ * (active) and its arrow nudges 4 px on hover (Button `arrow`). The headline sets with MO-03.
+ */
+---
+
+<PhotoBand photo={parcelRiverside} position="center" label="Book an appraisal" id="cta-appraisal">
+  <div class="mx-auto flex max-w-page flex-col gap-6 px-5 py-18 lg:min-h-[520px] lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-margin lg:py-0">
+    <div data-motion="line-rise" class="flex flex-col gap-4 lg:w-[760px] lg:gap-6">
+      <p data-follow class="eyebrow text-brass-100">Free appraisal</p>
+      <h2 data-split class="font-display text-[36px] leading-10 tracking-snug text-limestone-50 lg:text-[64px] lg:leading-[70px]">
+        Thinking of selling? Start with the number.
+      </h2>
+    </div>
+    <div class="flex flex-col gap-6 lg:w-[360px] lg:items-start lg:self-center lg:pt-14">
+      <p class="text-body-sm leading-6 text-text-on-photo-secondary lg:text-base lg:leading-[26px]">
+        A 30-minute call with Roland Evans. We read the planning scheme, run the envelope and give you a range.
+      </p>
+      <Button href="/appraisal" variant="inverse" size="lg" arrow class="max-lg:w-full lg:px-8">Book an appraisal</Button>
+    </div>
+  </div>
+</PhotoBand>

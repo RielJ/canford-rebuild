@@ -1,0 +1,188 @@
+---
+/**
+ * P6 · Book an appraisal: the hero is the whole page. Three photos and three copy blocks stack
+ * and crossfade with the step (`data-step` on the root, `[data-layer]`); the glass card holds
+ * step 1, step 2 and the booked confirmation. One <form> carries steps 1 and 2.
+ *
+ * Without JS: the photo and copy of step 1, both form steps stacked in the card, and one submit
+ * (GET to `#booked`, which `:target` turns into the confirmation). With JS flow.ts shows one
+ * step at a time, keeps it in `?step=`, and the submit raises the demo toast.
+ *
+ * Own hero rather than PhotoHero: that component has one photo, one headline and a sheet card.
+ */
+import { Check } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+import BookedPanel from "./BookedPanel.astro";
+import { CRUMBS, HERO, PREFILL } from "./data";
+import DetailsStep from "./DetailsStep.astro";
+import NextSteps from "./NextSteps.astro";
+import SiteStep from "./SiteStep.astro";
+
+const firstName = PREFILL.fullName.split(" ")[0];
+---
+
+<section
+  id="booked"
+  aria-labelledby="appraisal-title"
+  data-appraisal
+  data-motion-session="appraisal"
+  transition:persist="appraisal-hero"
+  data-step="1"
+  data-motion="hero-settle appraisal-flow"
+  data-settle-card-at="800"
+  class="ah vh-min relative isolate flex flex-col overflow-clip bg-canford-950 text-limestone-50 lg:block lg:h-[1080px]"
+>
+  <div aria-hidden="true" class="absolute inset-0">
+    <div class="size-full" data-hero-photo data-motion-prehide>
+      {
+        HERO.map((h, i) => (
+          <div data-layer={h.step} class="absolute inset-0">
+            <Picture
+              src={h.photo}
+              alt=""
+              widths={[828, 1440, 2400]}
+              sizes="100vw"
+              formats={["avif", "webp"]}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : "auto"}
+              class="size-full object-cover"
+              style={`object-position:${h.position}`}
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-top pointer-events-none absolute inset-0"></div>
+  <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-bottom pointer-events-none absolute inset-0"></div>
+  <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-left pointer-events-none absolute inset-0 max-lg:hidden"></div>
+
+  <div class="relative z-2 grid max-lg:hidden lg:absolute lg:top-28 lg:left-12">
+    <div data-layer="1 2" class="[grid-area:1/1]">
+      <Breadcrumb items={[...CRUMBS, { label: "Book an appraisal" }]} />
+    </div>
+    <div data-layer="3" class="[grid-area:1/1]">
+      <Breadcrumb items={[...CRUMBS, { label: "Booked" }]} />
+    </div>
+  </div>
+
+  <div class="relative z-2 grid px-5 pt-28 pb-6 lg:absolute lg:bottom-24 lg:left-12 lg:w-[700px] lg:p-0">
+    {
+      HERO.map((h) => (
+        <div data-layer={h.step} class="[grid-area:1/1]">
+         <div data-motion="line-rise" data-motion-load class="flex h-full flex-col lg:justify-end">
+          <p data-follow class="label-caps text-brass-100">{h.eyebrow}</p>
+          <h1
+            data-split
+            class="mt-4 font-display text-3xl leading-3xl tracking-tight text-limestone-50 md:text-4xl md:leading-4xl lg:mt-6 lg:text-5xl lg:leading-5xl"
+            id={h.step === 1 ? "appraisal-title" : undefined}
+          >
+            {h.title}
+          </h1>
+          <p data-follow class="mt-4 max-w-[480px] text-body-sm leading-6 text-text-on-photo-secondary lg:mt-6 lg:text-lead lg:leading-7">
+            {h.lede.split("{firstName}").flatMap((part, i, all) => (i < all.length - 1 ? [part, <span data-fill="firstName">{firstName}</span>] : [part]))}
+          </p>
+          {h.checks.length > 0 && (
+            <ul data-follow class="mt-6 flex flex-col gap-3.5 pt-2 max-lg:hidden">
+              {h.checks.map((c) => (
+                <li class="flex items-center gap-3 text-base leading-6 text-text-on-photo-secondary">
+                  <Check class="size-4 shrink-0 text-brass-100" stroke-width={1.5} aria-hidden="true" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          )}
+          {h.step === 3 && (
+            <div class="mt-6 w-[560px] max-lg:hidden">
+              <NextSteps />
+            </div>
+          )}
+         </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <aside
+    aria-label="Appraisal request"
+    data-hero-card
+    data-motion-prehide
+    class="relative z-2 mx-5 mb-5 lg:absolute lg:top-32 lg:right-12 lg:mx-0 lg:mb-0 lg:w-[560px]"
+  >
+    <GlassPanel class="flex flex-col gap-10 p-5 lg:p-10">
+      <form
+        method="get"
+        action="/appraisal#booked"
+        data-appraisal-form
+        data-demo-form="appraisal-submit"
+        data-motion="form-states"
+        class="contents"
+      >
+        <input type="hidden" name="step" value="3" />
+        <SiteStep />
+        <DetailsStep />
+      </form>
+      <BookedPanel />
+    </GlassPanel>
+  </aside>
+
+  <div class="relative z-2 mx-5 mb-8 lg:hidden">
+    <div data-panel="3">
+      <NextSteps />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Overlay stacks (photo, copy, crumbs) crossfade: opacity over a slow duration, visibility
+     flips at the end of the fade out. Layers name the steps they show on (`data-layer="1 2"`). */
+  .ah [data-layer] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-slow) var(--ease-standard),
+      visibility 0s linear var(--duration-slow);
+  }
+  .ah[data-step="1"] [data-layer~="1"],
+  .ah[data-step="2"] [data-layer~="2"],
+  .ah[data-step="3"] [data-layer~="3"],
+  .ah:not([data-enhanced]):target [data-layer~="3"] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .ah:not([data-enhanced]):target [data-layer~="1"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Card panels: one at a time when enhanced. Without JS steps 1 and 2 both show, and the
+     confirmation shows only when the page is opened at #booked. */
+  .ah [data-panel="3"] {
+    display: none;
+  }
+  /* keyed on data-pstep, which flow.ts moves once the outgoing panel has faded */
+  .ah[data-enhanced][data-pstep="1"] [data-panel="2"],
+  .ah[data-enhanced][data-pstep="2"] [data-panel="1"],
+  .ah[data-enhanced][data-pstep="3"] [data-panel="1"],
+  .ah[data-enhanced][data-pstep="3"] [data-panel="2"],
+  .ah:not([data-enhanced]):target [data-panel="1"],
+  .ah:not([data-enhanced]):target [data-panel="2"] {
+    display: none;
+  }
+  .ah[data-enhanced][data-pstep="3"] [data-panel="3"],
+  .ah:not([data-enhanced]):target [data-panel="3"] {
+    display: flex;
+  }
+  .ah:not([data-enhanced]) [data-next],
+  .ah:not([data-enhanced]) [data-back] {
+    display: none;
+  }
+
+  /* Dropdown row hover follows the keyboard highlight (aria-selected) */
+  .ah [data-address-list] [role="option"][aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--color-limestone-50) 8%, transparent);
+  }
+</style>

@@ -1,0 +1,253 @@
+---
+import { Check } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+import Textarea from "@/components/ui/Textarea.astro";
+
+/**
+ * P11 "Contact · enquiry" R2X-0 (1440 × 820) / R7X-0: a drifting photo (MO-09) under a left
+ * scrim, copy at the left and the glass form (R34-0) at the right; stacked on phones.
+ *
+ * Motion: MO-03 line-rise on the copy, MO-04 reveal on the card (rises 24 px → 0 at 300 ms; the
+ * card is in view, so it plays from load), MO-14 pill-slide on "I'm a", MO-19 form-states on the
+ * fields and the Send button (label → spinner → tick). Then the card swaps to the thanks panel.
+ * Reduced motion: the card is shown at once, the swap is a plain cut.
+ *
+ * Works without a backend (`data-demo-form="contact"`): validates on blur, never per keystroke;
+ * a valid Send raises the demo toast, and nothing is sent. Without JS the form posts nowhere and
+ * the fields keep their values.
+ *
+ * PLACEHOLDER DATA (P11 thread): the sample enquiry (Daniel Wright, 0412 345 678,
+ * daniel@harbourline.com.au, the message).
+ */
+const SAMPLE = {
+  name: "Daniel Wright",
+  phone: "0412 345 678",
+  email: "daniel@harbourline.com.au",
+  message:
+    "I am looking at beachfront sites between Main Beach and Burleigh, and would like to talk about what is coming off-market.",
+} as const;
+const roles = [
+  { value: "buyer", label: "Buyer" },
+  { value: "seller", label: "Seller" },
+  { value: "partner", label: "Partner" },
+];
+const caps = "label-glass text-text-on-photo-tertiary";
+---
+
+<section
+  id="enquiry"
+  aria-labelledby="enquiry-title"
+  class="relative isolate overflow-clip bg-canford-950 px-5 py-18 text-limestone-50 lg:min-h-[820px] lg:px-12 lg:py-24"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-2 h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={coastAerial}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+        style="object-position:center 60%"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="enq-scrim pointer-events-none absolute inset-0 -z-1"></div>
+
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+    <div data-motion="line-rise" class="flex flex-col gap-4 lg:w-[500px] lg:gap-5">
+      <p data-follow class="eyebrow text-brass-100">Send an enquiry</p>
+      <h2
+        id="enquiry-title"
+        data-split
+        class="font-display text-figure leading-2xl tracking-snug text-limestone-50 lg:text-[48px] lg:leading-[54px]"
+      >
+        Tell us which side of the table you are on.
+      </h2>
+      <p data-follow class="text-body-sm leading-6 text-text-on-photo-secondary lg:text-lead lg:leading-[27px]">
+        Buying, selling or partnering on a site, the first reply comes from an agent who has done it before.{" "}<span class="max-lg:hidden">We keep what you tell us in confidence.</span>
+      </p>
+    </div>
+
+    <div data-motion="reveal" data-motion-load data-motion-delay="300" class="w-full lg:w-[600px] lg:shrink-0">
+      <GlassPanel data-reveal data-enquiry class="px-6 pt-7 pb-7 lg:px-10 lg:pt-9 lg:pb-10">
+        <form
+          method="post"
+          action="/contact#enquiry"
+          novalidate
+          data-demo-form="contact"
+          data-motion="form-states"
+          data-enquiry-form
+          class="flex flex-col gap-6"
+        >
+          <div class="flex items-center justify-between gap-4 max-lg:hidden">
+            <p class={caps}>Enquiry</p>
+            <p class={caps}>Reply within one business day</p>
+          </div>
+          <ChipGroup
+            label="I am a"
+            name="role"
+            options={roles}
+            value="buyer"
+            class="[&_label]:max-lg:h-11 [&_label]:max-lg:px-[18px] [&_label]:max-lg:text-sm"
+          />
+          <div class="flex flex-col gap-6 lg:grid lg:grid-cols-2">
+            <Field
+              label="Full name"
+              name="name"
+              tone="dark"
+              required
+              autocomplete="name"
+              value={SAMPLE.name}
+              id="enq-name"
+              invalidMessage="Add your name."
+            />
+            <Field
+              label="Phone"
+              name="phone"
+              type="tel"
+              tone="dark"
+              autocomplete="tel"
+              inputmode="tel"
+              pattern="[0-9 +()\-]{8,20}"
+              value={SAMPLE.phone}
+              id="enq-phone"
+              invalidMessage="Use a phone number we can ring, such as 0412 345 678."
+            />
+          </div>
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            tone="dark"
+            required
+            autocomplete="email"
+            value={SAMPLE.email}
+            id="enq-email"
+            invalidMessage="Add an email we can reply to, such as name@example.com."
+          />
+          <Textarea
+            label="Message"
+            name="message"
+            tone="dark"
+            required
+            rows={4}
+            value={SAMPLE.message}
+            id="enq-message"
+            invalidMessage="Tell us a little about what you are looking for."
+            class="[&_textarea]:h-[120px] [&_textarea]:min-h-0 [&_textarea]:resize-none lg:[&_textarea]:h-28"
+          />
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <Button type="submit" variant="inverse" size="lg" arrow class="max-lg:w-full">Send enquiry</Button>
+            <p class="text-meta leading-5 text-text-on-photo-tertiary lg:w-[220px]">
+              <span class="lg:hidden">Reply within one business day. </span>We use your details to reply, nothing else.
+            </p>
+          </div>
+        </form>
+
+        <div data-enquiry-thanks hidden class="flex flex-col gap-6 py-6 lg:py-10" role="status">
+          <span class="flex size-12 items-center justify-center rounded-full bg-limestone-50 text-canford-900">
+            <Check class="size-5" stroke-width={1.5} aria-hidden="true" />
+          </span>
+          <div class="flex flex-col gap-3">
+            <p class={caps}>Enquiry sent</p>
+            <h3 tabindex="-1" class="font-display text-figure leading-2xl tracking-snug text-limestone-50 outline-none">
+              Thanks, an agent will reply within one business day.
+            </h3>
+            <p class="text-sm leading-5 text-text-on-photo-tertiary">Demo only, nothing was sent.</p>
+          </div>
+          <div>
+            <Button type="button" variant="outline-inverse" size="md" data-enquiry-again>Send another enquiry</Button>
+          </div>
+        </div>
+      </GlassPanel>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phone: one flat 0.55 ink over the photo. Desktop: a left scrim so the copy keeps at least 0.6 behind it. */
+  .enq-scrim {
+    background-color: color-mix(in oklab, var(--color-canford-950) 55%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .enq-scrim {
+      background-color: transparent;
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 80%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 62%, transparent) 38%,
+        color-mix(in oklab, var(--color-canford-950) 40%, transparent) 55%,
+        color-mix(in oklab, var(--color-canford-950) 10%, transparent) 100%
+      );
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { dur } from "@/motion/tokens";
+
+  /**
+   * After a valid Send the button runs label → spinner → tick (MO-19 form-states), then the card
+   * swaps to the thanks panel. The capture listener runs before lib/demoForm.ts resets the form,
+   * so validity is still the visitor's.
+   */
+  function init() {
+    const form = document.querySelector<HTMLFormElement>("[data-enquiry-form]");
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = "";
+    const card = form.closest<HTMLElement>("[data-enquiry]");
+    const thanks = card?.querySelector<HTMLElement>("[data-enquiry-thanks]");
+    if (!card || !thanks) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const phone = matchMedia("(max-width: 1023px)");
+    let timer = 0;
+
+    const swap = (to: "thanks" | "form") => {
+      const show = to === "thanks" ? thanks : form;
+      const hide = to === "thanks" ? form : thanks;
+      card.style.minHeight = `${card.offsetHeight}px`;
+      hide.hidden = true;
+      show.hidden = false;
+      card.style.minHeight = "";
+      if (!reduced) {
+        gsap.fromTo(
+          show,
+          { autoAlpha: 0, y: 12 },
+          { autoAlpha: 1, y: 0, duration: dur("base"), ease: "power3.out", clearProps: "all" },
+        );
+      }
+      if (to === "thanks") thanks.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+      else form.querySelector<HTMLElement>("input:not([type=radio]), textarea")?.focus({ preventScroll: true });
+    };
+
+    window.addEventListener(
+      "submit",
+      (event) => {
+        if (event.target !== form || !form.checkValidity()) return;
+        window.clearTimeout(timer);
+        // Spinner (2 × slow, or 1 × reduced), then a beat on the tick.
+        timer = window.setTimeout(() => swap("thanks"), dur("slow") * 1000 * (reduced ? 1 : 2) + 600);
+      },
+      true,
+    );
+    card.querySelector("[data-enquiry-again]")?.addEventListener("click", () => swap("form"));
+
+    // Phone: the keyboard pushes the form up and the focused field is brought into view.
+    form.addEventListener("focusin", (event) => {
+      const el = event.target;
+      if (!phone.matches || !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
+      if (el.type === "radio") return;
+      window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }), 320);
+    });
+  }
+
+  document.addEventListener("astro:page-load", init);
+</script>

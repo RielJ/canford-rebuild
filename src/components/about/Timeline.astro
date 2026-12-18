@@ -1,0 +1,70 @@
+---
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+
+/**
+ * P9 "Story timeline" NZJ-0 / O7B-0. Five milestones on a rule: horizontal on desktop (five
+ * columns), vertical with the dots down the left on phones. The rule draws and each dot pops
+ * as it is reached (recipe `about-timeline`, MO-06 family); the 2020s dot is brass and sends
+ * one ring out. Reduced motion: drawn at rest.
+ *
+ * PLACEHOLDER DATA (thread "Placeholder data"): the milestone years and wording.
+ */
+const milestones = [
+  { decade: "1980s", year: "1985", title: "Canford opens on Chevron Island", body: "Roland Evans starts selling homes and small blocks along the Nerang River from a Thomas Drive shopfront." },
+  { decade: "1990s", year: "1994", title: "First development sites", body: "As the Esplanade fills with towers, owners of old low-rise lots ask what the land is worth to a builder." },
+  { decade: "2000s", year: "2006", title: "Selling as one", body: "The first multi-lot assemblies: neighbours in the same building agree to sell together, at one price." },
+  { decade: "2010s", year: "2016", title: "The collective-sale specialist", body: "Planning advice moves in-house, and every campaign starts with a height and density study." },
+  { decade: "2020s", year: "2024", title: "Six sales, $161.05m disclosed", body: "From Surfers Royale to Equinox Sun, the milestone sales that now make up the public record." },
+];
+---
+
+<section aria-labelledby="story" class="bg-bg px-5 py-18 lg:px-margin lg:pt-32 lg:pb-36">
+  <div class="mx-auto flex max-w-page flex-col gap-10 lg:gap-20">
+    <BandHead
+      id="story"
+      eyebrow="Our story"
+      title="Four decades, one stretch of coast."
+      intro="Five milestones from a small office on Thomas Drive to the Gold Coast’s collective-sale specialist."
+    />
+    <div data-motion="about-timeline" class="relative">
+      <ol class="relative flex flex-col gap-10 pl-7 lg:grid lg:grid-cols-5 lg:gap-6 lg:pl-0">
+        {
+          milestones.map((m, i) => {
+            const last = i === milestones.length - 1;
+            return (
+              <li data-tl-item class="relative flex flex-col gap-3 lg:gap-5">
+                <span
+                  data-tl-dot
+                  aria-hidden="true"
+                  class:list={[
+                    "absolute top-2 -left-7 z-1 size-[15px] rounded-full border-[3px] border-bg lg:static lg:-ml-[3px]",
+                    last ? "bg-brass-600" : "bg-canford-900",
+                  ]}
+                >
+                  {last && (
+                    <span
+                      data-tl-ring
+                      class="pointer-events-none absolute -inset-[3px] rounded-full border border-brass-600 opacity-0 max-lg:hidden"
+                    />
+                  )}
+                </span>
+                <div data-tl-text class="flex items-baseline gap-3 lg:flex-col lg:items-start lg:gap-1 lg:pt-3">
+                  <p class="font-display text-3xl leading-[44px] text-text-heading lg:text-4xl lg:leading-[60px] lg:tracking-snug">{m.decade}</p>
+                  <p class="text-caption leading-[14px] font-medium tracking-[0.16em] text-brass-600 uppercase">{m.year}</p>
+                </div>
+                <h3 data-tl-text class="font-display text-xl leading-7 text-text-heading">{m.title}</h3>
+                <p data-tl-text class="text-body-sm leading-6 text-text-secondary lg:text-sm lg:leading-sm">{m.body}</p>
+              </li>
+            );
+          })
+        }
+      </ol>
+      <!-- After the list so the rule runs over the dots' limestone rings, as in the frame. -->
+      <span
+        data-tl-rule
+        aria-hidden="true"
+        class="absolute inset-y-2 left-[7px] w-px bg-canford-900 lg:inset-x-0 lg:inset-y-auto lg:top-[7px] lg:left-0 lg:h-px lg:w-auto"
+      ></span>
+    </div>
+  </div>
+</section>

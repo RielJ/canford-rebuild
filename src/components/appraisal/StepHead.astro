@@ -1,0 +1,43 @@
+---
+/**
+ * Head of a glass-panel step: caps step label, display title, one-line hint and the three-segment
+ * progress. `filled` segments are brass; on a step change the flow script fills the newest one
+ * (`[data-seg-new]`). The heading takes focus when the step changes (tabindex -1).
+ */
+import { STEP_COUNT } from "./data";
+
+interface Props {
+  step: number;
+  title: string;
+  hint: string;
+}
+
+const { step, title, hint } = Astro.props;
+---
+
+<div class="flex items-end justify-between gap-4 max-lg:items-start">
+  <div class="flex min-w-0 flex-col gap-2">
+    <p data-step-label class="label-glass text-brass-100">Step {step} of {STEP_COUNT}</p>
+    <h2 data-step-title tabindex="-1" class="font-display text-figure leading-figure text-limestone-50 outline-none">
+      {title}
+    </h2>
+    <p class="text-sm leading-5 text-text-on-photo-tertiary">{hint}</p>
+  </div>
+  <div
+    class="mb-1 flex shrink-0 gap-1 max-lg:mt-1"
+    role="img"
+    aria-label={`Step ${step} of ${STEP_COUNT}`}
+  >
+    {
+      Array.from({ length: STEP_COUNT }, (_, i) => (
+        <span class="h-[3px] w-7 overflow-hidden rounded-xs bg-control-border-on-dark">
+          <span
+            data-seg={i + 1}
+            data-seg-new={i + 1 === step && step > 1 ? "" : undefined}
+            class:list={["block size-full origin-left bg-brass-100", i + 1 > step && "scale-x-0"]}
+          ></span>
+        </span>
+      ))
+    }
+  </div>
+</div>

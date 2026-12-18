@@ -1,0 +1,61 @@
+---
+import Button from "@/components/ui/Button.astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import { OFFICE, telHref } from "@/lib/site";
+
+/**
+ * P11 "Office card · glass" R1F-0 (440 wide) / the bottom-sheet body on phones (R67-0): the body
+ * of PhotoHero's glass card. `team/OfficeDetails variant="glass"` carries its own glass layer, and
+ * PhotoHero already wraps the card slot in one, so the blur would double; its phone rows also
+ * run inline where the frame stacks the label over the value. Same data (`OFFICE`), same demo
+ * actions (call, directions); "Call the office" is a tel: link.
+ */
+const caps = "label-glass text-text-on-photo-tertiary";
+const address = `${OFFICE.street}, ${OFFICE.locality}`;
+const [openLabel, openHours] = OFFICE.hours.openToday.split(" · ");
+---
+
+<div class="w-full px-5 pb-7 lg:p-0">
+  <div class="flex items-center justify-between gap-3 pb-1.5 lg:border-b lg:border-hairline-on-dark lg:px-7 lg:py-[18px]">
+    <p class={caps}>Canford office</p>
+    <p class:list={[caps, "flex items-center gap-2"]}>
+      <StatusDot tone="open" pulse />
+      <span>{openLabel}<span class="max-lg:hidden"> · {openHours}</span></span>
+    </p>
+  </div>
+  <dl class="flex flex-col lg:px-7 lg:py-2">
+    <div class="flex flex-col gap-1.5 py-3.5 lg:flex-row lg:gap-5 lg:py-4">
+      <dt class:list={[caps, "lg:w-[72px] lg:shrink-0 lg:pt-1"]}>Visit</dt>
+      <dd class="flex flex-1 flex-col gap-0.5">
+        <span class="text-lead leading-6 font-medium text-limestone-50 lg:leading-base">{OFFICE.street}</span>
+        <span class="text-body-sm leading-sm text-text-on-photo-secondary">Chevron Island, Gold Coast QLD 4217</span>
+      </dd>
+    </div>
+    <div class="flex flex-col gap-1.5 border-t border-hairline-on-dark py-3.5 lg:flex-row lg:gap-5 lg:py-4">
+      <dt class:list={[caps, "lg:w-[72px] lg:shrink-0 lg:pt-1"]}>Call</dt>
+      <dd class="flex flex-1 flex-col gap-0.5">
+        <a
+          href={telHref(OFFICE.phone)}
+          class="w-fit text-title-sm leading-title-sm font-light tracking-snug text-limestone-50 tabular-nums lg:text-xl lg:leading-7"
+          data-demo="call"
+          data-demo-detail={OFFICE.phone}>{OFFICE.phone}</a>
+        <span class="text-sm leading-5 text-text-on-photo-tertiary max-lg:hidden">Answered by a person, not a menu.</span>
+      </dd>
+    </div>
+    <div class="flex flex-col gap-1.5 border-t border-hairline-on-dark py-3.5 lg:flex-row lg:gap-5 lg:py-4">
+      <dt class:list={[caps, "lg:w-[72px] lg:shrink-0 lg:pt-1"]}>Hours</dt>
+      <dd class="flex flex-1 flex-col gap-0.5 text-body-sm leading-sm">
+        <span class="text-limestone-50">{OFFICE.hours.weekdays}</span>
+        <span class="text-text-on-photo-secondary">{OFFICE.hours.weekend}</span>
+      </dd>
+    </div>
+  </dl>
+  <div class="flex flex-col gap-3 pt-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-7 lg:pt-4 lg:pb-6">
+    <Button variant="inverse" size="lg" href={telHref(OFFICE.phone)} demo="call" demoDetail={OFFICE.phone} arrow class="max-lg:w-full">
+      Call the office
+    </Button>
+    <Button variant="link-inverse" size="sm" demo="directions" demoDetail={address} arrow class="max-lg:min-h-11 max-lg:justify-center max-lg:text-body-sm">
+      Get directions
+    </Button>
+  </div>
+</div>

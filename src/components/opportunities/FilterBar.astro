@@ -1,0 +1,114 @@
+---
+import { Check, List, SlidersHorizontal } from "@lucide/astro";
+import FilterSheet from "@/components/opportunities/FilterSheet.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import { countBy, type Opportunity } from "@/lib/opportunities";
+import { STATUS_LABEL, TYPE_LABEL } from "@/lib/sites";
+import { STATUSES, TYPES } from "@/lib/urlState";
+
+/**
+ * P2 filter bar (A03-0 / I52-0): sticks under the header (CSS sticky), type chips with counts,
+ * status chips, and the Grid / Map toggle (MO-14 pill-slide). The chips are the single source
+ * for MO-15 filter and for the URL (see the page script). Phones: chips scroll sideways, the
+ * status chips move into the Filters sheet (I52-0), and in the map view the bar floats over the
+ * map as the list button + "Search as I move the map" + type chips (RC4-0).
+ * The page root carries `group/opp` and `data-view`; `group-data-[view=map]/opp:` reads it.
+ */
+interface Props {
+  items: Opportunity[];
+}
+const { items } = Astro.props;
+const byType = countBy<(typeof TYPES)[number]>(items, "type");
+const byStatus = countBy<(typeof STATUSES)[number]>(items, "status");
+---
+
+<div
+  data-filter-bar
+  class="sticky top-0 z-20 border-b border-hairline-on-dark bg-canford-950/92 text-limestone-50 backdrop-blur-xl group-data-[view=map]/opp:max-lg:fixed group-data-[view=map]/opp:max-lg:inset-x-0 group-data-[view=map]/opp:max-lg:top-[max(0.75rem,env(safe-area-inset-top))] group-data-[view=map]/opp:max-lg:border-0 group-data-[view=map]/opp:max-lg:bg-transparent group-data-[view=map]/opp:max-lg:backdrop-blur-none"
+>
+  <div class="px-5 lg:px-margin">
+  <div class="mx-auto flex max-w-page min-w-0 flex-col gap-3 py-3 lg:h-21 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-0">
+    <div class="hidden items-center gap-2 group-data-[view=map]/opp:max-lg:flex" data-bar-map>
+      <button
+        type="button"
+        data-view-set="grid"
+        aria-label="Show the list"
+        class="glass grid size-11 shrink-0 place-items-center rounded-full"
+      >
+        <List class="size-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        role="switch"
+        aria-checked="true"
+        data-search-move
+        class="group/sw glass flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full px-3.5 text-left text-sm leading-5"
+      >
+        <span class="grid size-4 shrink-0 place-items-center rounded-[3px] bg-limestone-50 text-canford-950 group-aria-[checked=false]/sw:bg-transparent group-aria-[checked=false]/sw:ring-1 group-aria-[checked=false]/sw:ring-limestone-50/50 group-aria-[checked=false]/sw:[&>svg]:invisible">
+          <Check class="size-3" aria-hidden="true" />
+        </span>
+        Search as I move the map
+      </button>
+    </div>
+    <ChipGroup
+      label="Site type"
+      name="type"
+      mode="toggle"
+      exclusive
+      tone="dark"
+      scroll
+      value="all"
+      options={[
+        { value: "all", label: "All", count: items.length },
+        ...TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t], count: byType[t] ?? 0 })),
+      ]}
+    />
+    <div class="flex min-w-0 items-center justify-between gap-2.5 group-data-[view=map]/opp:max-lg:hidden lg:justify-end lg:gap-3">
+      <ChipGroup
+        label="Status"
+        name="status"
+        mode="toggle"
+        exclusive
+        tone="dark"
+        scroll
+        class="max-lg:hidden"
+        value="all"
+        options={[
+          { value: "all", label: "Any status" },
+          ...STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s], count: byStatus[s] ?? 0 })),
+        ]}
+      />
+      <span aria-hidden="true" class="hidden h-6 w-px bg-hairline-on-dark lg:block"></span>
+      <ChipGroup
+        label="View"
+        name="view"
+        mode="toggle"
+        exclusive
+        segmented
+        tone="dark"
+        value="grid"
+        class="max-lg:flex-1 max-lg:*:flex-1"
+        options={[
+          { value: "grid", label: "Grid" },
+          { value: "map", label: "Map" },
+        ]}
+      />
+      <button
+        type="button"
+        data-filters-open
+        aria-haspopup="dialog"
+        class="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-control-border-on-dark px-4.5 text-sm leading-5 font-medium text-text-on-photo transition-colors duration-(--duration-quick) ease-standard active:bg-limestone-50/6 lg:hidden"
+      >
+        <SlidersHorizontal class="size-4" aria-hidden="true" />
+        Filters
+        <span
+          data-filters-badge
+          hidden
+          class="grid h-5 min-w-5 place-items-center rounded-full bg-brass-100 px-1 text-xs leading-none font-semibold text-canford-950"
+        ></span>
+      </button>
+    </div>
+  </div>
+  </div>
+</div>
+<FilterSheet items={items} />

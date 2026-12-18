@@ -1,0 +1,56 @@
+---
+/**
+ * Step 1 · The site (S8K-0 / SHA-0). Address search, land size with the m² / ha toggle, site
+ * type. Next is a plain button the flow script wires; without JS it is hidden and the whole
+ * form submits as one.
+ */
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Button from "@/components/ui/Button.astro";
+import Field from "@/components/ui/Field.astro";
+import AddressField from "./AddressField.astro";
+import { PREFILL, SITE_TYPES, UNITS } from "./data";
+import StepHead from "./StepHead.astro";
+---
+
+<div data-panel="1" class="flex flex-col gap-7">
+  <StepHead step={1} title="The site" hint="Where is it, and how big?" />
+  <AddressField />
+  <div class="flex items-end gap-4">
+    <Field
+      tone="dark"
+      class="min-w-0 flex-1"
+      label="Land size"
+      name="landSize"
+      value={PREFILL.landSize}
+      inputmode="decimal"
+      autocomplete="off"
+      required
+      pattern="[0-9][0-9,.]*"
+      invalidMessage="Enter the land size as a number"
+    />
+    <ChipGroup
+      label="Land size unit"
+      name="unit"
+      options={UNITS}
+      value="m2"
+      segmented
+      class="mb-[5px] [&_label]:h-[34px] [&_label]:min-w-11"
+    />
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <p aria-hidden="true" class="label-glass text-text-on-photo-tertiary">Site type</p>
+    <ChipGroup
+      label="Site type"
+      name="siteType"
+      options={SITE_TYPES}
+      value="development"
+      class="[&_label]:h-11 [&_label]:text-sm"
+    />
+  </div>
+  <div class="flex flex-col gap-3.5 pt-1">
+    <Button variant="inverse" size="lg" arrow full data-next>Continue to your details</Button>
+    <p class="text-center text-xs leading-xs text-text-on-photo-tertiary">
+      Confidential. We reply within one business day.
+    </p>
+  </div>
+</div>

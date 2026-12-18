@@ -1,0 +1,241 @@
+---
+import { Images } from "@lucide/astro";
+import beachfront from "@/assets/canford/parcel-beachfront.jpg";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import riverside from "@/assets/canford/parcel-riverside.jpg";
+import surfers from "@/assets/canford/parcel-surfers.jpg";
+import OpportunityCard from "@/components/opportunities/OpportunityCard.astro";
+import DataRoom from "@/components/sections/DataRoom.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import AgentCard from "@/components/site/AgentCard.astro";
+import CloseCard from "@/components/site/CloseCard.astro";
+import { bandFacts, DOCS, placeLine } from "@/components/site/data";
+import FactsBand from "@/components/site/FactsBand.astro";
+import Gallery from "@/components/site/Gallery.astro";
+import Location from "@/components/site/Location.astro";
+import Nda from "@/components/site/Nda.astro";
+import Planning from "@/components/site/Planning.astro";
+import SitePlan from "@/components/site/SitePlan.astro";
+import Button from "@/components/ui/Button.astro";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import StickyCtaBar from "@/components/ui/StickyCtaBar.astro";
+import Base from "@/layouts/Base.astro";
+import { getOpportunities } from "@/lib/opportunities";
+import { STATUS_LABEL } from "@/lib/sites";
+
+/**
+ * P3 /opportunities/[slug] (p-i-0: 4ZA-0 desktop, RDT-0 phones). One page per entry of the
+ * opportunities collection. The register CTA always goes to /register/[slug].
+ *
+ * Hero (VH-1 one screen): MO-02 settle, MO-03 line-rise, MO-09 drift, the MO-07 parcel boundary
+ * (indicative; draws on load), the MO-20 close card (desktop) and the MO-22 gallery button.
+ * Phones: the facts live in the glass bottom sheet, the gallery is a snap rail, and the clock
+ * gets its own section.
+ * Below: facts band, overview, survey plan, planning (MO-18, one open), the agent card (sticky
+ * on desktop, MO-10), location (hover a row: a route draws), the data room (locked until the
+ * confidentiality sheet is signed), similar sites (desktop) and the phone CTA bar.
+ *
+ * Placeholder copy (planning, survey numbers, distances, document list, agent) is the same on
+ * every site until real data exists; the facts, dates and status come from the entry.
+ */
+export async function getStaticPaths() {
+  const all = await getOpportunities();
+  return all.map((o) => ({ params: { slug: o.id }, props: { entry: o } }));
+}
+const { entry: o } = Astro.props;
+const all = await getOpportunities();
+const registerHref = `/register/${o.id}`;
+const TONE = { eoi: "open", offer: "offer", off: "off" } as const;
+const offMarket = o.data.status === "off";
+const facts = bandFacts(o);
+const area = o.data.facts.find((f) => f.label === "Area")?.value ?? o.data.facts[0]?.value ?? "";
+const similar = [
+  ...all.filter((s) => s.id !== o.id && s.data.type === o.data.type),
+  ...all.filter((s) => s.id !== o.id && s.data.type !== o.data.type),
+].slice(0, 3);
+const SHORT_DATE = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+
+const photos = [
+  { src: o.data.photo, alt: `${o.data.name}, aerial photo`, caption: `Aerial · ${o.data.suburb}`, position: "center 62%" },
+  { src: coastDawn, alt: "The Gold Coast at dawn", caption: "The coast at dawn", position: "40% 50%" },
+  { src: riverside, alt: "Riverside parcels from above", caption: "Riverside parcels", position: "center 40%" },
+  { src: beachfront, alt: "Beachfront parcels from above", caption: "Beachfront parcels", position: "60% 50%" },
+  { src: surfers, alt: "Surfers Paradise from above", caption: "Surfers Paradise" },
+  { src: coastAerial, alt: "The coast from above", caption: "The coast from above" },
+];
+
+const SECTION_HEAD = "flex flex-col gap-3 lg:gap-3.5";
+---
+
+<Base
+  title={o.data.name}
+  description={o.data.summary ?? `${o.data.name}, ${o.data.suburb}`}
+  overlayHeader
+  class="max-lg:pb-[calc(var(--sticky-cta-height)+env(safe-area-inset-bottom))]"
+>
+  <div data-site-hero class="relative">
+    <PhotoHero
+      viewport
+      photo={o.data.photo}
+      position="center 62%"
+      breadcrumb={[{ label: "Home", href: "/" }, { label: "Opportunities", href: "/opportunities" }, { label: o.data.name }]}
+      title={o.data.name}
+      titleSize="xl"
+      copyWidth="lg"
+      lede={o.data.summary}
+      drift
+      bottom={56}
+      cardWidth={400}
+      cardLabel={o.data.closes ? "Expressions of interest" : "Site details"}
+    >
+      <Fragment slot="meta">
+        <span class="glass-chip flex h-8 items-center gap-2 rounded-full pr-3.5 pl-3 text-meta leading-xs font-medium">
+          <StatusDot tone={TONE[o.data.status]} pulse={o.data.status === "eoi"} />
+          {o.data.status === "eoi" ? "Open for EOI" : STATUS_LABEL[o.data.status]}
+        </span>
+        <span class="label-glass text-brass-100">{placeLine(o)}</span>
+      </Fragment>
+      <Fragment slot="card">
+        <CloseCard opportunity={o} registerHref={registerHref} class="max-lg:hidden" />
+        <div class="lg:hidden">
+          <dl class="flex px-5 pt-2.5 pb-4">
+            {
+              facts.slice(0, 3).map((f, i) => (
+                <div class:list={["flex flex-1 flex-col gap-1", i > 0 && "border-l border-hairline-on-dark pl-4"]}>
+                  <dd class="figure text-title-xs leading-7 font-light tracking-snug">{f.value}</dd>
+                  <dt class="label-glass text-text-on-photo-tertiary">{f.label}</dt>
+                </div>
+              ))
+            }
+          </dl>
+          <div class="flex min-h-13 items-center border-t border-hairline-on-dark px-5">
+            <button type="button" data-gallery-open class="flex min-h-11 items-center gap-2.5 text-sm leading-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse">
+              <Images size={16} stroke-width={1.4} aria-hidden="true" />
+              View all {photos.length} photos
+            </button>
+          </div>
+        </div>
+      </Fragment>
+    </PhotoHero>
+
+    <div class="pointer-events-none absolute inset-x-12 top-28 z-10 hidden flex-col items-end gap-3 lg:flex">
+      <div class="pointer-events-auto"><Gallery photos={photos} mode="button" /></div>
+      <p class="text-xs leading-label text-text-on-photo-tertiary">Boundary is indicative · drone survey, February</p>
+    </div>
+    {
+      !offMarket && (
+        <svg
+          data-motion="path-draw"
+          data-motion-load
+          data-motion-delay="900"
+          class="pointer-events-none absolute top-[24%] right-[26%] z-1 hidden h-[40%] w-[34%] lg:block"
+          viewBox="0 0 520 420"
+          fill="none"
+          aria-hidden="true"
+        >
+          <polygon data-path points="70,90 350,40 460,250 120,380" class="stroke-brass-100" stroke-width="2" stroke-linejoin="round" />
+          <circle data-path-label cx="70" cy="90" r="4" class="fill-brass-100" />
+          <circle data-path-label cx="350" cy="40" r="4" class="fill-brass-100" />
+          <circle data-path-label cx="460" cy="250" r="4" class="fill-brass-100" />
+          <circle data-path-label cx="120" cy="380" r="4" class="fill-brass-100" />
+        </svg>
+      )
+    }
+  </div>
+
+  <Gallery photos={photos} mode="rail" note="Drone survey · February" />
+
+  <FactsBand opportunity={o} />
+
+  <section aria-label="Close date" class="relative z-0 overflow-clip bg-canford-950 px-5 pb-10 lg:hidden">
+    <CloseCard opportunity={o} registerHref={registerHref} class="glass overflow-clip rounded-md" />
+  </section>
+
+  <div class="grid bg-bg lg:grid-cols-[minmax(48px,1fr)_800px_88px_456px_minmax(48px,1fr)]" data-motion="sticky-sync">
+    <div class="flex min-w-0 flex-col gap-14 px-5 py-18 lg:col-start-2 lg:row-start-1 lg:gap-24 lg:px-0 lg:pt-32 lg:pb-0">
+      <div data-sync-row data-sync-key="site" class="flex flex-col gap-5 lg:gap-7" data-motion="reveal">
+        <p class="eyebrow">The site</p>
+        <h2 class="font-display text-title leading-2xl tracking-snug text-text-heading lg:text-figure lg:leading-[46px]">{o.data.summary}</h2>
+        <p class="max-w-text text-body-sm leading-6 text-text-secondary lg:text-lead lg:leading-7">
+          {
+            offMarket
+              ? "Only the approximate area is shown while this site is off-market. The address, plans and title are released once the confidentiality agreement is signed."
+              : "Plans, searches and the pre-lodgement minutes are in the data room below. The facts above are the ones a buyer needs first; everything else follows the confidentiality agreement."
+          }
+        </p>
+      </div>
+
+      <div data-sync-row data-sync-key="survey" class="flex flex-col gap-6 lg:gap-8">
+        <div data-motion="reveal" class={SECTION_HEAD}>
+          <p class="eyebrow">Survey</p>
+          <h2 class="font-display text-figure leading-2xl tracking-snug text-text-heading lg:text-3xl lg:leading-[46px]">Site plan</h2>
+        </div>
+        <SitePlan area={area} suburb={o.data.suburb} offMarket={offMarket} />
+      </div>
+
+      <div data-sync-row data-sync-key="planning" class="flex flex-col gap-4 lg:gap-6">
+        <div data-motion="reveal" class={SECTION_HEAD}>
+          <p class="eyebrow">Planning</p>
+          <h2 class="font-display text-figure leading-2xl tracking-snug text-text-heading lg:text-3xl lg:leading-[46px]">What the scheme allows</h2>
+        </div>
+        <Planning />
+      </div>
+    </div>
+
+    <div data-site-dataroom class="lg:col-span-full lg:row-start-3">
+      <DataRoom
+        photo={coastAerial}
+        eyebrow="Data room"
+        title="Five documents, one form."
+        lede="Sign the confidentiality agreement once and every document opens, including updates during the campaign."
+        docs={DOCS}
+        summary="5 documents · 18 MB"
+        unlockHref="#nda"
+      >
+        <Fragment slot="actions">
+          <Button variant="inverse" size="lg" data-nda-open class="max-lg:w-full">Sign the confidentiality agreement</Button>
+        </Fragment>
+      </DataRoom>
+    </div>
+
+    <div data-sync-row data-sync-key="location" class="flex flex-col gap-6 px-5 pt-14 pb-18 lg:col-start-2 lg:row-start-2 lg:gap-8 lg:px-0 lg:pt-24 lg:pb-40">
+      <div data-motion="reveal" class={SECTION_HEAD}>
+        <p class="eyebrow">Location</p>
+        <h2 class="font-display text-figure leading-2xl tracking-snug text-text-heading lg:text-3xl lg:leading-[46px]">
+          {offMarket ? "The approximate area" : "Minutes from the border"}
+        </h2>
+      </div>
+      <Location offMarket={offMarket} suburb={o.data.suburb} />
+    </div>
+
+    <div class="px-5 pb-18 lg:col-start-4 lg:row-span-2 lg:row-start-1 lg:px-0 lg:pt-32 lg:pb-0">
+      <div class="lg:sticky lg:top-26"><AgentCard /></div>
+    </div>
+  </div>
+
+  <section class="bg-bg px-margin py-section-mobile max-lg:hidden lg:py-section" aria-labelledby="similar">
+    <div class="mx-auto flex max-w-page flex-col gap-12">
+      <div class="flex items-end justify-between gap-6">
+        <div class="flex flex-col gap-6">
+          <p class="eyebrow">Similar sites</p>
+          <h2 id="similar" class="max-w-[760px] font-display text-4xl leading-4xl tracking-snug text-text-heading">Also open in the Tweed and southern Gold Coast</h2>
+        </div>
+        <Button variant="link" href="/opportunities" arrow>All opportunities</Button>
+      </div>
+      <SnapRail label="Similar sites" itemWidth="432px">
+        {similar.map((s) => <OpportunityCard opportunity={s} index={all.findIndex((x) => x.id === s.id)} total={all.length} maxFacts={2} class="aspect-[4/5]! w-full" />)}
+      </SnapRail>
+    </div>
+  </section>
+
+  <StickyCtaBar
+    title={o.data.closes ? SHORT_DATE.format(o.data.closes) : STATUS_LABEL[o.data.status]}
+    eyebrow={o.data.closes ? "Closes" : "Status"}
+    cta={{ label: "Request", href: registerHref }}
+    target="[data-agent-form]"
+  />
+  <Gallery photos={photos} mode="dialog" />
+  <Nda />
+</Base>

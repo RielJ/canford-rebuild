@@ -228,6 +228,43 @@
   --breakpoint-2xl: 1440px;
 }
 
+/* ── Viewport sections (DS 10 · VH-1/2/3) ─────────────────
+   The 900/844 frame heights in Pinion mean "one screen". dvh tracks the live viewport on
+   desktop; touch devices use svh so the hero (and its pins) don't jump when the URL bar
+   collapses. The px value first is the fallback for browsers without dynamic units. */
+
+/* VH-1: exactly one screen, never below --vh-floor (then the page scrolls). */
+@utility vh-full {
+  height: 100vh;
+  height: 100dvh;
+  min-height: var(--vh-floor);
+  @media (pointer: coarse) {
+    height: 100svh;
+  }
+}
+
+/* VH-1 when the content may run past one screen (P4 mobile stats): at least one screen. */
+@utility vh-full-min {
+  min-height: max(var(--vh-floor), 100vh);
+  min-height: max(var(--vh-floor), 100dvh);
+  @media (pointer: coarse) {
+    min-height: max(var(--vh-floor), 100svh);
+  }
+}
+
+/* VH-2: the screen below the fixed header (P2 desktop map view). */
+@utility vh-fill {
+  height: calc(100vh - var(--header-h));
+  height: calc(100dvh - var(--header-h));
+  min-height: var(--vh-fill-floor);
+}
+
+/* VH-3: at least one screen, so the footer never rises into view (P6 steps, P10). */
+@utility vh-min {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 /* ── Surfaces over photographs (DS 03 · 06 · 07) ─────────── */
 
 @utility glass {

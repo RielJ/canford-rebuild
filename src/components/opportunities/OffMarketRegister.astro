@@ -1,0 +1,134 @@
+---
+import { Picture } from "astro:assets";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+
+/**
+ * P2 off-market register (A6M-0 desktop 760 high, I9P-0 phones): story left, glass register form
+ * right; phones put the form under the story at full width. MO-09 drift on the photo, MO-03 on the
+ * story (line-rise), MO-04 reveal on the form, MO-14 pill-slide on "Looking for", MO-19 states on
+ * each field. The form is a demo form (no network), like the appraisal CTA.
+ */
+const key = "register";
+const points = [
+  "Matched by zoning, area and budget",
+  "Plans and searches under one CA",
+  "No listings spam, ever",
+];
+---
+
+<section
+  id="register"
+  aria-labelledby="register-title"
+  class="relative isolate flex flex-col gap-10 overflow-clip bg-canford-950 px-5 py-16 text-limestone-50 lg:block lg:h-[760px] lg:p-0"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={coastDawn}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="register-scrim pointer-events-none absolute inset-0"></div>
+
+  <div
+    data-motion="line-rise"
+    class="relative z-2 flex flex-col gap-5 lg:absolute lg:inset-y-0 lg:left-12 lg:w-[640px] lg:justify-center lg:gap-7"
+  >
+    <p data-follow class="label-caps text-brass-100">Off-market</p>
+    <h2
+      id="register-title"
+      data-split
+      class="font-display text-3xl leading-3xl tracking-snug md:text-4xl md:leading-4xl lg:text-[64px] lg:leading-[70px]"
+    >
+      Half our sales never reach this page.
+    </h2>
+    <p data-follow class="max-w-[520px] text-body-sm leading-6 text-text-on-photo-secondary lg:text-[18px] lg:leading-7">
+      Tell us your budget, zoning and timing. When a site matches, an agent calls you before anyone else.
+    </p>
+    <ul data-follow class="flex flex-col gap-3 pt-2 text-body-sm leading-6">
+      {
+        points.map((p) => (
+          <li class="flex items-center gap-4">
+            <span aria-hidden="true" class="h-px w-5 bg-brass-100"></span>
+            {p}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <form
+    data-demo-form="register-submit"
+    data-motion="reveal"
+    novalidate
+    class="glass relative z-2 flex flex-col gap-6 rounded-md p-6 lg:absolute lg:top-1/2 lg:right-12 lg:w-[440px] lg:-translate-y-1/2 lg:p-9"
+  >
+    <div class="flex flex-col gap-1.5">
+      <h3 class="font-display text-[30px] leading-2xl">Join the buyer register</h3>
+      <p class="text-sm leading-5 text-text-on-photo-tertiary">Two minutes · reviewed by an agent</p>
+    </div>
+    <Field
+      label="Name"
+      name="name"
+      tone="dark"
+      required
+      autocomplete="name"
+      placeholder="Mei Tanaka"
+      id={`${key}-name`}
+      invalidMessage="Add your name."
+    />
+    <Field
+      label="Email"
+      name="email"
+      type="email"
+      tone="dark"
+      required
+      autocomplete="email"
+      id={`${key}-email`}
+      invalidMessage="Add an email we can reach you on."
+    />
+    <ChipGroup
+      label="Looking for"
+      name="looking"
+      tone="dark"
+      mode="toggle"
+      value={["development"]}
+      options={[
+        { value: "development", label: "Development sites" },
+        { value: "collective", label: "Collective sales" },
+        { value: "building", label: "Whole buildings" },
+      ]}
+    />
+    <Field label="Budget" name="budget" tone="dark" placeholder="$20m – $60m" id={`${key}-budget`} />
+    <Button type="submit" variant="inverse" size="lg" full arrow>Join the register</Button>
+  </form>
+</section>
+
+<style>
+  .register-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 80%, transparent) 0%,
+      color-mix(in oklab, var(--color-canford-950) 86%, transparent) 100%
+    );
+  }
+  @media (min-width: 1024px) {
+    .register-scrim {
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 86%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 55%, transparent) 55%,
+        color-mix(in oklab, var(--color-canford-950) 30%, transparent) 100%
+      );
+    }
+  }
+</style>

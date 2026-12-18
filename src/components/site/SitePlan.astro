@@ -1,0 +1,70 @@
+---
+interface Props {
+  /** Area shown in the middle of the parcel. */
+  area: string;
+  suburb: string;
+  /** Off-market sites show no plan: the survey is released after the confidentiality agreement. */
+  offMarket?: boolean;
+}
+const { area, suburb, offMarket = false } = Astro.props;
+
+/**
+ * P3 survey plan (AKN-0 800 × 520, phones 350 × 228: the same plan scaled). MO-07 path-draw: the
+ * grid is at rest; the parcel boundary draws, then its corner points and the dimension labels
+ * fade in one by one (80 ms). Labels are HTML on top of the SVG so the type stays at its step
+ * on a phone. Bearings, lot and DP numbers are placeholders, the same on every site.
+ */
+const GRID = Array.from({ length: 14 }, (_, i) => i * 60);
+const LABELS = [
+  { text: "78.2 m", x: 41.25, y: 13.5, tone: "" },
+  { text: "71.0 m", x: 77.5, y: 40.4, tone: "" },
+  { text: "66.5 m", x: 11.5, y: 44.2, tone: "" },
+  { text: "92.0 m · Kirkwood Road", x: 37.5, y: 72.7, tone: "text-brass-100" },
+];
+---
+
+<div
+  data-motion="path-draw"
+  class="relative aspect-[800/520] w-full overflow-clip rounded-md bg-canford-950 text-text-on-photo-tertiary"
+  role="img"
+  aria-label={offMarket ? "Survey plan released after the confidentiality agreement" : "Indicative site plan with boundary dimensions"}
+>
+  <svg viewBox="0 0 800 520" class="absolute inset-0 size-full" fill="none" aria-hidden="true">
+    {GRID.map((n) => (n <= 780 ? <path d={`M${n} 0 V520`} class="stroke-limestone-50/5" /> : null))}
+    {Array.from({ length: 9 }, (_, i) => <path d={`M0 ${i * 60} H800`} class="stroke-limestone-50/5" />)}
+    <path d="M0 430 C 200 410, 420 440, 800 420 L800 520 L0 520 Z" class="fill-canford-800" />
+    {
+      !offMarket && (
+        <>
+          <path data-path d="M140 110 L560 96 L612 350 L184 368 Z" class="fill-brass-100/7 stroke-brass-100" stroke-width="1.6" stroke-linejoin="round" />
+          {[[140, 110], [560, 96], [612, 350], [184, 368]].map(([cx, cy]) => <circle data-path-label cx={cx} cy={cy} r="4" class="fill-brass-100" />)}
+        </>
+      )
+    }
+    <path d="M700 70 V140 M700 70 L692 86 M700 70 L708 86" class="stroke-limestone-50" stroke-width="1.2" />
+    <path d="M60 470 H220 M60 464 V476 M140 466 V474 M220 464 V476" class="stroke-limestone-50" stroke-width="1.2" />
+  </svg>
+
+  {
+    !offMarket && (
+      <>
+        {LABELS.map((l) => (
+          <span data-path-label style={`left:${l.x}%;top:${l.y}%`} class:list={["figure absolute text-xs leading-label font-light tracking-snug whitespace-nowrap lg:text-meta lg:leading-4", l.tone]}>
+            {l.text}
+          </span>
+        ))}
+        <div data-path-label class="absolute top-[37.7%] left-[48.75%] flex -translate-x-1/2 flex-col items-center gap-0.5 lg:gap-1">
+          <p class="figure text-2xl leading-8 font-light tracking-snug text-limestone-50 lg:text-[48px] lg:leading-[52px]">{area}</p>
+          <p class="label-glass whitespace-nowrap">Lot 7 · DP 1234567</p>
+        </div>
+      </>
+    )
+  }
+  <span class="absolute top-[28.1%] left-[86.6%] text-xs leading-label font-medium text-limestone-50">N</span>
+  <span class="figure absolute top-[92.7%] left-[7.5%] text-xs leading-label font-light">0 · 10 · 20 m</span>
+  <span class="label-glass absolute top-[90.4%] right-[3%] text-limestone-50/45 max-lg:hidden">{suburb}</span>
+  <p class="glass-chip absolute top-3 left-3 flex h-7 items-center rounded-full px-3 text-xs leading-label text-limestone-50 lg:top-5 lg:left-5 lg:h-8">
+    <span class="lg:hidden">Indicative only</span>
+    <span class="max-lg:hidden">Indicative · not to scale for construction</span>
+  </p>
+</div>

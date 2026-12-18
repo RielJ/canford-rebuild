@@ -272,6 +272,21 @@
   --nav-height: 80px;
   --row-height: 64px;
   --icon-stroke: 1.5px;
+
+  /* ── Viewport sections (DS 10 · VH-1/2/3) ────────── */
+  /* The fixed header's height: 64 on phones, --nav-height from lg. */
+  --header-h: 64px;
+  /* VH-1 floor: below it the page scrolls and the hero keeps its shape (640 phone, 800 desktop). */
+  --vh-floor: 640px;
+  /* VH-2 floor for the P2 desktop map view. */
+  --vh-fill-floor: 760px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: var(--nav-height);
+    --vh-floor: 800px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

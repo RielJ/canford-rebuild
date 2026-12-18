@@ -1,0 +1,94 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { telHref } from "@/lib/site";
+import { getContactTeam } from "@/lib/team";
+
+/**
+ * P11 "Contact · team" R43-0 (1440 × 560) / R8Z-0: limestone band, eyebrow + display heading at
+ * the left, the reassurance line at the right, then four direct-line cards (MO-04 reveal stagger
+ * 80 ms, MO-13 card-hover: the border goes to ink and the monogram lifts 2 px).
+ * Phones are a ruled list (R8Z-0): 56 px monogram, name, role, number and an arrow chip, each row
+ * one 44 px+ tap-to-call target (the number's link stretches over the row).
+ * Local markup, not `team/TeamGrid variant="contact"`: that variant stacks a tall card on
+ * phones where the frame has the compact row.
+ *
+ * PLACEHOLDER DATA (P11 thread): Mia Thompson, James Okafor, Sophie Lindqvist and all titles,
+ * the direct lines 07 5538 8801 to 8804 and the @canford.au addresses.
+ */
+const people = await getContactTeam();
+---
+
+<section aria-labelledby="direct-lines" class="bg-bg px-5 py-18 lg:px-margin lg:py-24">
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-12">
+    <div class="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <div data-motion="line-rise" class="flex flex-col gap-3.5 lg:w-[640px] lg:gap-5">
+        <p data-follow class="eyebrow">Direct lines</p>
+        <h2
+          id="direct-lines"
+          data-split
+          class="font-display text-figure leading-2xl text-text-heading lg:text-[48px] lg:leading-[54px] lg:tracking-snug"
+        >
+          Or ring the person who will answer.
+        </h2>
+      </div>
+      <p class="text-body-sm leading-6 text-text-secondary lg:w-[420px] lg:text-base lg:leading-[26px]">
+        Every call is taken by the agent, not a call centre.{" "}<span class="max-lg:hidden">If it is after hours, leave a message and we ring back first thing.</span>
+      </p>
+    </div>
+
+    <ul class="flex flex-col lg:grid lg:grid-cols-4 lg:gap-6" data-motion="reveal" data-team="contact">
+      {
+        people.map((p) => (
+          <li
+            data-reveal
+            data-person={p.id}
+            class="group relative flex items-center gap-4 border-t border-border py-5 last:border-b lg:flex-col lg:items-stretch lg:gap-6 lg:rounded-md lg:border lg:border-border-ink lg:bg-bg-raised lg:p-[28px_28px_24px] lg:transition-[border-color] lg:duration-(--duration-quick) lg:ease-standard lg:last:border-b [@media(hover:hover)]:lg:hover:border-text-heading"
+          >
+            <span
+              aria-hidden="true"
+              class="flex size-14 shrink-0 items-center justify-center rounded-full bg-canford-900 font-display text-lg leading-6 tracking-caps text-limestone-50 transition-transform duration-(--duration-quick) ease-standard lg:size-16 lg:text-xl lg:leading-7 [@media(hover:hover)]:group-hover:-translate-y-0.5"
+            >
+              {p.data.initials}
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5 lg:gap-1">
+              <h3 class="font-display text-title-xs text-text-heading lg:text-title-sm lg:leading-title-sm">
+                {p.data.name}
+              </h3>
+              <p class="text-meta leading-[18px] text-text-secondary lg:text-sm lg:leading-5">{p.data.role}</p>
+              {p.data.directLine && (
+                <div class="flex flex-col pt-1 lg:mt-5 lg:gap-1 lg:border-t lg:border-border lg:pt-5">
+                  <p class="label-glass text-text-tertiary max-lg:hidden">Direct line</p>
+                  <a
+                    href={telHref(p.data.directLine)}
+                    class="w-fit text-lg leading-[26px] font-light tracking-snug text-text-heading tabular-nums after:absolute after:inset-0 after:content-[''] lg:text-xl lg:leading-7 lg:after:hidden"
+                    data-demo="call"
+                    data-demo-detail={p.data.directLine}
+                    aria-label={`Call ${p.data.name} on ${p.data.directLine}`}
+                  >
+                    {p.data.directLine}
+                  </a>
+                  {p.data.email && (
+                    <a
+                      href={`mailto:${p.data.email}`}
+                      class="relative w-fit text-sm leading-5 text-text-secondary max-lg:hidden"
+                      data-demo="email"
+                      data-demo-detail={p.data.email}
+                    >
+                      {p.data.email}
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+            <span
+              aria-hidden="true"
+              class="flex size-11 shrink-0 items-center justify-center rounded-full border border-border-ink text-text-heading lg:hidden"
+            >
+              <ArrowRight size={14} stroke-width={1.4} />
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+---
+/**
+ * The page-band head in the P4/P5 frames: eyebrow and a 64/70 title on the left, a short
+ * paragraph bottom-aligned on the right (HIF-0, HJI-0, HQY-0, HUE-0). SectionHead stops at 40 px,
+ * so these bands use this. MO-03 line-rise on the title, the rest follows.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  tone?: "light" | "dark";
+  /** The left column of a two-column band (HLE-0, HTI-0): no right paragraph, 448 px wide. */
+  column?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const { eyebrow, title, intro, tone = "light", column = false, id, class: className } = Astro.props;
+const dark = tone === "dark";
+---
+
+<div
+  data-motion="line-rise"
+  class:list={["flex flex-col justify-between gap-6 lg:flex-row lg:items-end lg:gap-12", className]}
+>
+  <div class:list={["flex flex-col gap-4 lg:gap-6", column ? "lg:w-full" : "lg:w-[760px]"]}>
+    <p data-follow class:list={["eyebrow", dark && "text-brass-100"]}>{eyebrow}</p>
+    <h2
+      id={id}
+      data-split
+      class:list={[
+        "font-display text-3xl leading-3xl tracking-snug md:text-4xl md:leading-4xl lg:text-[64px] lg:leading-[70px]",
+        dark ? "text-limestone-50" : "text-text-heading",
+      ]}
+    >
+      {title}
+    </h2>
+  </div>
+  {
+    intro && (
+      <p
+        data-follow
+        class:list={[
+          "text-body-sm leading-6 lg:w-[400px] lg:text-lead lg:leading-7",
+          dark ? "text-text-on-photo-secondary" : "text-text-secondary",
+        ]}
+      >
+        {intro}
+      </p>
+    )
+  }
+</div>

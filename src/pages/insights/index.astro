@@ -1,0 +1,175 @@
+---
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import InsightCard from "@/components/insights/InsightCard.astro";
+import NewsletterBand from "@/components/insights/NewsletterBand.astro";
+import ReportBand from "@/components/insights/ReportBand.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Base from "@/layouts/Base.astro";
+import { getFeaturedInsight, getInsightCards, insightDate, TOPIC_LABEL } from "@/lib/insights";
+import type { InsightTopic } from "@/lib/insights";
+
+/**
+ * P7 Insights (GGX-0 desktop / GOI-0 phone). Hero with the featured report, the library (MO-14
+ * chips drive the MO-15 flip filter on the cards, MO-04 reveal), the report download band and the
+ * newsletter. The "24 articles" total is the placeholder from the Placeholder data thread; the demo
+ * ships seven.
+ */
+const featured = await getFeaturedInsight();
+const cards = await getInsightCards();
+const topics = [...new Set(cards.map((c) => c.data.topic))] as InsightTopic[];
+const TOTAL = 24;
+---
+
+<Base
+  title="Insights"
+  description="Market reports, planning explainers and the campaigns behind them, written by the people who ran the sales."
+  overlayHeader
+>
+  <PhotoHero
+    class="insights-hero"
+    photo={coastAerial}
+    position="35% 58%"
+    height={820}
+    mobileHeight={700}
+    eyebrow="Insights"
+    title="Notes from the Gold Coast land market."
+    lede="Market reports, planning explainers and the campaigns behind them, written by the people who ran the sales."
+    copyWidth="sm"
+    drift
+    settleCardAt={400}
+    cardLabel="Featured report"
+  >
+    <Breadcrumb slot="top" class="self-start" items={[{ label: "Home", href: "/" }, { label: "Insights" }]} />
+    {
+      featured && (
+        <div slot="card" class="relative flex flex-col" data-card-hover>
+          <p class="label-glass flex items-center justify-between border-b border-border-inverse px-5 py-4 lg:px-8 lg:py-[18px]">
+            <span class="text-text-on-photo-tertiary">Featured report</span>
+            <span class="flex items-center gap-2 text-brass-100">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100" />
+              {TOPIC_LABEL[featured.data.topic]}
+            </span>
+          </p>
+          <div class="flex flex-col gap-3 px-5 py-5 lg:gap-4 lg:px-8 lg:py-7">
+            <h2 class="font-display text-title-sm leading-[30px] lg:text-[36px] lg:leading-[44px]">{featured.data.title}</h2>
+            <p class="text-sm leading-5 text-text-on-photo-tertiary lg:text-body-sm lg:leading-6">{featured.data.excerpt}</p>
+            <div class="flex items-center gap-3 pt-2">
+              <span
+                aria-hidden="true"
+                class="flex size-10 shrink-0 items-center justify-center rounded-full border border-border-inverse bg-canford-900 font-display text-sm tracking-[0.06em]"
+              >
+                {featured.data.author.initials}
+              </span>
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm leading-5 font-medium">{featured.data.author.name}</span>
+                <span class="text-xs leading-label text-text-on-photo-tertiary">
+                  {insightDate(featured)} · {featured.data.readMinutes} min read
+                </span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between border-t border-border-inverse py-3.5 pr-4 pl-5 lg:pl-8">
+            <a
+              href={`/insights/${featured.id}`}
+              class="text-body-sm leading-sm font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+            >
+              Read the report
+            </a>
+            <span aria-hidden="true" data-card-arrow class="flex size-12 items-center justify-center rounded-full bg-limestone-50 text-canford-950">
+              <svg viewBox="0 0 14 14" class="size-4" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 7 H12 M8 3 L12 7 L8 11" /></svg>
+            </span>
+          </div>
+        </div>
+      )
+    }
+  </PhotoHero>
+
+  <section aria-labelledby="library-title" data-filter-scope class="bg-bg px-5 py-section-mobile lg:px-12 lg:pt-32 lg:pb-40">
+    <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-12">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between" data-motion="line-rise">
+        <div class="flex max-w-[760px] flex-col gap-4 lg:gap-6">
+          <p data-follow class="eyebrow text-text-secondary">The library</p>
+          <h2 id="library-title" data-split class="font-display text-2xl leading-2xl tracking-snug lg:text-[64px] lg:leading-[70px]">
+            Read the market before you move.
+          </h2>
+        </div>
+        <p
+          class="hidden h-11 items-center gap-2.5 rounded-full border border-border-ink px-4 text-meta leading-xs text-text-tertiary lg:inline-flex"
+        >
+          Sort <span class="text-sm leading-5 font-medium text-text-heading">Latest</span>
+        </p>
+      </div>
+
+      <div class="border-y border-border-ink py-4 lg:py-5">
+        <ChipGroup
+          label="Topic"
+          name="topic"
+          mode="toggle"
+          exclusive
+          tone="light"
+          scroll
+          value="all"
+          options={[
+            { value: "all", label: "All" },
+            ...topics.map((t) => ({ value: t, label: TOPIC_LABEL[t] })),
+          ]}
+        />
+      </div>
+
+      <div
+        data-motion="filter reveal"
+        data-filter-mode="flip"
+        class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+      >
+        {cards.map((c, i) => <InsightCard entry={c} eager={i < 3} />)}
+      </div>
+      <p data-filter-empty hidden class="text-center text-body-sm text-text-secondary">No articles on this topic yet.</p>
+
+      <div class="flex flex-col items-center gap-4 text-center">
+        <p class="text-meta leading-5 text-text-tertiary">
+          Showing <span data-filter-count>{cards.length}</span> of {TOTAL} articles
+        </p>
+        <Button variant="secondary" data-load-more class="max-lg:w-full">Load more articles</Button>
+      </div>
+    </div>
+  </section>
+
+  <ReportBand />
+  <NewsletterBand />
+</Base>
+
+<script>
+  import { DEMO_EVENT } from "@/lib/demo";
+  import type { DemoToastDetail } from "@/lib/demo";
+
+  // "Load more" has no entry in the shared demo copy; raise the same toast locally.
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest("[data-load-more]")) return;
+    window.dispatchEvent(
+      new CustomEvent<DemoToastDetail>(DEMO_EVENT, {
+        detail: { title: "More articles would load", description: "Demo only: this concept shows the first six." },
+      }),
+    );
+  });
+</script>
+
+<style is:global>
+  /* The featured card is 520 px wide on this page (IC2-0); the hero wrapper is 400 px by default. */
+  @media (min-width: 1024px) {
+    .insights-hero [data-hero-card] {
+      width: 520px;
+      margin-left: -120px;
+    }
+    /* P7 headline is 84/88 (IC2-0), between the kit's lg and xl steps. */
+    .insights-hero h1 {
+      font-size: 84px;
+      line-height: 88px;
+    }
+    .insights-hero h1 + p {
+      max-width: 520px;
+    }
+  }
+</style>

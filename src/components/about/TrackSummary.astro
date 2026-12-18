@@ -1,0 +1,57 @@
+---
+import Button from "@/components/ui/Button.astro";
+import { countTarget, millionsFigure } from "@/lib/format";
+import { disclosedTotalM, getSales } from "@/lib/sales";
+
+/**
+ * P9 "Track record summary" O30-0 / OAL-0 on sunken limestone: the headline and a link to
+ * /track-record on the left, three ruled figures on the right (two on phones). The figures
+ * count up over 1.2 s at 40 % in view (recipe `about-summary`, MO-08): 0 → 6, $0 → $161.05m.
+ * The button's arrow nudges 4 px on hover (Button).
+ */
+const sales = await getSales();
+const total = disclosedTotalM(sales);
+const stat = "flex flex-1 flex-col-reverse justify-end gap-2.5 border-t border-canford-900 pt-5 lg:gap-3 lg:pt-6";
+const label = "text-caption leading-[14px] font-medium tracking-[0.16em] text-text-tertiary uppercase";
+const figure = "figure font-light tracking-tight text-text-heading";
+---
+
+<section aria-labelledby="summary" class="bg-bg-sunken px-5 py-18 lg:px-margin lg:py-28">
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+    <!-- Phones: the copy column is `contents`, so the figures (order-1) and the button (order-2) follow the paragraph, as in the frame. -->
+    <div class="summary-copy flex flex-col gap-8 lg:w-[620px] lg:gap-6">
+      <p class="eyebrow text-brass-600">Track record</p>
+      <h2 id="summary" class="font-display text-[34px] leading-[38px] tracking-snug text-text-heading lg:text-[64px] lg:leading-[70px]">
+        Six sales. ${millionsFigure(total)}m disclosed.
+      </h2>
+      <p class="text-body-sm leading-6 text-text-secondary lg:w-[520px] lg:text-lead lg:leading-7">
+        From the 2,251 m² Surfers Royale beachfront site to Equinox Sun’s 102 lots, the milestone sales are public, priced and listed on one page.
+      </p>
+      <div class="max-lg:order-2 lg:self-start lg:pt-2">
+        <Button href="/track-record" size="lg" arrow class="max-lg:w-full lg:px-8">See the track record</Button>
+      </div>
+    </div>
+    <dl data-motion="about-summary" class="flex gap-4 max-lg:order-1 lg:w-text lg:gap-6">
+      <div class={stat}>
+        <dt class={label}>Disclosed sales</dt>
+        <dd class:list={[figure, "text-4xl leading-[60px] lg:text-5xl lg:leading-5xl"]}><span data-count-to={sales.length}>{sales.length}</span></dd>
+      </div>
+      <div class={stat}>
+        <dt class={label}>Disclosed value</dt>
+        <dd class:list={[figure, "text-figure leading-[60px] lg:text-[44px] lg:leading-5xl"]}>$<span data-count-to={countTarget(total)}>{millionsFigure(total)}</span>m</dd>
+      </div>
+      <div class:list={[stat, "max-lg:hidden"]}>
+        <dt class={label}>Selling since</dt>
+        <dd class:list={[figure, "text-5xl leading-5xl"]}>1985</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  @media (max-width: 1023px) {
+    .summary-copy {
+      display: contents;
+    }
+  }
+</style>

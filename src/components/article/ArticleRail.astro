@@ -1,0 +1,44 @@
+---
+import Button from "@/components/ui/Button.astro";
+import ArticleShare from "./ArticleShare.astro";
+
+/**
+ * Desktop side rail (KW5-0): contents list, share buttons and the sell card. Sticky 96 px from the
+ * top. The brass marker (`[data-article-marker]`) slides to the active item over 200 ms; the
+ * `article-read` recipe positions it from the active item.
+ * Without script the marker rests on the first item.
+ */
+interface Props {
+  items: Array<{ slug: string; text: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<aside aria-label="About this article" class="flex flex-col gap-10 max-lg:hidden lg:sticky lg:top-24 lg:w-[280px] lg:shrink-0 lg:self-start">
+  <nav aria-labelledby="rail-contents" class="flex flex-col gap-4">
+    <p id="rail-contents" class="m-0 text-label leading-label tracking-label text-brass-600 uppercase">In this article</p>
+    <ol data-article-list class="relative m-0 flex list-none flex-col border-l border-border-ink p-0">
+      <span aria-hidden="true" data-article-marker class="absolute top-0 -left-px h-11 w-0.5 bg-brass-600"></span>
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={`#${item.slug}`}
+              data-sync-target
+              data-sync-key={item.slug}
+              class="flex min-h-11 items-center py-2.5 pl-4 text-sm leading-5 text-text-secondary transition-colors duration-(--duration-quick) ease-standard hover:text-text-heading data-active:font-medium data-active:text-text-heading"
+            >
+              {item.text}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <ArticleShare class="flex-col items-start" />
+  <div class="flex flex-col gap-3 rounded-sm bg-bg-sunken p-5">
+    <p class="m-0 font-display text-title-xs leading-base text-text-heading">Selling a development site?</p>
+    <Button href="/appraisal" size="md" class="h-11">Book an appraisal</Button>
+  </div>
+</aside>

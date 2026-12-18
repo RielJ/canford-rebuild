@@ -1,0 +1,114 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import skyline from "@/assets/canford/coast-aerial.jpg";
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import PartnersWall from "@/components/sections/PartnersWall.astro";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import { OUTCOMES, QUOTES, type Row } from "./data";
+
+/**
+ * Proof (EZ4-0 / RZF-0). Outcomes (MO-08 count-up, MO-06 rule-draw on each column's top rule) and
+ * the vendor quotes (MO-04 reveal, 80 ms; MO-13 card-hover) over a drifting skyline (MO-09).
+ * Phones: the four figures sit 2 × 2 and the quotes become a swipe rail (MO-17).
+ * PLACEHOLDER outcomes and quotes: docs §6.
+ */
+interface Props {
+  rows: Row[];
+  partners: Array<{ name: string; logo: ImageMetadata }>;
+  soldCount: number;
+}
+const { rows, partners, soldCount } = Astro.props;
+const nameOf = (id: string) => rows.find((r) => r.id === id)?.name ?? "";
+const outcomes = [
+  { to: String(soldCount), suffix: `/${rows.length}`, label: "Milestone sites sold", note: "Every one went to contract" },
+  { to: String(OUTCOMES.averageResult), suffix: "%", label: "Average result", note: "Sale price against our written appraisal" },
+  { to: String(OUTCOMES.bidders), suffix: "", label: "Qualified bidders", note: "Median per campaign" },
+  { to: String(OUTCOMES.since), suffix: "", label: "Selling coast land since", note: "Coolangatta to Coomera" },
+];
+---
+
+<section id="proof" aria-labelledby="proof-title" class="relative isolate overflow-clip bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:px-12 lg:pt-[160px] lg:pb-[140px]">
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-2 h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture src={skyline} alt="" widths={[828, 1440, 2400]} sizes="100vw" formats={["avif", "webp"]} loading="lazy" class="size-full object-cover" style="object-position:center 70%" />
+    </div>
+  </div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-1" style="background-image:linear-gradient(180deg,var(--color-canford-950) 0%,color-mix(in oklab,var(--color-canford-950) 97%,transparent) 35%,color-mix(in oklab,var(--color-canford-950) 62%,transparent) 62%,color-mix(in oklab,var(--color-canford-950) 82%,transparent) 85%,color-mix(in oklab,var(--color-canford-950) 96%,transparent) 100%)"></div>
+
+  <div class="mx-auto flex max-w-[1344px] flex-col gap-12 lg:gap-20">
+    <BandHead
+      id="proof-title"
+      tone="dark"
+      eyebrow="Outcomes"
+      title="What the campaigns delivered."
+      intro="Figures from the six milestone campaigns on this page, measured from first listing to signed contract."
+    />
+
+    <div data-motion="rule-draw" class="grid grid-cols-2 gap-x-6 gap-y-10 lg:flex lg:gap-8">
+      {
+        outcomes.map((o) => (
+          <div class="relative flex flex-col gap-3.5 pt-6 lg:min-w-0 lg:flex-1 lg:pt-7">
+            <span aria-hidden="true" data-rule class="absolute inset-x-0 top-0 h-px origin-left bg-limestone-50/14"></span>
+            <p data-rule-text class="figure text-[56px] leading-[56px] font-light tracking-[-0.04em] lg:text-[88px] lg:leading-[88px]">
+              <span data-motion="count-up" data-count-to={o.to}>{o.to}</span>
+              {o.suffix}
+            </p>
+            <div class="flex flex-col gap-1">
+              <p class="text-body-sm leading-sm font-medium">{o.label}</p>
+              <p class="text-meta leading-5 text-text-on-photo-tertiary">{o.note}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* Desktop: three quote cards. */}
+    <div data-motion="reveal" data-motion-stagger="80" class="hidden gap-6 lg:flex">
+      {
+        QUOTES.map((q) => (
+          <figure data-reveal data-card-hover class="glass flex min-h-[320px] flex-1 flex-col justify-between gap-10 rounded-md p-8">
+            <blockquote data-card-panel class="font-display text-title-sm leading-[34px]">“{q.text}”</blockquote>
+            <figcaption class="flex items-center gap-3.5 border-t border-hairline-on-dark pt-5">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm leading-5 font-medium">{q.who}</span>
+                <span class="label-glass text-text-on-photo-tertiary">{nameOf(q.sale)}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    {/* Phones: a swipe rail. */}
+    <div class="lg:hidden" data-motion="reveal">
+      <SnapRail label="Vendor quotes" tone="dark" peek={24} controls={false}>
+        {
+          QUOTES.map((q) => (
+            <figure role="listitem" data-reveal class="glass flex w-[calc(100vw-2.5rem-24px)] max-w-[420px] flex-col justify-between gap-8 rounded-md p-6">
+              <blockquote class="font-display text-xl leading-8">“{q.text}”</blockquote>
+              <figcaption class="flex items-center gap-3.5 border-t border-hairline-on-dark pt-4">
+                <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm leading-5 font-medium">{q.who}</span>
+                  <span class="label-glass text-text-on-photo-tertiary">{nameOf(q.sale)}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </SnapRail>
+    </div>
+
+    <div class="flex flex-col gap-5">
+      <div class="flex items-center justify-between gap-4">
+        <p class="label-glass text-brass-100">Partners and advisers</p>
+        <a href="/about" class="inline-flex min-h-11 items-center gap-2 text-meta leading-xs font-medium">
+          The full network <ArrowRight aria-hidden="true" class="size-3.5" stroke-width={1.4} />
+        </a>
+      </div>
+      <PartnersWall partners={partners} variant="row" />
+    </div>
+  </div>
+</section>

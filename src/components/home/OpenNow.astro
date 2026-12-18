@@ -1,0 +1,34 @@
+---
+import OpportunityCard from "@/components/opportunities/OpportunityCard.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionHead from "@/components/ui/SectionHead.astro";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import { getOpportunities } from "@/lib/opportunities";
+
+/**
+ * P1 "Open now" (8WL-0 / KBN-0): a drag rail of site cards on ink. MO-03 line-rise, MO-17 rail
+ * (24 px peek on phones, no arrows, no Drag disc), MO-13 on the cards, MO-14 pill in the controls.
+ */
+const all = await getOpportunities();
+const shown = all.slice(0, 6);
+---
+
+<section class="overflow-clip bg-canford-950 py-section-mobile text-limestone-50 lg:py-section" aria-labelledby="open-now">
+  <div class="flex flex-col gap-10 pl-5 lg:gap-14 lg:pl-margin">
+    <SectionHead
+      id="open-now"
+      tone="dark"
+      eyebrow={`Open now · ${all.length} sites`}
+      title="Sites on the market this month"
+      intro="Area, zoning and the date offers close, on every card. Plans and searches sit behind a short confidentiality form."
+      class="max-w-page pr-5 lg:pr-margin"
+    />
+    <SnapRail label="Open sites" itemWidth="640px" tone="dark" dragCursor class="lg:pr-margin">
+      {shown.map((o, i) => <OpportunityCard opportunity={o} index={i} total={all.length} eager={i === 0} />)}
+    </SnapRail>
+    <div class="flex flex-col gap-4 pr-5 lg:flex-row lg:items-center lg:justify-between lg:pr-margin">
+      <p class="text-xs leading-xs text-text-on-photo-tertiary max-lg:hidden">Drag, swipe or use the arrow keys</p>
+      <Button href="/opportunities" variant="link-inverse" arrow>View all {all.length} opportunities</Button>
+    </div>
+  </div>
+</section>

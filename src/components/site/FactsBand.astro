@@ -1,0 +1,69 @@
+---
+import { bandFacts, splitNumber } from "./data";
+import type { Opportunity } from "@/lib/opportunities";
+
+/**
+ * P3 facts band (AJT-0 desktop: one row of six on ink; RG8-0 phones: a 2 × 3 grid). MO-06
+ * rule-draw: the top hairline draws left to right, then the column dividers draw top to bottom
+ * (phones: the one centre hairline), 120 ms apart. MO-08 count-up on every figure that is a
+ * number (the server renders the final text, so no-JS and reduced motion read it as is). The
+ * entry's own facts come first; the rest are placeholders (see data.ts).
+ */
+interface Props {
+  opportunity: Opportunity;
+}
+const facts = bandFacts(Astro.props.opportunity);
+---
+
+<section aria-label="Key facts" data-motion="rule-draw" class="relative bg-canford-950 px-5 pt-6 pb-10 text-limestone-50 lg:px-margin lg:py-0">
+  <div data-rule class="absolute inset-x-0 top-0 h-px bg-hairline-on-dark"></div>
+  <dl class="relative mx-auto grid max-w-page grid-cols-2 lg:grid-cols-6">
+    {
+      facts.map((f, i) => {
+        const n = splitNumber(f.value);
+        return (
+          <div class:list={["relative flex flex-col gap-2 py-4 lg:gap-2.5 lg:py-10 lg:pr-4 lg:pb-11", i % 2 === 1 && "pl-5", i > 0 && "lg:pl-8", i === 0 && "lg:pl-0"]}>
+            {i > 0 && <span data-motion="facts-divider" aria-hidden="true" class="absolute inset-y-10 left-0 w-px bg-hairline-on-dark max-lg:hidden"></span>}
+            <dd class="figure text-figure leading-2xl font-light tracking-snug lg:text-3xl lg:leading-3xl">
+              {n ? (
+                <>
+                  <span data-motion="count-up" data-count-to={n.to}>{n.num}</span>
+                  {n.rest}
+                </>
+              ) : (
+                f.value
+              )}
+            </dd>
+            <dt class="label-glass text-text-on-photo-tertiary">{f.label}</dt>
+          </div>
+        );
+      })
+    }
+    <span data-motion="facts-divider" aria-hidden="true" class="absolute inset-y-6 left-1/2 w-px bg-hairline-on-dark lg:hidden"></span>
+  </dl>
+</section>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { registerRecipe } from "@/motion";
+  import { dur, ease } from "@/motion/tokens";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // "Only here": the dividers draw top to bottom after the top rule (MO-06).
+  registerRecipe("facts-divider", (el, { reduced }) => {
+    // A divider that is display:none at this width (the phone one on desktop and the other way
+    // round) has no box, so its trigger would be "already passed" and kill itself mid-refresh.
+    if (reduced || el.getClientRects().length === 0) return;
+    gsap.from(el, {
+      scaleY: 0,
+      transformOrigin: "top center",
+      duration: dur("reveal"),
+      ease: ease("settle"),
+      delay: 0.12,
+      scrollTrigger: { trigger: el, start: "top 85%", once: true },
+    });
+    return;
+  });
+</script>

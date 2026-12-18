@@ -1,0 +1,239 @@
+---
+import { Picture } from "astro:assets";
+import skyline from "@/assets/canford/coast-aerial.jpg";
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import Button from "@/components/ui/Button.astro";
+import RoundButton from "@/components/ui/RoundButton.astro";
+import { CASE_STUDY, type Row } from "./data";
+
+/**
+ * Case studies (F16-0 / S1C-0). A drag rail (MO-17: `data-motion="drag-rail"`, markup written here
+ * because the arrows and the "01 / 03" counter sit in the band head, which the SnapRail kit
+ * component cannot hold; kit gap). Card 01 is the Equinox Sun case: a lot grid beside week-by-week
+ * bars. MO-12 lot-fill is stepped by week in step with the bars (`case-weeks`, registered below):
+ * each week's bar grows from the baseline (60 ms between bars) and that week's lots fill with it.
+ * Cards 02 and 03 are the next sales; on desktop they peek 248 px. Phones: one card at full width,
+ * no peek, the arrows below. PLACEHOLDER numbers: docs §6.
+ */
+interface Props {
+  rows: Row[];
+  /** Ids of the sales for cards 02 and 03. */
+  next: [string, string];
+}
+const { rows, next } = Astro.props;
+const { weekly, lots, name, quote, who, areaM2, soldPercent } = CASE_STUDY;
+const sold = weekly.reduce((a, b) => a + b, 0);
+const peak = Math.max(...weekly);
+const nf = new Intl.NumberFormat("en-AU");
+// Lots in the order they sold, tagged with their week.
+const lotWeek = Array.from({ length: lots }, (_, i) => {
+  if (i >= sold) return -1;
+  let left = i;
+  for (const [w, n] of weekly.entries()) {
+    if (left < n) return w;
+    left -= n;
+  }
+  return -1;
+});
+const others = next.map((id) => rows.find((r) => r.id === id)).filter((r): r is Row => Boolean(r));
+const total = String(others.length + 1).padStart(2, "0");
+---
+
+<section id="case-studies" aria-labelledby="case-title" class="overflow-clip bg-bg-sunken py-section-mobile lg:py-[160px]">
+  <div data-motion="drag-rail" data-case-rail class="grid grid-cols-[1fr_auto] gap-y-6 px-5 lg:gap-y-14 lg:pr-0 lg:pl-12">
+    <BandHead
+      id="case-title"
+      eyebrow="Case studies"
+      title="How a campaign fills, week by week."
+      class="col-span-2 lg:col-span-1 lg:pr-12"
+    />
+    <div class="col-span-2 row-start-3 flex items-center justify-center gap-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end lg:self-end lg:pr-12">
+      <RoundButton direction="prev" label="Previous case study" tone="light" data-rail-prev />
+      <p class="figure w-16 text-center text-sm leading-5 font-light tracking-snug text-text-heading" aria-live="polite">
+        <span data-case-current>01</span> <span class="text-text-tertiary">/ {total}</span>
+      </p>
+      <RoundButton direction="next" label="Next case study" tone="light" data-rail-next />
+    </div>
+
+    <div class="col-span-2 row-start-2 lg:row-start-2">
+      <div role="list" aria-label="Case studies" tabindex="0" data-rail-track class="flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&>*]:shrink-0 [&>*]:snap-start lg:-mr-0">
+        <article role="listitem" aria-label={`Case study 01: ${name}`} data-case-card class="relative isolate flex w-full flex-col overflow-clip rounded-md bg-canford-950 text-limestone-50 lg:h-[720px] lg:w-[1120px] lg:flex-row">
+          <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] -z-2 h-[120%]">
+            <div class="size-full" data-motion="drift">
+              <Picture src={skyline} alt="" widths={[828, 1440, 2400]} sizes="(min-width: 1024px) 1120px, 100vw" formats={["avif", "webp"]} loading="lazy" class="size-full object-cover" style="object-position:center 40%" />
+            </div>
+          </div>
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-1 max-lg:hidden" style="background-image:linear-gradient(90deg,color-mix(in oklab,var(--color-canford-950) 85%,transparent) 0%,color-mix(in oklab,var(--color-canford-950) 45%,transparent) 40%,color-mix(in oklab,var(--color-canford-950) 10%,transparent) 70%),linear-gradient(0deg,color-mix(in oklab,var(--color-canford-950) 55%,transparent) 0%,transparent 45%)"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-1 lg:hidden" style="background-image:linear-gradient(180deg,color-mix(in oklab,var(--color-canford-950) 80%,transparent) 0%,color-mix(in oklab,var(--color-canford-950) 55%,transparent) 100%)"></div>
+
+          <div class="flex flex-col justify-between gap-8 p-6 lg:absolute lg:inset-y-12 lg:left-10 lg:w-[470px] lg:gap-0 lg:p-0">
+            <div class="flex flex-col gap-4 lg:gap-5">
+              <p class="label-glass text-brass-100">Case study 01 · {name}</p>
+              <h3 class="font-display text-2xl leading-title-sm lg:text-[48px] lg:leading-[54px]">{sold} of {lots} lots, sold in one campaign.</h3>
+            </div>
+            <div class="flex flex-col gap-5">
+              <blockquote class="font-display text-lg leading-7 text-limestone-50/90 lg:text-xl lg:leading-8">“{quote}”</blockquote>
+              <div class="flex items-center gap-3">
+                <span aria-hidden="true" class="flex size-10 items-center justify-center rounded-full border border-limestone-50/30 bg-limestone-50/12 text-meta leading-xs font-medium">{who.initials}</span>
+                <p class="flex flex-col">
+                  <span class="text-sm leading-5 font-medium">{who.name}</span>
+                  <span class="text-xs leading-label text-text-on-photo-tertiary">{who.role}</span>
+                </p>
+              </div>
+              <Button href="/appraisal" variant="inverse" class="self-start">Read the case study</Button>
+            </div>
+          </div>
+
+          <div class="glass relative mx-6 mb-6 flex flex-col overflow-clip rounded-sm lg:absolute lg:inset-y-12 lg:right-8 lg:mx-0 lg:mb-0 lg:w-[480px]" data-motion="case-weeks">
+            <div class="flex items-center justify-between border-b border-hairline-on-dark px-5 py-4 lg:px-7">
+              <p class="label-glass text-text-on-photo-tertiary">Campaign result</p>
+              <p class="label-glass flex items-center gap-2 text-brass-100"><span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>Sold</p>
+            </div>
+            <div class="flex flex-1 flex-col gap-5 px-5 py-6 lg:px-7">
+              <p class="figure flex items-baseline gap-3 font-light tracking-snug">
+                <span class="text-[56px] leading-[56px] tracking-[-0.04em] lg:text-5xl lg:leading-[72px]" data-lot-count>{sold}</span>
+                <span class="text-title-sm leading-7 text-text-on-photo-tertiary">/ {lots} lots</span>
+              </p>
+              <div role="img" aria-label={`${sold} of ${lots} lots sold`} class="flex flex-wrap gap-1">
+                {
+                  lotWeek.map((w) =>
+                    w >= 0 ? (
+                      <span data-lot-fill data-week={w} class="size-4 rounded-xs bg-limestone-50 lg:size-5" />
+                    ) : (
+                      <span class="size-4 rounded-xs border border-limestone-50/35 lg:size-5" />
+                    ),
+                  )
+                }
+              </div>
+              <div class="flex items-center justify-between">
+                <p class="label-glass text-text-on-photo-tertiary">Lots sold · week by week</p>
+                <p class="label-glass text-brass-100">{weekly.length} weeks</p>
+              </div>
+              <div class="flex h-[168px] items-end gap-2" role="list" aria-label="Lots sold each week">
+                {
+                  weekly.map((n, w) => (
+                    <div role="listitem" data-week-col={w} class="flex flex-1 flex-col items-center justify-end gap-1.5">
+                      <span class:list={["figure text-label leading-label font-light tracking-snug", w === 0 ? "text-limestone-50" : "text-text-on-photo-tertiary"]}>{n}</span>
+                      <span data-week-bar class:list={["w-full origin-bottom rounded-t-[2px]", w === 0 ? "bg-brass-100" : "bg-brass-100/55"]} style={`height:${Math.max(12, Math.round((n / peak) * 120))}px`}></span>
+                      <span aria-hidden="true" class="text-caption leading-3 text-limestone-50/50">W{w + 1}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+            <dl class="flex border-t border-hairline-on-dark">
+              {
+                [
+                  { v: `${nf.format(areaM2)} m²`, l: "Site area" },
+                  { v: `${soldPercent}%`, l: "Sold in campaign" },
+                  { v: String(weekly[0]), l: "Lots in week one" },
+                ].map((f, k) => (
+                  <div class:list={["flex flex-1 flex-col gap-1 px-4 py-4 lg:px-7", k > 0 && "border-l border-hairline-on-dark"]}>
+                    <dd class="figure order-1 text-lead leading-base font-light tracking-snug lg:text-title-xs">{f.v}</dd>
+                    <dt class="label-glass order-2 text-text-on-photo-tertiary">{f.l}</dt>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+        </article>
+
+        {
+          others.map((r, k) => (
+            <article role="listitem" aria-label={`Case study ${String(k + 2).padStart(2, "0")}: ${r.name}`} class="relative isolate hidden h-[720px] w-[1120px] overflow-clip rounded-md bg-canford-950 text-limestone-50 lg:block">
+              <Picture src={r.sale.data.photo} alt="" widths={[1120, 2240]} sizes="1120px" formats={["avif", "webp"]} loading="lazy" class="absolute inset-0 -z-2 size-full object-cover" />
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-1" style="background-image:linear-gradient(90deg,color-mix(in oklab,var(--color-canford-950) 80%,transparent) 0%,color-mix(in oklab,var(--color-canford-950) 30%,transparent) 30%,transparent 50%)"></div>
+              <div class="absolute top-12 left-7 flex w-44 flex-col gap-4">
+                <p class="label-glass text-brass-100">Case study {String(k + 2).padStart(2, "0")}</p>
+                <p class="font-display text-title-sm leading-[34px]">{r.name}</p>
+                <p class="figure text-title-sm leading-8 font-light tracking-snug">{r.slot.kind === "price" ? r.slot.value : r.slot.label}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { registerRecipe } from "@/motion";
+  import { formatCount } from "@/motion/countUp";
+  import { dur, ease } from "@/motion/tokens";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /**
+   * Page-only motion. The lot grid fills week by week, in step with the bars: week i's bar grows
+   * from the baseline (60 ms between bars) while that week's lots fill in the order they sold.
+   * The sold count runs alongside. Once at 70 % in view. Reduced: at rest (nothing runs).
+   */
+  registerRecipe("case-weeks", (root, { reduced }) => {
+    if (reduced) return;
+    const bars = [...root.querySelectorAll<HTMLElement>("[data-week-bar]")];
+    const counts = [...root.querySelectorAll<HTMLElement>("[data-week-col] > span:first-child")];
+    const lots = [...root.querySelectorAll<HTMLElement>("[data-lot-fill]")];
+    if (!bars.length) return;
+    const counter = root.querySelector<HTMLElement>("[data-lot-count]");
+    const final = counter?.textContent ?? "";
+    const state = { v: 0 };
+    const WEEK = 0.36;
+    const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top 70%", once: true } });
+    gsap.set(bars, { scaleY: 0 });
+    gsap.set(counts, { autoAlpha: 0 });
+    gsap.set(lots, { autoAlpha: 0 });
+    bars.forEach((bar, w) => {
+      const at = w * WEEK;
+      tl.to(bar, { scaleY: 1, duration: dur("base"), ease: ease("settle") }, at + w * 0.06);
+      tl.to(counts[w] ?? [], { autoAlpha: 1, duration: dur("quick") }, at + w * 0.06 + 0.12);
+      const week = lots.filter((l) => Number(l.dataset.week) === w);
+      tl.to(week, { autoAlpha: 1, duration: 0.24, ease: "none", stagger: Math.min(0.012, WEEK / Math.max(week.length, 1)) }, at + w * 0.06);
+    });
+    if (counter) {
+      tl.fromTo(
+        state,
+        { v: 0 },
+        {
+          v: lots.length,
+          duration: bars.length * (WEEK + 0.06),
+          ease: "none",
+          onUpdate: () => {
+            counter.textContent = formatCount(Math.round(state.v), 0);
+          },
+          onComplete: () => {
+            counter.textContent = final;
+          },
+        },
+        0,
+      );
+    }
+    return () => {
+      tl.kill();
+      gsap.set([...bars, ...counts, ...lots], { clearProps: "all" });
+      if (counter) counter.textContent = final;
+    };
+  });
+
+  function init() {
+    const rail = document.querySelector<HTMLElement>("[data-case-rail]");
+    if (!rail || rail.dataset.caseReady) return;
+    rail.dataset.caseReady = "1";
+    const track = rail.querySelector<HTMLElement>("[data-rail-track]");
+    const current = rail.querySelector<HTMLElement>("[data-case-current]");
+    if (!track || !current) return;
+    track.addEventListener(
+      "scroll",
+      () => {
+        const first = track.children[0] as HTMLElement | undefined;
+        const step = (first?.offsetWidth ?? 1) + 24;
+        const i = Math.round(track.scrollLeft / step) + 1;
+        current.textContent = String(i).padStart(2, "0");
+      },
+      { passive: true },
+    );
+  }
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

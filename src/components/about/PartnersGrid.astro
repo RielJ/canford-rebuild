@@ -1,0 +1,70 @@
+---
+import { Image } from "astro:assets";
+import BandHead from "@/components/sell-with-us/BandHead.astro";
+import { getPartners } from "@/lib/team";
+
+/**
+ * P9 "Partners" O3I-0 / OAY-0 on ink. KIT GAP: `PartnersWall variant="grid"` is borderless and has
+ * no closing tile, but the frames are a hairline-bordered grid (6 across; 3 on phones) of all
+ * 17 logos plus a "The full network" tile. This wraps the same cell behaviour locally: logos at
+ * 62 %, hover (pointer only) → 100 % and a 6 % limestone tint over 200 ms, cells fade in row by
+ * row (MO-04 batches of six).
+ */
+// The frames lead with Deloitte, then run alphabetically (the collection ends on Deloitte).
+const all = await getPartners();
+const partners = [...all.filter((p) => p.data.name === "Deloitte"), ...all.filter((p) => p.data.name !== "Deloitte")];
+const cell = "partner-cell partner-tint relative flex h-24 items-center justify-center border-r border-b border-hairline-on-dark lg:h-[152px]";
+---
+
+<section aria-labelledby="partners" class="bg-bg-inverse px-5 py-18 text-limestone-50 lg:px-margin lg:py-32">
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:gap-14">
+    <BandHead
+      id="partners"
+      tone="dark"
+      eyebrow="Partners and advisers"
+      title="Who we work alongside."
+      intro="Lenders, advisers and buyers we have worked with on sales. Logos are the property of their owners."
+    />
+    <ul data-motion="reveal" data-motion-distance="16" class="grid grid-cols-3 border-t border-l border-hairline-on-dark lg:grid-cols-6">
+      {
+        partners.map((p) => (
+          <li data-reveal class={cell}>
+            <Image
+              src={p.data.logo}
+              alt={p.data.name}
+              width={230}
+              loading="lazy"
+              class="partner-logo h-auto max-h-9 w-20 object-contain opacity-[0.62] lg:w-[115px]"
+            />
+          </li>
+        ))
+      }
+      <li data-reveal class={cell}>
+        <a
+          href="/#partners"
+          class="flex size-full flex-col items-center justify-center gap-1 px-2 text-center text-xs leading-xs font-medium text-limestone-50 lg:flex-row lg:items-center lg:justify-start lg:gap-2 lg:px-6 lg:text-start lg:text-body-sm lg:leading-sm lg:font-normal"
+        >
+          <span>The full network</span>
+          <span class="max-lg:hidden" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .partner-logo {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  .partner-tint {
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .partner-cell:hover .partner-logo {
+      opacity: 1;
+    }
+    .partner-tint:hover {
+      background-color: color-mix(in oklab, var(--color-limestone-50) 6%, transparent);
+    }
+  }
+</style>

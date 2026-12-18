@@ -1,0 +1,75 @@
+---
+/**
+ * Step 2 · You and the timing (P25-0 / OS7-0). Owner type, timing, contact details, preferred
+ * contact. The submit is the only submit button; MO-19 turns it into progress then a tick.
+ * Email needs a dot in the domain (the frame's "Enter a full email address" state).
+ */
+import { ArrowLeft } from "@lucide/astro";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+import { CONTACT, EMAIL_PATTERN, OWNERS, PREFILL, TIMING } from "./data";
+import StepHead from "./StepHead.astro";
+
+const groups = [
+  { label: "Who owns the site", name: "owner", options: OWNERS, value: "body-corporate" },
+  { label: "When would you like to sell", name: "timing", options: TIMING, value: "3-months" },
+];
+---
+
+<div data-panel="2" class="flex flex-col gap-7">
+  <StepHead step={2} title="You and the timing" hint="So the right person calls you." />
+  {
+    groups.map((g) => (
+      <div class="flex flex-col gap-2.5">
+        <p aria-hidden="true" class="label-glass text-text-on-photo-tertiary">{g.label}</p>
+        <ChipGroup label={g.label} name={g.name} options={g.options} value={g.value} class="[&_label]:h-11 [&_label]:text-sm" />
+      </div>
+    ))
+  }
+  <Field
+    tone="dark"
+    label="Full name"
+    name="fullName"
+    value={PREFILL.fullName}
+    autocomplete="name"
+    required
+    invalidMessage="Enter your full name"
+  />
+  <div class="grid gap-7 lg:grid-cols-2 lg:gap-5">
+    <Field
+      tone="dark"
+      type="email"
+      label="Email"
+      name="email"
+      value={PREFILL.email}
+      autocomplete="email"
+      required
+      pattern={EMAIL_PATTERN}
+      invalidMessage="Enter a full email address"
+    />
+    <Field
+      tone="dark"
+      type="tel"
+      label="Phone"
+      name="phone"
+      value={PREFILL.phone}
+      autocomplete="tel"
+      inputmode="tel"
+      required
+      pattern="[0-9 +()\-]{8,}"
+      invalidMessage="Enter a phone number we can call"
+    />
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <p aria-hidden="true" class="label-glass text-text-on-photo-tertiary">Preferred contact</p>
+    <ChipGroup label="Preferred contact" name="contact" options={CONTACT} value="phone" class="[&_label]:h-11 [&_label]:text-sm" />
+  </div>
+  <div class="flex gap-3 pt-1">
+    <Button variant="outline-inverse" size="lg" data-back>
+      <ArrowLeft size={16} stroke-width={1.5} aria-hidden="true" />
+      Back
+    </Button>
+    <Button variant="inverse" size="lg" type="submit" arrow class="flex-1">Book my appraisal</Button>
+  </div>
+</div>

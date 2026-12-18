@@ -1,0 +1,228 @@
+---
+import { ChevronLeft, ChevronRight, X } from "@lucide/astro";
+import { Image } from "astro:assets";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import { pad2 } from "@/lib/format";
+
+/**
+ * P3 gallery, three modes that share one lightbox:
+ *  - `button`  the "View all N photos" glass button (hero `top` slot, desktop 4ZA-0).
+ *  - `rail`    phones, RF0-0: MO-17 snap rail (one card plus a 24 px peek, progress rule below
+ *              the rail), MO-05 image-wipe per card, MO-04 reveal on the head.
+ *  - `dialog`  the lightbox. A native <dialog>: focus is trapped, Esc closes, the page behind is
+ *              inert. MO-22 shared-element: the hero photo's rectangle morphs into the lightbox
+ *              photo (transform only) and back; the scrim fades. Reduced motion: crossfade.
+ * Any element with `data-gallery-open` (and an optional `data-index`) opens it.
+ */
+interface Props {
+  photos: Array<{ src: ImageMetadata; alt: string; caption: string; position?: string }>;
+  mode: "button" | "dialog" | "rail";
+  note?: string;
+}
+const { photos, mode, note } = Astro.props;
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse";
+---
+
+{
+  mode === "button" && (
+    <button
+      type="button"
+      data-gallery-open
+      class:list={["glass flex h-11 items-center gap-2.5 rounded-full px-4.5 text-sm leading-5 font-medium text-limestone-50", FOCUS]}
+    >
+      View all {photos.length} photos
+    </button>
+  )
+}
+
+{
+  mode === "rail" && (
+    <section aria-label="Gallery" class="flex flex-col gap-5 bg-bg py-14 lg:hidden">
+      <div data-motion="site-reveal" class="flex items-baseline justify-between px-5">
+        <p class="label-caps text-brass-600">Gallery</p>
+        {note && <p class="text-meta leading-xs text-text-tertiary">{note}</p>}
+      </div>
+      <SnapRail label="Site photos" controls={false} peek={24} class="px-5 text-canford-900">
+        {photos.map((p, i) => (
+          <div role="listitem" data-motion="site-wipe" class="relative h-100 overflow-clip rounded-md bg-canford-950">
+            <button
+              type="button"
+              data-gallery-open
+              data-index={i}
+              aria-label={`Open photo ${i + 1} of ${photos.length}: ${p.caption}`}
+              class:list={["absolute inset-0 flex flex-col justify-end text-left", FOCUS]}
+            >
+              <Image
+                src={p.src}
+                alt={p.alt}
+                width={800}
+                loading="lazy"
+                class="absolute inset-0 size-full object-cover"
+                style={`object-position:${p.position ?? "center"}`}
+              />
+              <span aria-hidden="true" class="absolute inset-0 scrim-bottom"></span>
+              <span data-wipe-follow class="relative flex items-end justify-between gap-3 p-4 text-limestone-50">
+                <span class="text-sm leading-5 font-medium">{p.caption}</span>
+                <span class="figure shrink-0 text-xs leading-label font-light text-text-on-photo-tertiary">
+                  {pad2(i + 1)} / {pad2(photos.length)}
+                </span>
+              </span>
+            </button>
+          </div>
+        ))}
+      </SnapRail>
+    </section>
+  )
+}
+
+{
+  mode === "dialog" && (
+    <dialog
+      data-lightbox
+      aria-label="Photo gallery"
+      class="m-0 hidden h-dvh max-h-none w-dvw max-w-none overflow-clip bg-transparent p-0 text-limestone-50 backdrop:bg-canford-950/95 open:flex"
+    >
+      <div class="relative flex size-full flex-col items-center justify-center gap-4 px-5 py-16 lg:px-24">
+        <button
+          type="button"
+          data-lightbox-close
+          aria-label="Close gallery"
+          class:list={["glass absolute top-4 right-4 flex size-11 items-center justify-center rounded-full lg:top-8 lg:right-12", FOCUS]}
+        >
+          <X class="size-5" aria-hidden="true" />
+        </button>
+        <div class="relative min-h-0 w-full max-w-[1200px] flex-1">
+          {photos.map((p, i) => (
+            <Image
+              src={p.src}
+              alt={p.alt}
+              width={1800}
+              data-lightbox-photo
+              data-caption={p.caption}
+              hidden={i !== 0}
+              class="absolute inset-0 size-full rounded-md object-contain"
+              loading="lazy"
+            />
+          ))}
+        </div>
+        <div class="flex w-full max-w-[1200px] items-center justify-between gap-4">
+          <p class="min-w-0 text-sm leading-5 text-text-on-photo-secondary" aria-live="polite">
+            <span data-lightbox-caption>{photos[0]?.caption}</span>
+            <span data-lightbox-count class="figure ml-3 text-text-on-photo-tertiary">1 / {photos.length}</span>
+          </p>
+          <div class="flex gap-3">
+            <button type="button" data-lightbox-step="-1" aria-label="Previous photo" class:list={["glass flex size-11 items-center justify-center rounded-full", FOCUS]}>
+              <ChevronLeft class="size-5" aria-hidden="true" />
+            </button>
+            <button type="button" data-lightbox-step="1" aria-label="Next photo" class:list={["glass flex size-11 items-center justify-center rounded-full", FOCUS]}>
+              <ChevronRight class="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import { gsap } from "gsap";
+  import { registerRecipe } from "@/motion";
+  import { imageWipe } from "@/motion/imageWipe";
+  import { reveal } from "@/motion/reveal";
+
+  // The rail is phone-only (display:none from lg). A ScrollTrigger on an element with no box
+  // counts as already passed, and its `once` kill mid-refresh throws inside gsap, so the kit's
+  // reveal and image-wipe run only when the element has a box.
+  registerRecipe("site-reveal", (el, ctx) => (el.getClientRects().length ? reveal(el, ctx) : undefined));
+  registerRecipe("site-wipe", (el, ctx) => (el.getClientRects().length ? imageWipe(el, ctx) : undefined));
+
+  function init(dialog: HTMLDialogElement) {
+    if (dialog.dataset.ready) return;
+    dialog.dataset.ready = "";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const photos = [...dialog.querySelectorAll<HTMLImageElement>("[data-lightbox-photo]")];
+    const count = dialog.querySelector<HTMLElement>("[data-lightbox-count]");
+    const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]");
+    const captions = photos.map((p) => p.dataset.caption ?? p.alt);
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      index = (i + photos.length) % photos.length;
+      photos.forEach((p, k) => {
+        p.hidden = k !== index;
+      });
+      if (count) count.textContent = `${index + 1} / ${photos.length}`;
+      if (caption) caption.textContent = captions[index] ?? "";
+    };
+    // MO-22: morph between the hero photo's box and the lightbox photo's box.
+    const heroBox = () => document.querySelector<HTMLElement>("[data-site-hero] [data-hero-photo]")?.getBoundingClientRect();
+    const morph = (opening: boolean, done?: () => void) => {
+      const photo = photos[index];
+      const from = heroBox();
+      if (!photo || reduced || !from || index !== 0) {
+        gsap.fromTo(dialog, { opacity: opening ? 0 : 1 }, { opacity: opening ? 1 : 0, duration: 0.16, onComplete: done });
+        return;
+      }
+      const to = photo.getBoundingClientRect();
+      const vars = {
+        x: from.left + from.width / 2 - (to.left + to.width / 2),
+        y: from.top + from.height / 2 - (to.top + to.height / 2),
+        scaleX: from.width / to.width,
+        scaleY: from.height / to.height,
+      };
+      const rest = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+      gsap.fromTo(dialog, { opacity: opening ? 0 : 1 }, { opacity: opening ? 1 : 0, duration: 0.48, ease: "power2.inOut" });
+      gsap.fromTo(photo, opening ? vars : rest, {
+        ...(opening ? rest : vars),
+        duration: 0.48,
+        ease: "power3.inOut",
+        onComplete: () => {
+          gsap.set(photo, { clearProps: "transform" });
+          done?.();
+        },
+      });
+    };
+
+    const open = (i: number, from: HTMLElement) => {
+      opener = from;
+      show(i);
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>("[data-lightbox-close]")?.focus();
+      morph(true);
+    };
+    const close = () =>
+      morph(false, () => {
+        dialog.close();
+        gsap.set(dialog, { clearProps: "opacity" });
+        opener?.focus();
+      });
+
+    // Delegated: the openers are in the hero, the rail and the phone sheet.
+    document.addEventListener("click", (e) => {
+      const btn = (e.target as Element | null)?.closest<HTMLElement>("[data-gallery-open]");
+      if (btn && dialog.isConnected) open(Number(btn.dataset.index ?? 0), btn);
+    });
+    dialog.querySelector("[data-lightbox-close]")?.addEventListener("click", close);
+    for (const step of dialog.querySelectorAll<HTMLElement>("[data-lightbox-step]")) {
+      step.addEventListener("click", () => show(index + Number(step.dataset.lightboxStep)));
+    }
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      close();
+    });
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") show(index + 1);
+      if (e.key === "ArrowLeft") show(index - 1);
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) close();
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+    if (dialog) init(dialog);
+  });
+</script>

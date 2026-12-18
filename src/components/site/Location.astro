@@ -1,0 +1,165 @@
+---
+import { PLACES } from "./data";
+
+/**
+ * P3 location (desktop: 360 px map beside the rows; RKU-0 phones: the map spans the width,
+ * rows stack under it). The map is a drawn plate with the site pin, not the pan-and-zoom
+ * MapStage, which is a full-bleed stage. Off-market sites show a 1.5 km circle instead of a pin
+ * and no routes. MO-04 reveal on the block.
+ * "Only here": hovering (or focusing) a distance row draws a dashed route from the pin to that
+ * place (stroke-dashoffset, `tide`), and the row's time and distance count up from zero.
+ * Reduced motion: the route appears and the numbers read at rest.
+ */
+interface Props {
+  offMarket?: boolean;
+  suburb: string;
+}
+const { offMarket = false, suburb } = Astro.props;
+---
+
+<div data-motion="site-location" data-off-market={offMarket ? "" : undefined}>
+<div data-motion="reveal" class="flex flex-col gap-6 lg:flex-row">
+  <div
+    role="img"
+    aria-label={offMarket ? `Approximate area around ${suburb}, within 1.5 km` : `Map around the site in ${suburb}`}
+    class="relative h-65 w-full shrink-0 overflow-clip rounded-md bg-canford-950 lg:size-[360px]"
+  >
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full" fill="none" aria-hidden="true">
+      <path d="M0 78 C 24 70, 52 82, 100 72 L100 100 L0 100 Z" class="fill-canford-800" />
+      <path d="M0 40 H100 M0 62 H100 M30 0 V100 M68 0 V100" class="stroke-limestone-50/5" vector-effect="non-scaling-stroke" />
+      {
+        !offMarket &&
+          PLACES.map((p, i) => (
+            <line
+              data-route={i}
+              data-x={p.to[0]}
+              data-y={p.to[1]}
+              x1="50"
+              y1="50"
+              x2={p.to[0]}
+              y2={p.to[1]}
+              class="stroke-brass-100 opacity-0"
+              stroke-width="1.5"
+              stroke-dasharray="4 4"
+              vector-effect="non-scaling-stroke"
+            />
+          ))
+      }
+    </svg>
+    {
+      !offMarket &&
+        PLACES.map((p, i) => (
+          <span data-route-dot={i} aria-hidden="true" style={`left:${p.to[0]}%;top:${p.to[1]}%`} class="absolute size-2 -translate-1/2 rounded-full bg-brass-100 opacity-0"></span>
+        ))
+    }
+    {
+      offMarket ? (
+        <span aria-hidden="true" class="absolute top-1/2 left-1/2 size-48 -translate-1/2 rounded-full border border-dashed border-brass-100 bg-brass-100/10"></span>
+      ) : (
+        <span aria-hidden="true" class="absolute top-1/2 left-1/2 flex size-22 -translate-1/2 items-center justify-center rounded-full bg-brass-100/10">
+          <span class="flex size-14 items-center justify-center rounded-full bg-brass-100/20">
+            <span class="flex size-9 items-center justify-center rounded-full bg-brass-100">
+              <span class="size-2 rounded-full bg-canford-950"></span>
+            </span>
+          </span>
+        </span>
+      )
+    }
+    {offMarket && <p class="label-glass absolute bottom-4 left-4 text-text-on-photo-secondary">Approximate · 1.5 km</p>}
+  </div>
+
+  <ul class="flex flex-1 flex-col border-b border-border-ink lg:self-start">
+    {
+      PLACES.map((p, i) => (
+        <li
+          data-route-row={i}
+          tabindex="0"
+          class="flex min-h-16 items-center justify-between gap-3 border-t border-border-ink py-3 lg:min-h-0 lg:items-baseline lg:py-5.5"
+        >
+          <span class="flex flex-col gap-0.5 lg:flex-row lg:flex-1 lg:items-baseline lg:justify-between lg:gap-3">
+            <span class="text-body-sm leading-sm text-text-heading lg:text-base lg:leading-sm">{p.name}</span>
+            <span class="text-meta leading-xs text-text-tertiary lg:mr-3.5">
+              <span data-time data-to={p.min} class="figure">{p.min}</span> min<span class="lg:hidden"> drive</span>
+            </span>
+          </span>
+          <span class="figure shrink-0 text-title-xs leading-title-xs font-light tracking-snug text-text-heading lg:w-[72px] lg:text-right">
+            <span data-km data-to={p.km}>{p.km}</span> km
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+</div>
+
+<script>
+  import { gsap } from "gsap";
+  import { registerRecipe } from "@/motion";
+  import { dur, ease } from "@/motion/tokens";
+
+  registerRecipe("site-location", (root, { reduced }) => {
+    if (root.hasAttribute("data-off-market")) return;
+    const cleanups: Array<() => void> = [];
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-route-row]")];
+    const hover = matchMedia("(hover: hover)");
+
+    const show = (row: HTMLElement) => {
+      const i = row.dataset.routeRow ?? "";
+      const route = root.querySelector<SVGLineElement>(`[data-route="${i}"]`);
+      const dot = root.querySelector<HTMLElement>(`[data-route-dot="${i}"]`);
+      for (const other of root.querySelectorAll<SVGLineElement>("[data-route]")) {
+        if (other !== route) gsap.to(other, { opacity: 0, duration: dur("quick"), overwrite: true });
+      }
+      for (const other of root.querySelectorAll<HTMLElement>("[data-route-dot]")) {
+        if (other !== dot) gsap.to(other, { opacity: 0, duration: dur("quick"), overwrite: true });
+      }
+      if (!route || !dot) return;
+      if (reduced) {
+        gsap.set([route, dot], { opacity: 1 });
+        return;
+      }
+      // The route is dashed, so a dashoffset reveal would not read: the end point travels from
+      // the pin to the place instead.
+      gsap.set(route, { opacity: 1 });
+      gsap.fromTo(
+        route,
+        { attr: { x2: 50, y2: 50 } },
+        { attr: { x2: Number(route.dataset.x), y2: Number(route.dataset.y) }, duration: dur("reveal"), ease: ease("tide"), overwrite: true },
+      );
+      gsap.fromTo(dot, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: dur("base"), delay: dur("reveal") * 0.6, ease: ease("settle") });
+      for (const sel of ["[data-time]", "[data-km]"]) {
+        const el = row.querySelector<HTMLElement>(sel);
+        if (!el) continue;
+        const to = Number(el.dataset.to);
+        const decimals = el.dataset.to?.split(".")[1]?.length ?? 0;
+        const state = { v: 0 };
+        gsap.to(state, {
+          v: to,
+          duration: dur("reveal"),
+          ease: ease("settle"),
+          overwrite: true,
+          onUpdate: () => {
+            el.textContent = state.v.toFixed(decimals);
+          },
+          onComplete: () => {
+            el.textContent = String(el.dataset.to);
+          },
+        });
+      }
+    };
+
+    for (const row of rows) {
+      const on = () => show(row);
+      const enter = () => hover.matches && on();
+      row.addEventListener("pointerenter", enter);
+      row.addEventListener("focus", on);
+      cleanups.push(() => {
+        row.removeEventListener("pointerenter", enter);
+        row.removeEventListener("focus", on);
+      });
+    }
+    return () => {
+      for (const c of cleanups) c();
+    };
+  });
+</script>

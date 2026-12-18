@@ -1,0 +1,63 @@
+---
+/**
+ * P10 · Register (/register/[slug]). One page per opportunity: the confidentiality agreement for
+ * that site. Photo and glass summary on the left, the form on the right (stacked on phones). The
+ * site name, suburb, status, land size and photo come from the opportunity entry; the buyer, the
+ * agreement and the reference are placeholders (components/register/data.ts). Signing is a demo:
+ * the page validates, shows the demo toast and switches to the unlocked state for this site and
+ * this session (`sessionStorage`, one key per slug). Desktop height is VH-3: at least one screen.
+ */
+import RegisterForm from "@/components/register/RegisterForm.astro";
+import RegisterHero from "@/components/register/RegisterHero.astro";
+import { siteSummary, storageKey } from "@/components/register/data";
+import Base from "@/layouts/Base.astro";
+import { getOpportunities } from "@/lib/opportunities";
+import "@/components/register/register.css";
+
+export async function getStaticPaths() {
+  const all = await getOpportunities();
+  return all.map((o, i) => ({ params: { slug: o.id }, props: { entry: o, index: i } }));
+}
+const { entry, index } = Astro.props;
+const site = siteSummary(entry, index);
+const key = storageKey(entry.id);
+---
+
+<Base
+  title={`Register for ${entry.data.name}`}
+  description={`Sign the confidentiality agreement and the survey, zoning report, comparable sales and data room for ${entry.data.name}, ${entry.data.suburb} open at once.`}
+  overlayHeader
+>
+  <div
+    data-register
+    data-storage-key={key}
+    data-motion="register-flow"
+    class="relative vh-min grid grid-cols-1 lg:grid-cols-2 lg:items-stretch"
+  >
+    <!-- Desktop: the form half has no photo, so the transparent header gets an ink bar there. -->
+    <div aria-hidden="true" class="pointer-events-none absolute top-0 right-0 z-2 h-nav w-1/2 bg-canford-950/97 max-lg:hidden"></div>
+    <RegisterHero opportunity={entry} site={site} />
+    <RegisterForm />
+  </div>
+  <!-- Restores the unlocked state before first paint so a reload does not flash the locked one. -->
+  <script is:inline define:vars={{ key }}>
+    (() => {
+      const root = document.querySelector("[data-register]");
+      if (!root) return;
+      try {
+        if (sessionStorage.getItem(key)) root.setAttribute("data-unlocked", "");
+      } catch {
+        /* storage blocked: locked state */
+      }
+      const done = root.querySelector('[data-panel="done"]');
+      const form = root.querySelector('[data-panel="form"]');
+      if (root.hasAttribute("data-unlocked") && done && form) {
+        form.hidden = true;
+        done.hidden = false;
+      }
+    })();
+  </script>
+  <script>
+    import "@/components/register/register";
+  </script>
+</Base>

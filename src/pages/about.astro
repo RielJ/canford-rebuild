@@ -1,0 +1,79 @@
+---
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import Contact from "@/components/about/Contact.astro";
+import Cta from "@/components/about/Cta.astro";
+import PartnersGrid from "@/components/about/PartnersGrid.astro";
+import Principles from "@/components/about/Principles.astro";
+import Team from "@/components/about/Team.astro";
+import Timeline from "@/components/about/Timeline.astro";
+import TrackSummary from "@/components/about/TrackSummary.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import Base from "@/layouts/Base.astro";
+
+/**
+ * P9 · About (p-o-0): M6E-0 desktop, MP9-0 phone.
+ * Hero (VH-1, one screen) → story timeline → principles → team → track record summary → partners
+ * → office and contact → slim appraisal CTA. Page-only motion lives in components/about/motion.ts.
+ *
+ * PLACEHOLDER DATA (thread "Placeholder data"): the at-a-glance facts, the timeline wording, the
+ * four principles and the last four team members. Real: Since 1985, six disclosed sales, $161.05m
+ * disclosed, Thomas Drive Chevron Island, 07 5538 8835.
+ */
+const glance = [
+  { k: "Founded", v: "1985" },
+  { k: "Office", v: "Chevron Island" },
+  { k: "Principal", v: "Roland Evans" },
+  { k: "Specialty", v: "Development sites" },
+];
+---
+
+<Base
+  title="About"
+  description="Canford has sold Gold Coast development sites since 1985, one owner at a time, from a shopfront on Chevron Island."
+  overlayHeader
+>
+  <PhotoHero
+    viewport
+    drift
+    bottom={88}
+    sheet={false}
+    cardLabel="At a glance"
+    photo={coastDawn}
+    position="center 38%"
+    breadcrumb={[{ label: "Home", href: "/" }, { label: "About" }]}
+    eyebrow="About Canford"
+    lede="Forty years of selling the Gold Coast’s development sites, one owner at a time, from a shopfront on Chevron Island."
+  >
+    <Fragment slot="heading">
+      <span data-split class="block font-display text-[88px] leading-[88px] tracking-[-0.03em] lg:text-[168px] lg:leading-[168px]">Since 1985.</span>
+    </Fragment>
+    <Fragment slot="card">
+      <div class="px-5 pt-3.5 pb-1 lg:px-8 lg:pt-7 lg:pb-3.5">
+        <p class="label-glass text-brass-100 max-lg:hidden">At a glance</p>
+        <dl data-motion="reveal" data-motion-load data-motion-delay="900">
+          {
+            glance.map((g, i) => (
+              <div data-reveal class:list={["flex items-baseline justify-between py-3.5", i > 0 && "border-t border-hairline-on-dark", i === 0 && "lg:mt-3.5 lg:border-t lg:border-hairline-on-dark"]}>
+                <dt class="label-glass text-text-on-photo-tertiary">{g.k}</dt>
+                <dd class="text-body-sm leading-sm font-medium text-limestone-50">{g.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Fragment>
+  </PhotoHero>
+
+  <Timeline />
+  <Principles />
+  <Team />
+  <TrackSummary />
+  <PartnersGrid />
+  <Contact />
+
+  <Cta />
+</Base>
+
+<script>
+  import "@/components/about/motion";
+</script>

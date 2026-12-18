@@ -1,0 +1,39 @@
+---
+import OfficeMap from "@/components/map/OfficeMap.astro";
+import OfficeDetails from "@/components/team/OfficeDetails.astro";
+
+/**
+ * P9 "Office and contact" O4W-0 + "Map snippet" O4R-0 / OC6-0: the shared `OfficeMap` snippet
+ * (pin pulse MO-20, credit line) on the left, the shared `OfficeDetails` light card on the right.
+ * The map pans 12 px slower than the page (recipe `about-map-pan`).
+ *
+ * Phones: OfficeDetails is `contents`, so its heading (2nd child), rows (3rd) and buttons (4th)
+ * are ordered around the map (1st) in the style block: heading, map, rows, buttons.
+ */
+---
+
+<section aria-label="Office and contact" class="bg-bg px-5 py-18 lg:px-margin lg:py-32">
+  <div class="contact-grid mx-auto flex max-w-page flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-[72px]">
+    <div data-motion="about-map-pan" class="lg:w-[760px] lg:shrink-0">
+      <OfficeMap variant="snippet" />
+    </div>
+    <OfficeDetails variant="light" class="lg:flex-1" />
+  </div>
+</section>
+
+<style>
+  @media (max-width: 1023px) {
+    .contact-grid > :global(:nth-child(2)) {
+      display: contents;
+    }
+    .contact-grid > :global(:nth-child(2) > :nth-child(1)) {
+      order: 1;
+    }
+    .contact-grid > :global(:nth-child(1)) {
+      order: 2;
+    }
+    .contact-grid > :global(:nth-child(2) > :nth-child(n + 2)) {
+      order: 3;
+    }
+  }
+</style>

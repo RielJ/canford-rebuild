@@ -1,0 +1,90 @@
+---
+import { Check } from "@lucide/astro";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+
+/**
+ * P7 newsletter (IID-0 / I2X-0). Field underline draws on focus (MO-19); on a valid submit the form
+ * collapses to a one-line confirmation. The footer carries its own newsletter form, so this one
+ * sets `data-newsletter-band` for the script below.
+ */
+---
+
+<section aria-labelledby="newsletter-title" class="bg-bg-sunken px-5 py-section-mobile lg:px-12 lg:py-32">
+  <div class="mx-auto flex max-w-page flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+    <div data-motion="line-rise" class="flex max-w-text flex-col gap-5">
+      <p data-follow class="eyebrow text-text-secondary">Newsletter</p>
+      <h2 id="newsletter-title" data-split class="font-display text-2xl leading-2xl tracking-snug lg:text-4xl lg:leading-4xl">
+        Every fortnight, the sites that matter.
+      </h2>
+      <p data-follow class="max-w-[520px] text-body-sm leading-6 text-text-secondary lg:text-[18px] lg:leading-7">
+        One short email from Roland Evans and the team: a new report, a planning change worth knowing, and what sold.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-5 lg:w-[560px]" data-newsletter-root>
+      <form
+        data-demo-form="newsletter"
+        data-newsletter-band
+        data-motion="form-states"
+        novalidate
+        class="flex flex-col gap-5"
+      >
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <Field
+            label="Your email"
+            name="email"
+            type="email"
+            hideLabel
+            required
+            autocomplete="email"
+            placeholder="Your email"
+            id="newsletter-band-email"
+            invalidMessage="Enter an email address we can send to."
+            class="sm:flex-1"
+          />
+          <Button type="submit" size="lg" class="sm:px-8">Subscribe</Button>
+        </div>
+        <ChipGroup
+          label="Which emails"
+          name="newsletter-kind"
+          tone="light"
+          value="fortnightly"
+          options={[
+            { value: "fortnightly", label: "Fortnightly notes" },
+            { value: "quarterly", label: "Quarterly report only" },
+          ]}
+        />
+        <p class="text-meta leading-5 text-text-tertiary">No listings spam. Unsubscribe in one click.</p>
+      </form>
+      <p data-newsletter-done hidden class="flex items-center gap-3 text-body-sm leading-sm font-medium text-text-heading" role="status">
+        <Check class="size-5 text-brass-600" aria-hidden="true" />
+        <span>Thanks. Your first note arrives within a fortnight.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Window capture runs before the document-level demo-form handler resets the field, so the
+  // validity read here is the one the visitor submitted.
+  window.addEventListener(
+    "submit",
+    (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches("[data-newsletter-band]")) return;
+      if (!form.checkValidity()) return;
+      const root = form.closest("[data-newsletter-root]");
+      const done = root?.querySelector<HTMLElement>("[data-newsletter-done]");
+      if (!done) return;
+      const show = () => {
+        form.hidden = true;
+        done.hidden = false;
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) show();
+      else window.setTimeout(show, 500);
+    },
+    true,
+  );
+</script>

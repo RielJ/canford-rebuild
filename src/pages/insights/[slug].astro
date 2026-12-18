@@ -1,0 +1,291 @@
+---
+import { render } from "astro:content";
+import ArticleContents from "@/components/article/ArticleContents.astro";
+import ArticleCta from "@/components/article/ArticleCta.astro";
+import ArticleHeading from "@/components/article/ArticleHeading.astro";
+import ArticleRail from "@/components/article/ArticleRail.astro";
+import ArticleShare from "@/components/article/ArticleShare.astro";
+import AuthorBio from "@/components/article/AuthorBio.astro";
+import InsightCard from "@/components/insights/InsightCard.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import { buttonClass } from "@/components/ui/variants";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import Base from "@/layouts/Base.astro";
+import { getInsights, getRelatedInsights, insightMeta, TOPIC_LABEL } from "@/lib/insights";
+
+/**
+ * P8 Insight article (JSD-0 desktop / JYI-0 phone). Photo hero with the topic chip, headline and
+ * byline; the reading column with a sticky contents rail (phones: a collapsible box and a share
+ * bar pinned to the bottom); related articles; the appraisal band. Every id in the insights
+ * collection resolves here, because the P7 cards link to `/insights/<id>`.
+ *
+ * Motion: MO-02 settle and MO-03 rise on the hero (PhotoHero), MO-09 drift (the "0.6x" parallax),
+ * MO-10-style sync for the active contents item (page recipe: the kit's sticky-sync needs tall rows, and an H2 is not), MO-04 reveal (16 px) on headings and the pull
+ * quote, MO-18 disclose for the phone contents box, MO-17 snap rail for related articles. The
+ * page-only `article-read` recipe (below) slides the brass marker, zooms the figure and counts up
+ * the callout.
+ */
+export async function getStaticPaths() {
+  const all = await getInsights();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, topic, excerpt, author, photo } = entry.data;
+const items = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const related = await getRelatedInsights(entry);
+---
+
+<Base title={title} description={excerpt} overlayHeader>
+  <PhotoHero
+    class="article-hero"
+    photo={photo}
+    position="center 38%"
+    height={760}
+    mobileHeight={700}
+    drift
+    settleCardAt={800}
+    title={title}
+  >
+    <Breadcrumb
+      slot="top"
+      class="self-start max-lg:hidden"
+      items={[{ label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, { label: TOPIC_LABEL[topic] }]}
+    />
+    <p slot="meta" class="glass-chip m-0 inline-flex h-8 items-center gap-2 rounded-full pr-3.5 pl-3 text-meta leading-xs font-medium">
+      <span aria-hidden="true" class="article-dot size-1.5 rounded-full bg-brass-100"></span>
+      {TOPIC_LABEL[topic]}
+    </p>
+    <div slot="actions" class="flex items-center gap-3 lg:gap-4">
+      <span
+        aria-hidden="true"
+        class="flex size-10 shrink-0 items-center justify-center rounded-full border border-limestone-50/16 bg-canford-950/70 font-display text-sm leading-xs tracking-[0.06em] lg:size-13 lg:text-lg"
+      >
+        {author.initials}
+      </span>
+      <p class="m-0 flex flex-col gap-0.5">
+        <span class="text-body-sm leading-sm font-medium">{author.name}</span>
+        <span class="text-meta leading-xs text-text-on-photo-secondary">{insightMeta(entry)}</span>
+      </p>
+    </div>
+  </PhotoHero>
+
+  <div
+    data-motion="article-read"
+    class="flex flex-col gap-8 bg-bg px-5 pt-10 pb-18 lg:flex-row lg:items-start lg:justify-center lg:gap-30 lg:px-12 lg:pt-28 lg:pb-32"
+  >
+    {items.length > 0 && <ArticleContents items={items} />}
+    {items.length > 0 && <ArticleRail items={items} />}
+
+    <div class="flex min-w-0 flex-col gap-8 lg:w-[680px]">
+      <div
+        data-motion="reveal"
+        data-motion-distance="16"
+        class="article-prose flex flex-col gap-6 text-text lg:gap-8 [&>p]:m-0 [&>p]:text-lead [&>p]:leading-7 lg:[&>p]:text-lg lg:[&>p]:leading-8 [&>p:first-child]:text-lg [&>p:first-child]:leading-lg [&>p:first-child]:font-medium [&>p:first-child]:text-text-heading lg:[&>p:first-child]:text-xl lg:[&>p:first-child]:leading-[34px] [&_a]:underline [&_a]:underline-offset-4"
+      >
+        <Content components={{ h2: ArticleHeading }} />
+        <AuthorBio author={author} />
+      </div>
+      <ArticleShare class="sticky bottom-0 z-5 -mx-5 justify-between border-t border-border bg-bg px-5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden" />
+    </div>
+  </div>
+
+  {
+    related.length > 0 && (
+      <section aria-labelledby="related-title" class="bg-bg-sunken py-18 lg:px-12 lg:pt-28 lg:pb-32">
+        <div class="mx-auto flex max-w-page flex-col gap-7 lg:gap-10">
+          <div class="flex flex-col gap-4 px-5 lg:flex-row lg:items-end lg:justify-between lg:gap-5 lg:px-0" data-motion="line-rise">
+            <div class="flex flex-col gap-4 lg:gap-5">
+              <p data-follow class="m-0 text-label leading-label tracking-label text-brass-600 uppercase">
+                Keep reading
+              </p>
+              <h2
+                id="related-title"
+                data-split
+                class="m-0 font-display text-figure leading-2xl text-text-heading lg:text-4xl lg:leading-4xl"
+              >
+                More from the library.
+              </h2>
+            </div>
+            <a
+              data-follow
+              href="/insights"
+              class={buttonClass({ variant: "secondary", size: "lg", className: "max-lg:hidden" })}
+            >
+              All insights
+            </a>
+          </div>
+
+          <div data-motion="reveal" class="grid grid-cols-3 gap-6 max-lg:hidden">
+            {related.map((r, i) => (
+              <InsightCard entry={r} eager={i === 0} class="aspect-auto! h-[440px]!" />
+            ))}
+          </div>
+          <SnapRail label="Related articles" peek={40} itemWidth="432px" controls={false} class="related-rail lg:hidden [&>div:last-child]:mx-5">
+            {related.map((r) => (
+              <InsightCard entry={r} class="aspect-auto! h-[440px]!" />
+            ))}
+          </SnapRail>
+        </div>
+      </section>
+    )
+  }
+
+  <ArticleCta />
+</Base>
+
+<style is:global>
+  /* Hero: this frame sets the headline at 80 / 86 on desktop (the kit steps are 64 and 88) and
+     38 / 42 on phones, and lets the copy run the full 1300 px (KVS-0). */
+  .article-hero h1 {
+    font-size: 38px;
+    line-height: 42px;
+    letter-spacing: -0.015em;
+  }
+  .article-hero > [data-motion~="line-rise"] {
+    padding-bottom: 12px;
+  }
+  @media (min-width: 1024px) {
+    .article-hero h1 {
+      font-size: 80px;
+      line-height: 86px;
+    }
+    .article-hero > [data-motion~="line-rise"] {
+      width: min(1300px, calc(100% - 96px));
+      padding-bottom: 0;
+    }
+  }
+  /* Phone rail: cards start at the 20 px gutter and the next one peeks 40 px (L3Y-0). */
+  .related-rail [data-rail-track] {
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+  }
+  .article-dot {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brass-100) 16%, transparent);
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { registerRecipe } from "@/motion";
+  import { formatCount } from "@/motion/countUp";
+  import { dur, ease } from "@/motion/tokens";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /**
+   * Page-only motion for the reading column.
+   *  - Each H2 crossing 45 % of the viewport marks its contents item active (rail and phone
+   *    box), and the brass marker in the rail slides to it over 200 ms.
+   *  - The figure fades in with a 1.03 → 1 zoom as it enters.
+   *  - The callout's three numbers count up over 900 ms when it is 40 % in view; the number inside
+   *    the text counts and the rest ("+", "%", " wks", " in 4") stays.
+   * Reduced motion: the marker jumps, the figure and numbers show at rest.
+   */
+  registerRecipe("article-read", (root, { reduced }) => {
+    const cleanups: Array<() => void> = [];
+
+    const headings = [...root.querySelectorAll<HTMLElement>("[data-article-heading]")];
+    const targets = [...root.querySelectorAll<HTMLElement>("[data-sync-target]")];
+    const list = root.querySelector<HTMLElement>("[data-article-list]");
+    const marker = list?.querySelector<HTMLElement>("[data-article-marker]");
+    if (headings.length) {
+      const activate = (index: number) => {
+        const key = headings[index]?.id;
+        for (const t of targets) {
+          const on = t.dataset.syncKey === key;
+          t.toggleAttribute("data-active", on);
+          if (on) t.setAttribute("aria-current", "true");
+          else t.removeAttribute("aria-current");
+        }
+        const item = list?.querySelector<HTMLElement>(`[data-sync-key="${key}"]`);
+        if (marker && item) {
+          const to = { y: item.offsetTop, height: item.offsetHeight };
+          if (reduced) gsap.set(marker, to);
+          else gsap.to(marker, { ...to, duration: 0.2, ease: ease("standard"), overwrite: true });
+        }
+      };
+      activate(0);
+      headings.forEach((h, i) => {
+        const trigger = ScrollTrigger.create({
+          trigger: h,
+          start: "top 45%",
+          end: "max",
+          onEnter: () => activate(i),
+          onLeaveBack: () => activate(Math.max(0, i - 1)),
+        });
+        cleanups.push(() => trigger.kill());
+      });
+      cleanups.push(() => {
+        for (const t of targets) {
+          t.removeAttribute("data-active");
+          t.removeAttribute("aria-current");
+        }
+        if (marker) gsap.set(marker, { clearProps: "all" });
+      });
+    }
+
+    for (const media of root.querySelectorAll<HTMLElement>("[data-figure-media]")) {
+      const photo = media.querySelector<HTMLElement>("img");
+      if (!photo || reduced) continue;
+      const tween = gsap.fromTo(
+        photo,
+        { autoAlpha: 0, scale: 1.03 },
+        {
+          autoAlpha: 1,
+          scale: 1,
+          duration: dur("reveal"),
+          ease: ease("settle"),
+          scrollTrigger: { trigger: media, start: "top 85%", once: true },
+        },
+      );
+      cleanups.push(() => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(photo, { clearProps: "opacity,visibility,transform" });
+      });
+    }
+
+    for (const callout of root.querySelectorAll<HTMLElement>("[data-callout]")) {
+      const values = [...callout.querySelectorAll<HTMLElement>("[data-callout-value]")];
+      const parts = values.map((el) => {
+        const final = el.textContent?.trim() ?? "";
+        const m = /\d+(?:\.\d+)?/.exec(final);
+        return m ? { el, final, from: m.index, text: m[0] } : undefined;
+      });
+      if (reduced || parts.every((p) => !p)) continue;
+      const state = { v: 0 };
+      const render = (progress: number) => {
+        for (const p of parts) {
+          if (!p) continue;
+          const decimals = p.text.split(".")[1]?.length ?? 0;
+          const n = formatCount(Number(p.text) * progress, decimals);
+          p.el.textContent = `${p.final.slice(0, p.from)}${n}${p.final.slice(p.from + p.text.length)}`;
+        }
+      };
+      render(0);
+      const tween = gsap.to(state, {
+        v: 1,
+        duration: dur("reveal"),
+        ease: ease("settle"),
+        scrollTrigger: { trigger: callout, start: "top 60%", once: true },
+        onUpdate: () => render(state.v),
+        onComplete: () => {
+          for (const p of parts) if (p) p.el.textContent = p.final;
+        },
+      });
+      cleanups.push(() => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        for (const p of parts) if (p) p.el.textContent = p.final;
+      });
+    }
+
+    return () => {
+      for (const c of cleanups) c();
+    };
+  });
+</script>

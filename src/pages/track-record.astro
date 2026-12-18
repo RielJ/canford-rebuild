@@ -1,0 +1,120 @@
+---
+import { getCollection } from "astro:content";
+import parcelBeachfront from "@/assets/canford/parcel-beachfront.jpg";
+import CaseStudy from "@/components/track-record/CaseStudy.astro";
+import Milestones from "@/components/track-record/Milestones.astro";
+import Proof from "@/components/track-record/Proof.astro";
+import SalesMap from "@/components/track-record/SalesMap.astro";
+import TrackLedger from "@/components/track-record/TrackLedger.astro";
+import { SOLD_IN_CAMPAIGN, buildRows, countAtLeast, medianDays } from "@/components/track-record/data";
+import AppraisalCta from "@/components/sections/AppraisalCta.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import Button from "@/components/ui/Button.astro";
+import Base from "@/layouts/Base.astro";
+import { countTarget, millionsFigure } from "@/lib/format";
+import { OFFICE } from "@/lib/site";
+import { disclosedTotalM, getSales } from "@/lib/sales";
+
+const sales = await getSales();
+const rows = buildRows(sales);
+const total = disclosedTotalM(sales);
+const publicCount = rows.filter((r) => r.slot.kind === "price").length;
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+const median = medianDays(rows);
+const atLeast45 = countAtLeast(sales, 45);
+const featured = rows.find((r) => r.slot.kind === "price" && r.id === "03") ?? rows.find((r) => r.slot.kind === "price");
+
+const wanted = ["deloitte", "pwc", "morgan-stanley", "deutsche-bank", "amp", "cartier"];
+const partnerEntries = await getCollection("partners");
+const partners = wanted
+  .map((id) => partnerEntries.find((p) => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .map((p) => ({ name: p.data.name, logo: p.data.logo }));
+
+const stats = [
+  { to: String(atLeast45), value: String(atLeast45), title: "Sales at $45m or more", note: `Of the ${WORDS[publicCount]?.toLowerCase()} public prices` },
+  { to: String(median), value: String(median), title: "Median campaign, in days", note: "First listing to signed contract" },
+  { to: String(SOLD_IN_CAMPAIGN.percent), value: `${SOLD_IN_CAMPAIGN.percent}`, suffix: "%", title: "Sold inside the campaign", note: SOLD_IN_CAMPAIGN.note },
+];
+---
+
+<Base
+  title="Track record"
+  description="Six milestone sales on the Gold Coast, mapped, itemised and explained: prices where the vendor agreed to publish them, and the campaign behind each."
+  overlayHeader
+>
+  <PhotoHero
+    viewport
+    drift
+    bottom={88}
+    cardWidth={440}
+    sheet={false}
+    cardLabel="Campaign record"
+    photo={parcelBeachfront}
+    position="center 55%"
+    breadcrumb={[{ label: "Home", href: "/" }, { label: "Track record" }]}
+    eyebrow="Track record · Milestone sales"
+    lede={`That is the ${WORDS[publicCount]?.toLowerCase()} prices made public. The other ${WORDS[sales.length - publicCount]?.toLowerCase()} stay confidential at the vendor’s request, so they are not in the total.`}
+  >
+    <Fragment slot="heading">
+      <span data-follow class="block figure font-sans text-[88px] leading-[88px] font-light tracking-[-0.045em] lg:text-[168px] lg:leading-[160px]">$<span data-motion="count-up" data-motion-load data-count-to={countTarget(total)} data-count-duration="tide" data-count-ease="tide">{millionsFigure(total)}</span>m</span>
+      <span data-follow class="mt-3 block font-display text-title leading-title-sm lg:text-[34px] lg:leading-[42px]">across {WORDS[sales.length]?.toLowerCase()} milestone sales.</span>
+    </Fragment>
+    <Fragment slot="actions">
+      <Button href="#ledger" variant="inverse" size="lg" class="max-lg:w-full">See every sale</Button>
+      <Button href="#cta-appraisal" variant="outline-inverse" size="lg" class="max-lg:w-full">Book a confidential appraisal</Button>
+    </Fragment>
+    <Fragment slot="card">
+      <div class="w-full">
+        <div class="flex items-center justify-between border-b border-hairline-on-dark px-6 py-4 lg:px-7">
+          <p class="label-glass text-text-on-photo-tertiary">Campaign record</p>
+          <p class="label-glass flex items-center gap-2 text-brass-100"><span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>{sales.length} of {sales.length} sold</p>
+        </div>
+        <dl data-motion="reveal" data-motion-load data-motion-delay="1100">
+          {
+            stats.map((s, i) => (
+              <div data-reveal class:list={["flex items-center gap-5 px-6 py-5 lg:px-7", i > 0 && "border-t border-hairline-on-dark"]}>
+                <dd class="figure order-1 w-24 shrink-0 text-[40px] leading-[44px] font-light tracking-[-0.03em] lg:w-[116px] lg:text-[48px] lg:leading-[52px]">
+                  <span data-motion="count-up" data-motion-load data-motion-delay="1400" data-count-to={s.to}>{s.value}</span>
+                  {s.suffix}
+                </dd>
+                <div class="order-2 flex flex-col gap-1">
+                  <dt class="text-body-sm leading-5 font-medium">{s.title}</dt>
+                  <dd class="text-meta leading-xs text-text-on-photo-tertiary">{s.note}</dd>
+                </div>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Fragment>
+    <Fragment slot="top">
+      {
+        featured && (
+          <p class="glass-chip flex h-9 max-lg:hidden lg:mt-2 items-center gap-2.5 rounded-full pr-4 pl-3 text-meta leading-xs">
+            <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100"></span>
+            <span class="font-medium">{featured.name}</span>
+            <span class="text-text-on-photo-tertiary">Sold {featured.slot.kind === "price" ? featured.slot.value : ""}</span>
+          </p>
+        )
+      }
+    </Fragment>
+  </PhotoHero>
+
+  <SalesMap rows={rows} />
+  <Milestones rows={rows} />
+  <TrackLedger rows={rows} totalM={total} />
+  <Proof rows={rows} partners={partners} soldCount={rows.length} />
+  <CaseStudy rows={rows} next={["03", "01"]} />
+
+  <AppraisalCta
+    id="cta-appraisal"
+    photo={parcelBeachfront}
+    eyebrow="Thinking of selling"
+    title="What would yours sell for?"
+    lede="Give us the address and the land size. A written appraisal follows within five working days, with the comparable sales from this page beside it."
+    phone={OFFICE.phone}
+    formTitle="Quick appraisal"
+    formStep="Step 1 of 2 · The site"
+  />
+</Base>

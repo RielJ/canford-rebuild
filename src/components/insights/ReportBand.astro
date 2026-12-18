@@ -1,0 +1,128 @@
+---
+import { Picture } from "astro:assets";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+
+/**
+ * P7 report download band (IH5-0 / I20-0). A photo band with a glass form on the right: the report
+ * cover, email, "I am a" pills (MO-14) and the send button (MO-19 progress, then the demo toast).
+ * Motion: MO-09 drift on the photo, MO-04 on the copy and the form.
+ * The 28 pages / 3.4 MB figures are placeholders from the "Placeholder data" thread.
+ */
+const POINTS = ["Land values by precinct", "Approvals and height limits that moved", "Every disclosed sale, with the price per m²"];
+---
+
+<section
+  aria-labelledby="report-title"
+  class="relative isolate flex flex-col gap-10 overflow-clip bg-canford-950 px-5 py-section-mobile text-limestone-50 lg:block lg:h-[760px] lg:p-0"
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
+    <div class="size-full" data-motion="drift" data-motion-drift="band">
+      <Picture
+        src={coastDawn}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover object-[center_55%]"
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="report-scrim pointer-events-none absolute inset-0"></div>
+
+  <div
+    data-motion="reveal"
+    class="relative z-2 flex flex-col gap-5 lg:absolute lg:inset-y-0 lg:left-12 lg:w-[620px] lg:justify-center lg:gap-7"
+  >
+    <p class="label-caps text-brass-100">Quarterly market report</p>
+    <h2 id="report-title" class="font-display text-2xl leading-2xl tracking-snug md:text-3xl md:leading-3xl lg:text-5xl lg:leading-[78px]">
+      The development-site report, every quarter.
+    </h2>
+    <p class="max-w-[520px] text-body-sm leading-6 text-limestone-50/75 lg:text-[18px] lg:leading-7">
+      A 28-page read on land values, buyer demand and approvals, free to download. No call, no follow-up unless you ask.
+    </p>
+    <ul class="flex flex-col gap-3 pt-1 max-lg:hidden">
+      {
+        POINTS.map((p) => (
+          <li class="flex items-center gap-3 text-body-sm leading-sm">
+            <span aria-hidden="true" class="size-1.5 rounded-full bg-brass-100" />
+            {p}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <form
+    data-demo-form="report-email"
+    data-motion="form-states reveal"
+    data-motion-distance="24"
+    novalidate
+    class="glass relative z-2 flex flex-col gap-6 rounded-md p-6 lg:absolute lg:top-[90px] lg:right-12 lg:w-[520px] lg:gap-7 lg:p-9"
+  >
+    <div class="flex items-center gap-5">
+      <div
+        aria-hidden="true"
+        class="flex h-[140px] w-[104px] shrink-0 flex-col justify-between rounded-xs border border-limestone-50/20 bg-canford-900 p-3.5"
+      >
+        <span class="text-[8px] leading-[10px] tracking-[0.16em] text-brass-100 uppercase">Canford</span>
+        <span class="font-display text-lg leading-sm">Q3 2026</span>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <h3 class="font-display text-title-sm leading-[34px]">Q3 2026 report</h3>
+        <p class="text-meta leading-5 text-text-on-photo-tertiary">
+          Development-site market report<br />PDF · 28 pages · 3.4 MB
+        </p>
+      </div>
+    </div>
+    <Field
+      label="Email"
+      name="email"
+      type="email"
+      tone="dark"
+      required
+      autocomplete="email"
+      placeholder="name@company.com.au"
+      id="report-email"
+      invalidMessage="Enter an email address the report can go to."
+    />
+    <ChipGroup
+      label="I am a"
+      name="report-role"
+      tone="dark"
+      value="owner"
+      options={[
+        { value: "owner", label: "Owner" },
+        { value: "developer", label: "Developer" },
+        { value: "investor", label: "Investor" },
+        { value: "adviser", label: "Adviser" },
+      ]}
+    />
+    <Button type="submit" variant="inverse" size="lg" full>Send me the report</Button>
+    <p class="text-xs leading-xs text-text-on-photo-tertiary">One email with the PDF link. Unsubscribe any time.</p>
+  </form>
+</section>
+
+<style>
+  /* IH5-0: 0.92 → 0.62 → 0.4 left to right; phones darken the whole photo (DS 11: at least 0.6 behind text). */
+  .report-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 78%, transparent) 0%,
+      color-mix(in oklab, var(--color-canford-950) 86%, transparent) 100%
+    );
+  }
+  @media (min-width: 1024px) {
+    .report-scrim {
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 92%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 62%, transparent) 50%,
+        color-mix(in oklab, var(--color-canford-950) 40%, transparent) 100%
+      );
+    }
+  }
+</style>
