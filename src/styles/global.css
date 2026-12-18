@@ -141,6 +141,22 @@
   --text-5xl--line-height: var(--leading-5xl);
   --text-6xl: var(--text-6xl);
   --text-6xl--line-height: var(--leading-6xl);
+  --text-caption: var(--text-caption);
+  --text-caption--line-height: var(--leading-caption);
+  --text-meta: var(--text-meta);
+  --text-meta--line-height: var(--leading-meta);
+  --text-body-sm: var(--text-body-sm);
+  --text-body-sm--line-height: var(--leading-body-sm);
+  --text-lead: var(--text-lead);
+  --text-lead--line-height: var(--leading-lead);
+  --text-title-xs: var(--text-title-xs);
+  --text-title-xs--line-height: var(--leading-title-xs);
+  --text-title-sm: var(--text-title-sm);
+  --text-title-sm--line-height: var(--leading-title-sm);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--leading-title);
+  --text-figure: var(--text-figure);
+  --text-figure--line-height: var(--leading-figure);
 
   --leading-label: var(--leading-label);
   --leading-xs: var(--leading-xs);
@@ -153,6 +169,14 @@
   --leading-4xl: var(--leading-4xl);
   --leading-5xl: var(--leading-5xl);
   --leading-6xl: var(--leading-6xl);
+  --leading-caption: var(--leading-caption);
+  --leading-meta: var(--leading-meta);
+  --leading-body-sm: var(--leading-body-sm);
+  --leading-lead: var(--leading-lead);
+  --leading-title-xs: var(--leading-title-xs);
+  --leading-title-sm: var(--leading-title-sm);
+  --leading-title: var(--leading-title);
+  --leading-figure: var(--leading-figure);
 
   --tracking-tight: var(--tracking-tight);
   --tracking-snug: var(--tracking-snug);
