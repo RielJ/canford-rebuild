@@ -1,5 +1,5 @@
 import { defineCollection } from "astro:content";
-import { file } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 /**
@@ -62,4 +62,83 @@ const sales = defineCollection({
       }),
 });
 
-export const collections = { sales };
+/** Site status: open for EOI, under offer, off-market. */
+export const OPPORTUNITY_STATUSES = ["eoi", "offer", "off"] as const;
+/** Site type: development site, collective sale, whole building. */
+export const OPPORTUNITY_TYPES = ["development", "collective", "whole"] as const;
+
+/**
+ * Twelve placeholder listings (P2). None of the six sold names may appear here. Off-market
+ * sites carry only an approximate centre, so no exact point can ever reach the UI.
+ */
+const opportunities = defineCollection({
+  loader: file("src/content/opportunities.json"),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      suburb: z.string(),
+      status: z.enum(OPPORTUNITY_STATUSES),
+      type: z.enum(OPPORTUNITY_TYPES),
+      /** EOI closing date; absent when the card's right slot is `note` instead. */
+      closes: z.coerce.date().optional(),
+      /** Right slot when there is no closing date: "POA", "Register", "Sign the CA". */
+      note: z.string().optional(),
+      /** Two or three facts in the card's fact row: [{ value: "6,120 m²", label: "Area" }]. */
+      facts: z
+        .array(z.object({ value: z.string(), label: z.string() }))
+        .min(2)
+        .max(3),
+      summary: z.string().optional(),
+      /** Site centre; for off-market sites an approximate centre only. */
+      coords: z.object({ lat: z.number(), lng: z.number() }),
+      photo: image(),
+      placeholder,
+    }),
+});
+
+const TOPICS = ["market-reports", "planning-zoning", "collective-sales", "case-studies"] as const;
+
+/** Articles (P7 cards, P8 body). MDX files in src/content/insights. */
+const insights = defineCollection({
+  loader: glob({ pattern: "*.mdx", base: "./src/content/insights" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      topic: z.enum(TOPICS),
+      /** Card and hero excerpt. */
+      excerpt: z.string(),
+      author: z.object({ name: z.string(), initials: z.string().length(2), role: z.string().optional() }),
+      date: z.coerce.date(),
+      readMinutes: z.number().int().positive(),
+      photo: image(),
+      /** The P7 featured report. */
+      featured: z.boolean().default(false),
+      placeholder,
+    }),
+});
+
+/** Eight people, shown as initials monograms only (P9 about, P11 contact). */
+const team = defineCollection({
+  loader: file("src/content/team.json"),
+  schema: z.object({
+    name: z.string(),
+    initials: z.string().length(2),
+    role: z.string(),
+    /** The person is real (named on the live P11 design); false for invented people. */
+    real: z.boolean(),
+    /** Roles, direct lines and addresses are invented for every person. */
+    placeholder,
+    directLine: z.string().optional(),
+    email: z.email().optional(),
+    /** A brass ring is drawn on hover (P9: Mia Thompson). */
+    ring: z.boolean().default(false),
+  }),
+});
+
+/** Seventeen partner logos (P1, P5, P9). Check each partner has agreed to be shown. */
+const partners = defineCollection({
+  loader: file("src/content/partners.json"),
+  schema: ({ image }) => z.object({ name: z.string(), logo: image(), placeholder }),
+});
+
+export const collections = { sales, opportunities, insights, team, partners };

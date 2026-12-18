@@ -1,0 +1,99 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { Picture } from "astro:assets";
+
+/**
+ * Article card: a photo with a glass panel at the foot (P1 Insights 94K-0 / 94X-0, P7 library,
+ * P8 related). One link on the title. MO-05 image-wipe opens the photo top to bottom once in
+ * view, the panel fades up 200 ms later; MO-13 card-hover is the shared `data-card-hover` CSS.
+ * Reduced motion: fade.
+ */
+interface Props {
+  title: string;
+  href: string;
+  photo: ImageMetadata;
+  alt?: string;
+  position?: string;
+  /** Brass caps kicker: "Market". */
+  category?: string;
+  /** "6 min read". */
+  readTime?: string;
+  cta?: string;
+  /** Skip MO-05 (the page reveals the grid itself). */
+  wipe?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  href,
+  photo,
+  alt = "",
+  position = "center 30%",
+  category,
+  readTime,
+  cta = "Read the note",
+  wipe = true,
+  eager = false,
+  class: className,
+} = Astro.props;
+---
+
+<article
+  data-card-hover
+  data-motion={wipe ? "image-wipe" : undefined}
+  class:list={[
+    "relative isolate aspect-[4/5] overflow-clip rounded-md bg-canford-950 text-limestone-50 sm:aspect-[864/600]",
+    className,
+  ]}
+>
+  <Picture
+    src={photo}
+    alt={alt}
+    widths={[480, 800, 1344]}
+    sizes="(min-width: 1024px) 864px, 100vw"
+    formats={["avif", "webp"]}
+    loading={eager ? "eager" : "lazy"}
+    class="card-photo absolute inset-0 size-full object-cover"
+    style={`object-position:${position}`}
+  />
+  <div aria-hidden="true" class="card-scrim pointer-events-none absolute inset-0"></div>
+
+  <div
+    data-wipe-follow
+    class="card-panel glass absolute inset-x-4 bottom-4 flex flex-col gap-3.5 rounded-sm px-6 py-6 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[520px] sm:px-8 sm:py-7"
+  >
+    {
+      (category || readTime) && (
+        <p class="label-glass flex items-center gap-3">
+          {category && <span class="text-brass-100">{category}</span>}
+          {category && readTime && <span aria-hidden="true" class="size-[3px] rounded-full bg-text-on-photo-tertiary" />}
+          {readTime && <span class="text-text-on-photo-tertiary">{readTime}</span>}
+        </p>
+      )
+    }
+    <h3 class="font-display text-2xl leading-8 sm:text-3xl sm:leading-[46px]">
+      <a href={href} class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{title}</a>
+    </h3>
+    <p class="flex items-center gap-2.5 pt-1.5 text-sm leading-5 font-medium">
+      {cta}
+      <span aria-hidden="true" class="card-arrow-glyph text-brass-100"><ArrowRight class="size-4" /></span>
+    </p>
+  </div>
+</article>
+
+<style>
+  /* Photo scrim: 0.55 at the foot (94K-0). */
+  .card-scrim {
+    background-image: linear-gradient(0deg, color-mix(in oklab, var(--color-canford-950) 55%, transparent) 0%, transparent 50%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card-arrow-glyph {
+      transition: translate var(--duration-base) var(--ease-settle);
+    }
+    article:hover .card-arrow-glyph {
+      translate: 4px 0;
+    }
+  }
+</style>

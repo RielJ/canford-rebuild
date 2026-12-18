@@ -48,15 +48,15 @@ const number = pad2(index + 1);
     ]}
   >
     <span
-      class="text-label leading-[14px] font-medium text-text-on-photo-tertiary group-data-active:text-text-secondary lg:text-[10px] lg:leading-3 lg:font-semibold lg:tracking-caps lg:text-brass-100 lg:group-data-active:text-label lg:group-data-active:leading-[14px] lg:group-data-active:text-brass-600"
+      class="text-label leading-caption font-medium text-text-on-photo-tertiary group-data-active:text-text-secondary lg:text-caption lg:leading-3 lg:font-semibold lg:tracking-caps lg:text-brass-100 lg:group-data-active:text-label lg:group-data-active:leading-caption lg:group-data-active:text-brass-600"
       class:list={[!label.hasPrice && "max-lg:text-limestone-50"]}
     >
       {number}
     </span>
     <span
       class:list={[
-        "figure text-[13px] leading-xs font-medium text-limestone-50 group-data-active:text-base group-data-active:leading-5 group-data-active:text-text-heading",
-        "lg:text-sm lg:leading-xs lg:font-light lg:group-data-active:text-[17px] lg:group-data-active:font-normal lg:group-data-active:text-canford-950",
+        "figure text-meta leading-xs font-medium text-limestone-50 group-data-active:text-base group-data-active:leading-5 group-data-active:text-text-heading",
+        "lg:text-sm lg:leading-xs lg:font-light lg:group-data-active:text-lead lg:group-data-active:font-normal lg:group-data-active:text-canford-950",
         !label.hasPrice && "max-lg:hidden",
       ]}
     >

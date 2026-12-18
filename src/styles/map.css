@@ -1,0 +1,420 @@
+/*
+ * Map parts shared by MapStage.astro and the MapView island: the static plane, the four marker
+ * states (idle, hover tooltip, active brass pill with one pulse, off-market 1.5 km area with a lock),
+ * the zoom control and the credit line. DS 07 AVL-0 / AVU-0 / AVX-0 / AW4-0 / AYV-0 / AZ2-0.
+ *
+ * The plane is the 1440 × 960 map image, scaled to cover its frame. Markers sit at % of the plane,
+ * so they stay on their coordinates at any size; panTo moves the plane with `--pan-x / --pan-y`.
+ */
+
+.map-stage {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background-color: var(--color-canford-950);
+  touch-action: manipulation;
+}
+
+.map-plane {
+  /* Cover: as wide as the frame, or as wide as needed for the frame's height. */
+  --plane-w: max(100cqw, 150cqh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--plane-w);
+  aspect-ratio: 3 / 2;
+  translate: calc(-50% + var(--pan-x, 0px)) calc(-50% + var(--pan-y, 0px));
+  transition: translate var(--duration-slow) var(--ease-settle);
+}
+.map-plane[data-instant] {
+  transition: none;
+}
+.map-plane > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* ── Marker ─────────────────────────────────────────────── */
+
+/* Zero-size anchor at the site's coordinates. */
+.map-site {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 1;
+}
+.map-site[data-active] {
+  z-index: 4;
+}
+.map-site[data-hover] {
+  z-index: 3;
+}
+
+.map-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in oklab, var(--color-limestone-50) 50%, transparent);
+  background-color: color-mix(in oklab, var(--color-canford-950) 78%, transparent);
+  box-shadow: var(--shadow-marker);
+  color: var(--color-limestone-50);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-label);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-snug);
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  transition-property: scale, translate, background-color, border-color, width, padding, box-shadow;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-settle);
+}
+/* 44 px tap target around the 32 px disc. */
+.map-pin::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--radius-full);
+}
+
+/* Status dot on the disc's top right corner. */
+.map-pin-status {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-canford-950);
+  background-color: var(--color-status-open);
+}
+.map-site[data-status="offer"] .map-pin-status {
+  background-color: var(--color-status-offer);
+}
+.map-site[data-status="off"] .map-pin-status {
+  background-color: var(--color-status-off);
+}
+.map-site[data-status="sold"] .map-pin-status {
+  background-color: var(--color-brass-100);
+}
+
+.map-pin-name {
+  display: none;
+}
+.map-pin-lock {
+  display: none;
+}
+.map-pin-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background-color: var(--color-brass-100);
+}
+
+/* Hover: scale 1.12 and a glass tooltip (only where hover exists). */
+@media (hover: hover) {
+  .map-pin:hover {
+    scale: 1.12;
+  }
+}
+.map-pin:focus-visible {
+  outline: 2px solid var(--color-brass-100);
+  outline-offset: 3px;
+}
+
+/* ── Tooltip ────────────────────────────────────────────── */
+
+.map-tip {
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-quick) var(--ease-standard);
+  background-color: var(--color-glass-bg);
+  background-image: var(--gradient-glass-sheen);
+  backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-glass);
+  color: var(--color-limestone-50);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: var(--leading-xs);
+  font-weight: var(--font-weight-medium);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .map-tip {
+    background-color: var(--color-glass-bg-fallback);
+  }
+}
+.map-tip-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex: none;
+}
+.map-tip-status {
+  font-size: var(--text-xs);
+  line-height: var(--leading-label);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-on-photo-tertiary);
+}
+.map-pin:focus-visible ~ .map-tip {
+  opacity: 1;
+}
+.map-site[data-active] .map-tip {
+  display: none;
+}
+.map-site[data-hover]:not([data-active]) .map-tip {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .map-site:hover:not([data-active]) .map-tip {
+    opacity: 1;
+  }
+}
+
+/* ── Active: brass pill with an arrow, pointing at the site ── */
+
+.map-site[data-active] .map-pin {
+  translate: -50% calc(-100% - 2px);
+  width: auto;
+  height: 40px;
+  gap: 10px;
+  padding: 0 16px 0 6px;
+  border-color: transparent;
+  background-color: var(--color-brass-100);
+  /* No --shadow-* token matches: the active pill's lift, DS 07 AW2-0. */
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
+  color: var(--color-canford-950);
+  font-size: var(--text-sm);
+  line-height: var(--leading-xs);
+  transform-origin: 50% 100%;
+}
+.map-site[data-active] .map-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid var(--color-brass-100);
+}
+.map-site[data-active] .map-pin-name {
+  display: block;
+  white-space: nowrap;
+}
+.map-site[data-active] .map-pin-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-canford-950);
+  color: var(--color-brass-100);
+  font-size: var(--text-xs);
+}
+.map-site[data-active] .map-pin-status {
+  display: none;
+}
+/* The anchor dot the pill points at. */
+.map-site[data-active]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brass-100);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-brass-100) 28%, transparent);
+}
+/* The 68 px halo around it (DS 07 AW2-0). */
+.map-site[data-active]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in oklab, var(--color-brass-100) 30%, transparent);
+  background-color: color-mix(in oklab, var(--color-brass-100) 12%, transparent);
+  pointer-events: none;
+}
+.map-site[data-status="off"][data-active]::after {
+  display: none;
+}
+/* One pulse on select (MO-21), driven by mapMarkers.ts: a ring on the anchor dot. */
+.map-site[data-active] .map-pin-ring {
+  inset: auto;
+  left: 50%;
+  top: calc(100% + 2px);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+}
+
+/* The same one pulse for the React base (the Astro base runs it from mapMarkers.ts). */
+.map-pin-ring-once {
+  animation: map-pulse-once var(--duration-slow) var(--ease-settle) both;
+}
+@keyframes map-pulse-once {
+  from {
+    scale: 1;
+    opacity: 0.5;
+  }
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-pin-ring-once {
+    animation: none;
+  }
+}
+
+/* ── Off-market: an approximate 1.5 km area and a lock, never a point ── */
+
+.map-area {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  /* --d is the circle's diameter as a fraction of the plane's width. */
+  width: calc(var(--plane-w) * var(--d));
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  border: 1px dashed color-mix(in oklab, var(--color-brass-100) 55%, transparent);
+  background-color: color-mix(in oklab, var(--color-brass-100) 7%, transparent);
+  pointer-events: none;
+}
+.map-site[data-status="off"] .map-pin {
+  width: 30px;
+  height: 30px;
+  border-color: color-mix(in oklab, var(--color-limestone-50) 45%, transparent);
+}
+.map-site[data-status="off"] .map-pin-lock {
+  display: block;
+}
+.map-site[data-status="off"] .map-pin-num {
+  display: none;
+}
+.map-site[data-status="off"] .map-pin-status {
+  display: none;
+}
+.map-site[data-status="off"][data-active] .map-pin-num {
+  display: flex;
+}
+.map-site[data-status="off"][data-active] .map-pin-lock {
+  display: none;
+}
+/* An active off-market site keeps its circle; the pill sits on the circle's centre. */
+.map-site[data-status="off"][data-active]::before {
+  display: none;
+}
+.map-site[data-status="off"][data-active] .map-pin {
+  width: auto;
+  height: 40px;
+  border-color: transparent;
+}
+.map-site[data-status="off"] .map-pin-lock-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ── Frame furniture ────────────────────────────────────── */
+
+.map-zoom {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-glass-bg);
+  background-image: var(--gradient-glass-sheen);
+  backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-glass);
+}
+.map-zoom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-limestone-50);
+  cursor: pointer;
+}
+.map-zoom button + button {
+  border-top: 1px solid color-mix(in oklab, var(--color-limestone-50) 14%, transparent);
+}
+.map-zoom button:focus-visible {
+  outline: 2px solid var(--color-brass-100);
+  outline-offset: -4px;
+  border-radius: var(--radius-full);
+}
+@media (hover: hover) {
+  .map-zoom button:hover {
+    background-color: color-mix(in oklab, var(--color-limestone-50) 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-plane {
+    transition: none;
+  }
+}
+
+/* Office map band scrims (P11 R2B-0): top and bottom fade, then the left fade behind the text. */
+.office-scrim-v {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-canford-950) 85%, transparent) 0%,
+    transparent 20%,
+    transparent 80%,
+    color-mix(in oklab, var(--color-canford-950) 88%, transparent) 100%
+  );
+}
+.office-scrim-h {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-canford-950) 90%, transparent) 0%,
+    color-mix(in oklab, var(--color-canford-950) 55%, transparent) 32%,
+    transparent 58%
+  );
+}

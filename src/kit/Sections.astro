@@ -1,12 +1,241 @@
 ---
 /**
- * /kit section owned by the kit-sections package (docs/component-inventory.md §8).
- * Render every component and state the package owns, labelled with its DS 07/08 node id,
- * on the surface it is designed for (limestone, ink, or over a photo).
+ * Kit: sections, cards and sales components (kit-sections package). Each block is labelled with
+ * the Pinion node it matches. Copy here is sample text copied from the frames; sales data comes
+ * from the sales collection, never typed in.
  */
+import amp from "@/assets/canford/partners-clean/amp.png";
+import balmain from "@/assets/canford/partners-clean/balmain.png";
+import bentley from "@/assets/canford/partners-clean/bentley.png";
+import bmw from "@/assets/canford/partners-clean/bmw.png";
+import cartier from "@/assets/canford/partners-clean/cartier.png";
+import deloitte from "@/assets/canford/partners-clean/deloitte.png";
+import deutscheBank from "@/assets/canford/partners-clean/deutsche-bank.png";
+import ey from "@/assets/canford/partners-clean/ey.png";
+import forise from "@/assets/canford/partners-clean/forise.png";
+import hallChadwick from "@/assets/canford/partners-clean/hall-chadwick.png";
+import hoBeeLand from "@/assets/canford/partners-clean/ho-bee-land.png";
+import landRover from "@/assets/canford/partners-clean/land-rover.png";
+import morganStanley from "@/assets/canford/partners-clean/morgan-stanley.png";
+import pwc from "@/assets/canford/partners-clean/pwc.png";
+import rdg from "@/assets/canford/partners-clean/rdg.png";
+import songcheng from "@/assets/canford/partners-clean/songcheng.png";
+import wanda from "@/assets/canford/partners-clean/wanda.png";
+import beachfront from "@/assets/canford/beachfront-tower.jpg";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import parcelRiverside from "@/assets/canford/parcel-riverside.jpg";
+import parcelSurfers from "@/assets/canford/parcel-surfers.jpg";
+import ArticleCard from "@/components/cards/ArticleCard.astro";
+import SiteCard from "@/components/cards/SiteCard.astro";
+import LotGrid from "@/components/sales/LotGrid.astro";
+import Ledger from "@/components/sales/Ledger.astro";
+import AppraisalCta from "@/components/sections/AppraisalCta.astro";
+import DataRoom from "@/components/sections/DataRoom.astro";
+import PartnersWall from "@/components/sections/PartnersWall.astro";
+import PhotoHero from "@/components/sections/PhotoHero.astro";
+import StepRail from "@/components/sections/StepRail.astro";
+import Button from "@/components/ui/Button.astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import { getSales } from "@/lib/sales";
+
+const sales = await getSales();
+
+// Local sample for the kit only; the pages read the partners collection (kit-data). Region and
+// sector labels are placeholders for the wall's filter chips and cell labels.
+const logos: { name: string; logo: ImageMetadata }[] = [
+  { name: "AMP", logo: amp },
+  { name: "Balmain", logo: balmain },
+  { name: "Bentley", logo: bentley },
+  { name: "BMW", logo: bmw },
+  { name: "Cartier", logo: cartier },
+  { name: "Deloitte", logo: deloitte },
+  { name: "Deutsche Bank", logo: deutscheBank },
+  { name: "EY", logo: ey },
+  { name: "Forise", logo: forise },
+  { name: "Hall Chadwick", logo: hallChadwick },
+  { name: "Ho Bee Land", logo: hoBeeLand },
+  { name: "Land Rover", logo: landRover },
+  { name: "Morgan Stanley", logo: morganStanley },
+  { name: "PwC", logo: pwc },
+  { name: "RDG", logo: rdg },
+  { name: "Songcheng", logo: songcheng },
+  { name: "Wanda", logo: wanda },
+];
+const regions = ["Australia", "Asia", "United Kingdom"];
+const sectors = ["Advisory", "Banking", "Lifestyle", "Property", "Law", "Automotive"];
+const partners = logos.map((p, i) => ({ ...p, region: regions[i % 3], sector: sectors[i % sectors.length] }));
+
+const steps = [
+  { title: "Appraisal", body: "A written price range within five working days, with the planning reasons behind it." },
+  { title: "Due diligence", body: "Searches, surveys and town-planning advice packaged before a buyer asks." },
+  { title: "Campaign", body: "Four to six weeks to our buyer ledger, then the open market if the brief allows." },
+  { title: "Contract", body: "Offers compared on price, terms and certainty. We stay on until settlement." },
+];
+
+const docs = [
+  { title: "Information memorandum", meta: "42 pages · 8.4 MB", kind: "PDF", href: "#" },
+  { title: "Survey plan and contour", meta: "6 pages · 3.1 MB", kind: "PDF", href: "#" },
+  { title: "Planning summary", meta: "12 pages · 1.9 MB", kind: "PDF", href: "#" },
+];
 ---
 
-<section class="border-t border-border px-5 py-16 lg:px-12" aria-labelledby="kit-sections">
-  <h2 id="kit-sections" class="font-display text-3xl leading-3xl">Sections</h2>
-  <p class="mt-2 text-text-secondary">Nothing yet.</p>
+<section class="mx-auto flex max-w-[1440px] flex-col gap-24 py-16" aria-label="Sections kit">
+  <h2 class="px-5 font-display text-3xl leading-3xl lg:px-12">Sections, cards and sales</h2>
+
+  <div class="flex flex-col gap-4" id="kit-photo-hero">
+    <p class="label-caps px-5 text-text-tertiary lg:px-12">PhotoHero · P3 AHT-0 / RDU-0 (glass card, sheet on phones, drift)</p>
+    <PhotoHero
+      photo={coastDawn}
+      position="center 62%"
+      height={900}
+      mobileHeight={844}
+      breadcrumb={[{ label: "Home", href: "/" }, { label: "Opportunities", href: "/opportunities" }, { label: "Sample site" }]}
+      title="Lot 7, Kirkwood Road"
+      titleSize="xl"
+      copyWidth="lg"
+      lede="Sample copy: a medium-density site on the water, with road frontage and views from the upper levels."
+      drift
+      cardLabel="Expressions of interest"
+    >
+      <Fragment slot="meta">
+        <span class="glass-chip flex h-8 items-center gap-2 rounded-full pr-3.5 pl-3 text-meta leading-xs font-medium"><StatusDot tone="open" /> Open for EOI</span>
+        <span class="label-glass text-brass-100">Sample suburb · NSW</span>
+      </Fragment>
+      <Fragment slot="top">
+        <span class="glass flex h-11 items-center rounded-full px-[18px] text-sm leading-5 font-medium">View all photos</span>
+      </Fragment>
+      <Fragment slot="card">
+        <div class="flex items-center justify-between border-b border-hairline-on-dark px-6 py-3.5">
+          <p class="label-glass text-text-on-photo-tertiary">Expressions of interest close</p>
+          <p class="label-glass flex items-center gap-2"><StatusDot tone="open" /> Open</p>
+        </div>
+        <div class="px-6 py-5">
+          <p class="font-display text-[34px] leading-10">28 March, 4 pm</p>
+        </div>
+      </Fragment>
+    </PhotoHero>
+
+    <p class="label-caps px-5 pt-8 text-text-tertiary lg:px-12">PhotoHero · P9 NY3-0 / O6L-0 (copy only, shorter, no card)</p>
+    <PhotoHero
+      photo={beachfront}
+      height={860}
+      mobileHeight={640}
+      scrims={["top", "bottom", "left"]}
+      breadcrumb={[{ label: "Home", href: "/" }, { label: "About" }]}
+      eyebrow="About Canford"
+      title="Sample headline over a photograph"
+      copyWidth="md"
+      lede="Sample lede: the text sits on at least 0.6 ink."
+    >
+      <Fragment slot="actions">
+        <Button href="#" variant="inverse" size="lg" arrow>Primary action</Button>
+        <Button href="#" variant="outline-inverse" size="lg">Secondary action</Button>
+      </Fragment>
+    </PhotoHero>
+  </div>
+
+  <div class="flex flex-col gap-4 px-5 lg:px-12" id="kit-cards">
+    <p class="label-caps text-text-tertiary">SiteCard · 8X1-0 / I5T-0 (MO-13 hover; press on phones)</p>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <SiteCard
+        title="Lot 7, Kirkwood Road"
+        href="#"
+        photo={parcelRiverside}
+        status="Open for EOI"
+        index="01 / 12"
+        kicker="Sample suburb"
+        note="EOI closes 28 Mar"
+        facts={[{ value: "6,120 m²", label: "Site area" }, { value: "MD1", label: "Zoning" }, { value: "92 m", label: "Frontage" }]}
+      />
+      <SiteCard
+        title="Sample site, second card"
+        href="#"
+        photo={parcelSurfers}
+        status="Offers invited"
+        statusTone="offer"
+        index="02 / 12"
+        kicker="Sample suburb"
+        facts={[{ value: "2,251 m²", label: "Site area" }, { value: "HD", label: "Zoning" }]}
+      />
+    </div>
+    <p class="label-caps pt-6 text-text-tertiary">ArticleCard · 94K-0 / 94X-0 (MO-05 image-wipe)</p>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <ArticleCard title="Trends shaping 2025 on the Gold Coast" href="#" photo={coastDawn} category="Market" readTime="6 min read" />
+      <ArticleCard title="Sample note on how a collective sale works" href="#" photo={beachfront} category="Guide" readTime="4 min read" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4" id="kit-appraisal">
+    <p class="label-caps px-5 text-text-tertiary lg:px-12">AppraisalCta full · 95D-0 / KO5-0</p>
+    <AppraisalCta
+      variant="full"
+      photo={coastAerial}
+      eyebrow="Thinking of selling"
+      title="Know what your site is worth before anyone else does."
+      lede="A written appraisal within five working days, with the planning reasons behind the number. Nothing is listed without your say."
+      phone="07 5538 8835"
+    />
+    <p class="label-caps px-5 pt-8 text-text-tertiary lg:px-12">AppraisalCta slim · KZX-0 / O5I-0</p>
+    <AppraisalCta variant="slim" photo={coastDawn} title="Ready to know what your site is worth?" lede="Sample lede for the slim band." />
+  </div>
+
+  <div class="flex flex-col gap-4" id="kit-partners">
+    <p class="label-caps px-5 text-text-tertiary lg:px-12">PartnersWall wall · 9M3-0 / KLD-0 (filter, +7 tile on phones, join tile)</p>
+    <div class="bg-canford-950 px-5 py-16 lg:px-12">
+      <PartnersWall partners={partners} variant="wall" filter join={{ label: "Join the network", href: "#", note: "Talk to us" }} />
+    </div>
+    <p class="label-caps px-5 pt-8 text-text-tertiary lg:px-12">PartnersWall row · P5 HUE-0 / PM9-0</p>
+    <div class="bg-canford-950 px-5 py-12 lg:px-12">
+      <PartnersWall partners={partners.slice(0, 6)} variant="row" />
+    </div>
+    <p class="label-caps px-5 pt-8 text-text-tertiary lg:px-12">PartnersWall grid · P9 O3I-0 / OAY-0</p>
+    <div class="bg-canford-950 px-5 py-12 lg:px-12">
+      <PartnersWall partners={partners} variant="grid" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 px-5 lg:px-12" id="kit-steps">
+    <p class="label-caps text-text-tertiary">StepRail numerals · 93M-0 / KKL-0 (MO-06)</p>
+    <StepRail steps={steps} variant="numerals" />
+    <p class="label-caps pt-8 text-text-tertiary">StepRail nodes, dark · P5 HJI-0 / PBP-0</p>
+    <div class="bg-canford-950 px-5 py-12 text-limestone-50 lg:px-12">
+      <StepRail
+        steps={[...steps, { title: "Settlement", body: "Sample fifth step for the campaign rail." }].map((s, i) => ({ ...s, duration: i % 2 ? "Sample duration" : "Sample duration" }))}
+        variant="nodes"
+        tone="dark"
+      />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 px-5 lg:px-12" id="kit-ledger">
+    <p class="label-caps text-text-tertiary">Ledger home · 9K9-0 / KDZ-0 (MO-06, MO-08, MO-10; Accordion on phones)</p>
+    <Ledger sales={sales} variant="home" base="/track-record" />
+    <p class="label-caps pt-8 text-text-tertiary">Ledger track · ET5-0 / RWJ-0</p>
+    <Ledger sales={sales} variant="track" />
+    <p class="label-caps pt-8 text-text-tertiary">LotGrid · 909-0 / F1I-0 (MO-12; counts are sample figures from 909-0)</p>
+    <div class="w-fit bg-canford-950 p-6 text-limestone-50">
+      <LotGrid sold={89} total={102} caption />
+    </div>
+    <div class="w-fit bg-canford-950 p-6 text-limestone-50">
+      <LotGrid sold={8} total={36} size="sm" caption noun="lots" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4" id="kit-dataroom">
+    <p class="label-caps px-5 text-text-tertiary lg:px-12">DataRoom locked · ANY-0 / RJA-0</p>
+    <DataRoom
+      photo={coastDawn}
+      eyebrow="Data room"
+      title="Five documents, one form."
+      lede="Sign the confidentiality agreement once and every document opens, including updates during the campaign."
+      docs={docs}
+      summary="3 documents · sample"
+      unlockHref="#kit-dataroom"
+    >
+      <Fragment slot="actions"><Button href="#kit-dataroom" variant="inverse" size="lg" arrow>Sign the confidentiality agreement</Button></Fragment>
+    </DataRoom>
+    <p class="label-caps px-5 pt-8 text-text-tertiary lg:px-12">DataRoom unlocked · FJ0-0</p>
+    <DataRoom photo={coastDawn} eyebrow="Data room" title="Your documents are open." docs={docs} summary="3 documents · sample" unlocked />
+  </div>
 </section>

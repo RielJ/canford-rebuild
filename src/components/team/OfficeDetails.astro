@@ -1,0 +1,101 @@
+---
+import Button from "@/components/ui/Button.astro";
+import StatusDot from "@/components/ui/StatusDot.astro";
+import { OFFICE, telHref } from "@/lib/site";
+
+/**
+ * Address, phone, email and hours, with "Get directions" and "Call" (demo actions; the phone
+ * number is a tel: link on touch).
+ *   glass  P11 "Office card · glass" R1F-0 (440 wide): smoked glass over the map band, live dot.
+ *   light  P9 "Contact" O4W-0: ruled rows on limestone, "Get directions" and "Contact us".
+ */
+interface Props {
+  variant?: "glass" | "light";
+  class?: string;
+}
+
+const { variant = "glass", class: className } = Astro.props;
+const address = `${OFFICE.street}, ${OFFICE.locality}`;
+const caps = "label-glass";
+---
+
+{
+  variant === "glass" ? (
+    <article class:list={["glass flex w-full flex-col overflow-hidden rounded-md lg:w-[440px]", className]} aria-label="Canford office">
+      <header class="flex items-center justify-between gap-3 border-b border-limestone-50/14 px-5 py-[18px] lg:px-7">
+        <p class:list={[caps, "text-text-on-photo-tertiary"]}>Canford office</p>
+        <p class:list={[caps, "flex items-center gap-2 text-text-on-photo-tertiary"]}>
+          <StatusDot tone="open" pulse />
+          {OFFICE.hours.openToday}
+        </p>
+      </header>
+      <dl class="flex flex-col px-5 py-2 lg:px-7">
+        <div class="flex gap-5 py-4">
+          <dt class:list={[caps, "w-[72px] shrink-0 pt-1 text-text-on-photo-tertiary"]}>Visit</dt>
+          <dd class="flex flex-1 flex-col gap-0.5">
+            <span class="text-lead leading-base font-medium text-limestone-50">{OFFICE.street}</span>
+            <span class="text-body-sm leading-sm text-text-on-photo-secondary">Chevron Island, Gold Coast QLD 4217</span>
+          </dd>
+        </div>
+        <div class="flex gap-5 border-t border-limestone-50/14 py-4">
+          <dt class:list={[caps, "w-[72px] shrink-0 pt-1 text-text-on-photo-tertiary"]}>Call</dt>
+          <dd class="flex flex-1 flex-col gap-0.5">
+            <a
+              href={telHref(OFFICE.phone)}
+              class="font-light text-xl leading-7 tracking-snug text-limestone-50 tabular-nums"
+              data-demo="call"
+              data-demo-detail={OFFICE.phone}>{OFFICE.phone}</a>
+            <span class="text-sm leading-5 text-text-on-photo-tertiary">Answered by a person, not a menu.</span>
+          </dd>
+        </div>
+        <div class="flex gap-5 border-t border-limestone-50/14 py-4">
+          <dt class:list={[caps, "w-[72px] shrink-0 pt-1 text-text-on-photo-tertiary"]}>Hours</dt>
+          <dd class="flex flex-1 flex-col gap-0.5 text-body-sm leading-sm">
+            <span class="text-limestone-50">{OFFICE.hours.weekdays}</span>
+            <span class="text-text-on-photo-secondary">{OFFICE.hours.weekend}</span>
+          </dd>
+        </div>
+      </dl>
+      <footer class="flex flex-wrap items-center justify-between gap-4 px-5 pt-4 pb-6 lg:px-7">
+        <Button variant="inverse" size="lg" href={telHref(OFFICE.phone)} demo="call" demoDetail={OFFICE.phone} arrow>
+          Call the office
+        </Button>
+        <Button variant="link-inverse" size="sm" demo="directions" demoDetail={address} arrow>
+          Get directions
+        </Button>
+      </footer>
+    </article>
+  ) : (
+    <div class:list={["flex flex-col justify-between gap-10", className]}>
+      <div class="flex flex-col gap-6">
+        <p class="eyebrow text-brass-600">Visit or call</p>
+        <h2 class="font-display text-3xl leading-3xl tracking-snug lg:text-4xl lg:leading-4xl">Our office, on Chevron Island.</h2>
+      </div>
+      <dl class="flex flex-col">
+        {[
+          ["Address", address],
+          ["Phone", OFFICE.phone],
+          ["Email", OFFICE.email],
+          ["Hours", OFFICE.hours.summary],
+        ].map(([k, v]) => (
+          <div class="flex items-baseline justify-between gap-6 border-t border-border-ink py-[18px] max-lg:flex-col max-lg:gap-1">
+            <dt class:list={[caps, "text-text-tertiary"]}>{k}</dt>
+            <dd class="text-right text-base leading-6 font-medium text-text-heading max-lg:text-left">
+              {k === "Phone" ? (
+                <a href={telHref(OFFICE.phone)} data-demo="call" data-demo-detail={OFFICE.phone}>
+                  {v}
+                </a>
+              ) : (
+                v
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div class="flex flex-wrap gap-3">
+        <Button size="lg" demo="directions" demoDetail={address} class="px-8">Get directions</Button>
+        <Button variant="secondary" size="lg" href="/contact" class="px-8">Contact us</Button>
+      </div>
+    </div>
+  )
+}

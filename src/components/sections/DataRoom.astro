@@ -1,0 +1,158 @@
+---
+import { Picture } from "astro:assets";
+
+/**
+ * Data room band (P3 ANY-0 / RJA-0 locked; P10 FJ0-0 unlocked rows). A photo band with copy on
+ * the left and a glass list of documents. Locked rows show a lock and, for assistive tech, say
+ * what opens them ("Locked. Sign the confidentiality agreement to open."); on phones a locked
+ * row is a link to `unlockHref` (the page's confidentiality sheet). Unlocked rows are download
+ * links. `data-unlocked` on the root swaps the lock icons to open: a page script can set it after
+ * signing, and the shackles lift one row at a time (−25°, 80 ms stagger, CSS only).
+ * MO-09 drifts the photo, MO-04 reveals the rows. Reduced motion: static.
+ *
+ * Slots: `actions` (the call to action under the copy).
+ */
+interface Doc {
+  title: string;
+  /** "42 pages · 8.4 MB". */
+  meta?: string;
+  /** "PDF", "XLSX". */
+  kind?: string;
+  /** Unlocked only: where the file is. */
+  href?: string;
+}
+interface Props {
+  photo: ImageMetadata;
+  position?: string;
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  docs: Doc[];
+  /** Header of the list: "5 documents · 18 MB". */
+  summary?: string;
+  unlocked?: boolean;
+  /** What unlocks the room; read aloud on each locked row. */
+  unlockHint?: string;
+  /** Locked rows link here (phones open the confidentiality sheet from it). */
+  unlockHref?: string;
+  class?: string;
+}
+
+const {
+  photo,
+  position = "center",
+  eyebrow,
+  title,
+  lede,
+  docs,
+  summary,
+  unlocked = false,
+  unlockHint = "Sign the confidentiality agreement to open.",
+  unlockHref,
+  class: className,
+} = Astro.props;
+const key = Math.random().toString(36).slice(2, 7);
+---
+
+<section
+  aria-labelledby={`dr-${key}`}
+  data-unlocked={unlocked ? "" : undefined}
+  class:list={[
+    "relative isolate flex flex-col gap-10 overflow-clip bg-canford-950 px-5 py-16 text-limestone-50 lg:block lg:h-[820px] lg:p-0",
+    className,
+  ]}
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={photo}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+        style={`object-position:${position}`}
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="dr-scrim pointer-events-none absolute inset-0"></div>
+
+  <div class="relative z-2 flex flex-col gap-5 lg:absolute lg:inset-y-0 lg:left-12 lg:w-[560px] lg:justify-center lg:gap-7" data-motion="line-rise">
+    {eyebrow && <p data-follow class="label-caps text-brass-100">{eyebrow}</p>}
+    <h2 id={`dr-${key}`} data-split class="font-display text-3xl leading-3xl tracking-snug md:text-4xl md:leading-4xl lg:text-[64px] lg:leading-[70px]">
+      {title}
+    </h2>
+    {lede && <p data-follow class="max-w-[480px] text-body-sm leading-6 text-text-on-photo-secondary lg:text-[18px] lg:leading-7">{lede}</p>}
+    {Astro.slots.has("actions") && <div data-follow class="flex flex-col gap-3 pt-2 lg:flex-row"><slot name="actions" /></div>}
+  </div>
+
+  <div class="glass relative z-2 overflow-clip rounded-md lg:absolute lg:top-[120px] lg:right-12 lg:w-[600px]">
+    <div class="flex items-center justify-between gap-4 border-b border-hairline-on-dark px-5 py-4 lg:px-7 lg:py-[18px]">
+      <p class="label-glass text-text-on-photo-tertiary">{summary ?? `${docs.length} documents`}</p>
+      <p class="label-glass flex items-center gap-2 text-brass-100">
+        <svg aria-hidden="true" viewBox="0 0 18 18" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="3.5" y="8" width="11" height="8" rx="1" />
+          <path class="dr-shackle" d={unlocked ? "M6 8 V5.5 a3 3 0 0 1 6 0" : "M6 8 V5.5 a3 3 0 0 1 6 0 V8"} />
+        </svg>
+        {unlocked ? "Unlocked" : "Locked"}
+      </p>
+    </div>
+    <ul data-motion="reveal">
+      {
+        docs.map((doc, i) => {
+          const Tag = !unlocked && unlockHref ? "a" : unlocked && doc.href ? "a" : "div";
+          const href = unlocked ? doc.href : unlockHref;
+          return (
+            <li class:list={["border-hairline-on-dark", i > 0 && "border-t"]} style={`--i:${i}`}>
+              <Tag href={Tag === "a" ? href : undefined} class:list={["flex min-h-11 items-center gap-4 px-5 py-4 lg:gap-5 lg:px-7 lg:py-[22px]", Tag === "a" && "dr-row"]} {...(unlocked && doc.href ? { download: "" } : {})}>
+                <span class="figure w-[22px] shrink-0 text-meta leading-xs font-light text-brass-100">{String(i + 1).padStart(2, "0")}</span>
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                  <span class="font-display text-lg leading-6 lg:text-xl lg:leading-7">{doc.title}</span>
+                  {doc.meta && <span class="text-xs leading-label text-text-on-photo-tertiary">{doc.meta}</span>}
+                </span>
+                {doc.kind && <span class="label-glass shrink-0 text-text-on-photo-tertiary max-sm:hidden">{doc.kind}</span>}
+                <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-full border border-control-border-on-dark text-brass-100">
+                  <svg viewBox="0 0 18 18" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <rect x="3.5" y="8" width="11" height="8" rx="1" />
+                    <path class="lock-shackle" d="M6 8 V5.5 a3 3 0 0 1 6 0 V8" style={`transition-delay:calc(var(--i) * var(--motion-stagger))`} />
+                  </svg>
+                </span>
+                <span class="sr-only">{unlocked ? (doc.href ? ". Download." : ". Unlocked.") : `. Locked. ${unlockHint}`}</span>
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Frame scrim: 0.9 → 0.62 → 0.4 left to right; phones darken evenly (≥ 0.6 under text). */
+  .dr-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 80%, transparent) 0%,
+      color-mix(in oklab, var(--color-canford-950) 86%, transparent) 100%
+    );
+  }
+  @media (min-width: 1024px) {
+    .dr-scrim {
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 90%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 62%, transparent) 50%,
+        color-mix(in oklab, var(--color-canford-950) 40%, transparent) 100%
+      );
+    }
+  }
+  @media (hover: hover) {
+    .dr-row {
+      transition: background-color var(--duration-quick) var(--ease-standard);
+    }
+    .dr-row:hover {
+      background-color: color-mix(in oklab, var(--color-limestone-50) 4%, transparent);
+    }
+  }
+</style>

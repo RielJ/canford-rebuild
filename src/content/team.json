@@ -1,0 +1,75 @@
+[
+  {
+    "id": "roland-evans",
+    "name": "Roland Evans",
+    "initials": "RE",
+    "role": "Principal · Sales and appraisals",
+    "real": true,
+    "placeholder": true,
+    "directLine": "07 5538 8801",
+    "email": "roland@canford.au"
+  },
+  {
+    "id": "mia-thompson",
+    "name": "Mia Thompson",
+    "initials": "MT",
+    "role": "Sales director · Off-market",
+    "real": true,
+    "placeholder": true,
+    "directLine": "07 5538 8802",
+    "email": "mia@canford.au",
+    "ring": true
+  },
+  {
+    "id": "james-okafor",
+    "name": "James Okafor",
+    "initials": "JO",
+    "role": "Sales · Beachfront and riverside",
+    "real": true,
+    "placeholder": true,
+    "directLine": "07 5538 8803",
+    "email": "james@canford.au"
+  },
+  {
+    "id": "sophie-lindqvist",
+    "name": "Sophie Lindqvist",
+    "initials": "SL",
+    "role": "Appraisals and listings",
+    "real": true,
+    "placeholder": true,
+    "directLine": "07 5538 8804",
+    "email": "sophie@canford.au"
+  },
+  {
+    "id": "priya-nair",
+    "name": "Priya Nair",
+    "initials": "PN",
+    "role": "Planning analyst",
+    "real": false,
+    "placeholder": true
+  },
+  {
+    "id": "tom-ashby",
+    "name": "Tom Ashby",
+    "initials": "TA",
+    "role": "Sales agent",
+    "real": false,
+    "placeholder": true
+  },
+  {
+    "id": "elena-rossi",
+    "name": "Elena Rossi",
+    "initials": "ER",
+    "role": "Campaign manager",
+    "real": false,
+    "placeholder": true
+  },
+  {
+    "id": "grace-liu",
+    "name": "Grace Liu",
+    "initials": "GL",
+    "role": "Client services",
+    "real": false,
+    "placeholder": true
+  }
+]

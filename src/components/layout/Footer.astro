@@ -6,7 +6,7 @@ import { CONCEPT_NOTE, NAV, OFFICE } from "@/lib/site";
 
 /** P1 · Footer (shared by every page). Newsletter validates, then raises the demo toast. */
 const linkClass =
-  "text-[15px] leading-sm text-text-on-photo transition-colors duration-(--duration-quick) hover:text-brass-100";
+  "text-body-sm leading-sm text-text-on-photo transition-colors duration-(--duration-quick) hover:text-brass-100";
 ---
 
 <footer
@@ -52,8 +52,8 @@ const linkClass =
       <div class="flex flex-col gap-3.5 lg:w-50">
         <h2 class="text-label leading-label tracking-label text-canford-200 uppercase">Office</h2>
         <address class="flex flex-col items-start gap-3.5 not-italic">
-          <span class="text-[15px] leading-sm">{OFFICE.street}</span>
-          <span class="text-[15px] leading-sm">{OFFICE.locality}</span>
+          <span class="text-body-sm leading-sm">{OFFICE.street}</span>
+          <span class="text-body-sm leading-sm">{OFFICE.locality}</span>
           <button type="button" class:list={[linkClass, "figure"]} data-demo="call" data-demo-detail={OFFICE.phone}>
             {OFFICE.phone}
           </button>
@@ -66,7 +66,7 @@ const linkClass =
   </div>
 
   <div
-    class="mt-14 flex flex-col gap-2 border-t border-border-inverse pt-6 text-[13px] leading-5 text-canford-200 lg:mt-20 lg:flex-row lg:justify-between"
+    class="mt-14 flex flex-col gap-2 border-t border-border-inverse pt-6 text-meta leading-5 text-canford-200 lg:mt-20 lg:flex-row lg:justify-between"
   >
     <p>Licensed real estate agency · © 2026 Canford Estate Agents</p>
     <p>Privacy · Terms · ABN 00 000 000 000</p>

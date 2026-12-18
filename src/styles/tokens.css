@@ -145,8 +145,25 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
 
+  /* Steps the Pinion frames use that its token set lacks (counts across DS + P1 frames). */
+  --text-caption: 10px; /* glass caps, map credit */
+  --leading-caption: 14px;
   --text-label: 11px;
   --leading-label: 16px;
+  --text-meta: 13px; /* most common small body size, 258 uses */
+  --leading-meta: 20px;
+  --text-body-sm: 15px;
+  --leading-body-sm: 22px;
+  --text-lead: 17px;
+  --leading-lead: 22px;
+  --text-title-xs: 20px;
+  --leading-title-xs: 26px;
+  --text-title-sm: 24px;
+  --leading-title-sm: 30px;
+  --text-title: 26px;
+  --leading-title: 32px;
+  --text-figure: 32px;
+  --leading-figure: 38px;
   --text-xs: 12px;
   --leading-xs: 18px;
   --text-sm: 14px;

@@ -3,21 +3,24 @@
  * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
  * optional props only.
  *
- * DS 03/06/09 glass: one blurred layer per card (the `glass` utility in global.css).
- * Radius per the prompt: `card` 6 px, `sheet` 8 px (map card, bottom sheets).
+ * DS 07 · Glass panel: smoked glass over a photograph (`glass` in global.css: tint, sheen, 28 px
+ * blur, hairline edge, shadow). One blurred layer per card. Never on flat colour.
+ * Radius per the prompt: `card` 6 px, `sheet` 8 px (map card, bottom sheets). Added `inset`: the
+ * 4 px panel that sits inside a photo card (DS 07 · Photo card).
  */
 import type { HTMLTag } from "astro/types";
 
 interface Props {
   as?: HTMLTag;
-  radius?: "card" | "sheet";
+  radius?: "card" | "sheet" | "inset";
   class?: string;
   [attr: `data-${string}`]: string | boolean | undefined;
 }
 
 const { as: Tag = "div", radius = "card", class: className, ...rest } = Astro.props;
+const RADIUS = { card: "rounded-md", sheet: "rounded-lg", inset: "rounded-sm" } as const;
 ---
 
-<Tag class:list={["glass", radius === "sheet" ? "rounded-lg" : "rounded-md", className]} {...rest}>
+<Tag class:list={["glass", RADIUS[radius], className]} {...rest}>
   <slot />
 </Tag>

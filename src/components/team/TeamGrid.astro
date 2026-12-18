@@ -1,0 +1,101 @@
+---
+import { getContactTeam, getTeam } from "@/lib/team";
+import { telHref } from "@/lib/site";
+
+/**
+ * One data source for two places. People are initials monograms only.
+ *   about    P9 O1N-0 (O93-0 on phones): all eight, a 120 px monogram, name and role. A brass ring
+ *            draws on hover (200 ms); `ring` people (Mia Thompson) show it, as the frame does.
+ *   contact  P11 R4A-0 (R8Z-0): the first four, a 64 px monogram, "Direct line" and email. The
+ *            border goes to ink and the monogram lifts 2 px on hover. On touch the number is a
+ *            tel: link; phone rows are one 44 px tap-to-call target.
+ * Reveal is MO-04 (`data-reveal` per person).
+ */
+interface Props {
+  variant: "about" | "contact";
+  class?: string;
+}
+
+const { variant, class: className } = Astro.props;
+const people = variant === "about" ? await getTeam() : await getContactTeam();
+---
+
+{
+  variant === "about" ? (
+    <ul
+      class:list={["grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[repeat(auto-fill,minmax(312px,1fr))] lg:gap-x-8 lg:gap-y-16", className]}
+      data-motion="reveal"
+      data-team="about"
+    >
+      {people.map((p) => (
+        <li class="group flex flex-col gap-5 max-lg:gap-4" data-reveal data-person={p.id}>
+          <span
+            aria-hidden="true"
+            class:list={[
+              "flex size-[120px] shrink-0 items-center justify-center rounded-full border border-limestone-50/16 bg-canford-900 font-display text-3xl leading-[44px] tracking-[0.06em] text-limestone-50 transition-shadow duration-(--duration-quick) ease-standard max-lg:size-24 max-lg:text-2xl",
+              p.data.ring
+                ? "shadow-[0_0_0_4px_var(--color-bg),0_0_0_5px_var(--color-brass-600)]"
+                : "[@media(hover:hover)]:group-hover:shadow-[0_0_0_4px_var(--color-bg),0_0_0_5px_var(--color-brass-600)]",
+            ]}
+          >
+            {p.data.initials}
+          </span>
+          <div class="flex flex-col gap-1">
+            <h3 class="font-display text-title-sm leading-title-sm text-text-heading max-lg:text-xl max-lg:leading-7">
+              {p.data.name}
+            </h3>
+            <p class="text-sm leading-5 text-text-secondary">{p.data.role}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class:list={["grid gap-3 lg:grid-cols-4 lg:gap-6", className]} data-motion="reveal" data-team="contact">
+      {people.map((p) => (
+        <li
+          class="group flex flex-col rounded-md border border-border-ink bg-bg-raised transition-[border-color] duration-(--duration-quick) ease-standard lg:gap-6 lg:p-[28px_28px_24px] [@media(hover:hover)]:hover:border-text-heading"
+          data-reveal
+          data-person={p.id}
+        >
+          <div class="flex items-center gap-4 max-lg:p-4 lg:flex-col lg:items-start lg:gap-6">
+            <span
+              aria-hidden="true"
+              class="flex size-16 shrink-0 items-center justify-center rounded-full bg-canford-900 font-display text-xl leading-7 tracking-caps text-limestone-50 transition-transform duration-(--duration-quick) ease-standard [@media(hover:hover)]:group-hover:-translate-y-0.5"
+            >
+              {p.data.initials}
+            </span>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-display text-title-sm leading-title-sm text-text-heading max-lg:text-xl max-lg:leading-7">
+                {p.data.name}
+              </h3>
+              <p class="text-sm leading-5 text-text-secondary">{p.data.role}</p>
+            </div>
+          </div>
+          {p.data.directLine && (
+            <div class="flex flex-col gap-1 border-t border-border pt-5 max-lg:px-4 max-lg:pb-4 max-lg:pt-4">
+              <p class="label-glass text-text-tertiary">Direct line</p>
+              <a
+                href={telHref(p.data.directLine)}
+                class="inline-flex min-h-11 items-center font-light text-xl leading-7 tracking-snug text-text-heading tabular-nums max-lg:underline max-lg:underline-offset-4 lg:min-h-0"
+                data-demo="call"
+                data-demo-detail={p.data.directLine}
+              >
+                {p.data.directLine}
+              </a>
+              {p.data.email && (
+                <a
+                  href={`mailto:${p.data.email}`}
+                  class="text-sm leading-5 text-text-secondary"
+                  data-demo="email"
+                  data-demo-detail={p.data.email}
+                >
+                  {p.data.email}
+                </a>
+              )}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -1,1 +1,134 @@
 /* Styles owned by the kit-sections package (docs/component-inventory.md §8). Tokens only, no raw values. */
+
+/* ── PhotoHero scrims (DS 11: text on a photo sits on at least 0.6 ink) ───────────────── */
+.ph-scrim-top {
+  background-image: var(--gradient-photo-scrim-top);
+}
+/* Phone: one tall bottom scrim carries the whole copy block (frames: 0.94 → 0.8 at 40 % → 0 at 78 %). */
+.ph-scrim-bottom {
+  background-image: linear-gradient(
+    0deg,
+    color-mix(in oklab, var(--color-canford-950) 94%, transparent) 0%,
+    color-mix(in oklab, var(--color-canford-950) 80%, transparent) 40%,
+    transparent 78%
+  );
+}
+@media (min-width: 1024px) {
+  .ph-scrim-bottom {
+    background-image: var(--gradient-photo-scrim-bottom);
+  }
+}
+.ph-scrim-left {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-canford-950) 60%, transparent) 0%,
+    transparent 60%
+  );
+}
+
+/* Phone: the glass card is a bottom sheet with 16 px top corners, flush to the edges. */
+.ph-sheet {
+  border-bottom-width: 0;
+  border-top-left-radius: calc(var(--radius-lg) * 2);
+  border-top-right-radius: calc(var(--radius-lg) * 2);
+}
+.ph-card {
+  overflow: clip;
+}
+@media (min-width: 1024px) {
+  .ph-sheet {
+    border-bottom-width: 1px;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* ── MO-13 card-hover (kit-controls owns the shared rule; these are the transform targets) ── */
+.card-photo {
+  transition: scale var(--duration-slow) var(--ease-settle);
+}
+.card-panel {
+  transition: translate var(--duration-slow) var(--ease-settle);
+}
+/* Arrow disc: filled limestone as drawn (8X1-0); on fine pointers it rests as an outline and fills on hover. */
+.card-arrow {
+  background-color: var(--color-limestone-50);
+  color: var(--color-canford-950);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--duration-quick) var(--ease-standard),
+    color var(--duration-quick) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-arrow {
+    background-color: transparent;
+    color: var(--color-limestone-50);
+    border-color: var(--color-control-border-on-dark);
+  }
+  [data-card-hover]:hover .card-photo,
+  [data-card-hover]:focus-within .card-photo {
+    scale: var(--motion-scale-hover);
+  }
+  [data-card-hover]:hover .card-panel,
+  [data-card-hover]:focus-within .card-panel {
+    translate: 0 -6px;
+  }
+  [data-card-hover]:hover .card-arrow,
+  [data-card-hover]:focus-within .card-arrow {
+    background-color: var(--color-limestone-50);
+    color: var(--color-canford-950);
+  }
+}
+/* Phones: hover becomes a press state (scale 0.98, 100 ms; P2 I5T-0). */
+@media (hover: none) {
+  [data-card-hover] {
+    transition: scale var(--duration-instant) var(--ease-standard);
+  }
+  [data-card-hover]:active {
+    scale: var(--motion-scale-press);
+  }
+}
+
+/* ── Ledger rows: the brass rail on the open row, the arrow nudge ─────────────────────── */
+.ledger-row::before {
+  content: "";
+  position: absolute;
+  inset-block: -1px 0;
+  left: 0;
+  width: 2px;
+  background-color: var(--color-accent);
+  scale: 1 0;
+  transform-origin: top;
+  transition: scale var(--duration-base) var(--ease-settle);
+}
+.ledger-row[data-active]::before {
+  scale: 1 1;
+}
+@media (hover: hover) {
+  .ledger-row:hover::before,
+  .ledger-row:focus-within::before {
+    scale: 1 1;
+  }
+}
+
+/* ── MO-10 sticky-sync: the active row and its panel part ─────────────────────────────── */
+[data-sync-row] {
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.motion-ready [data-sync-row]:not([data-active]) {
+  opacity: 0.55;
+}
+[data-sync-target] {
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+/* ── DataRoom: the shackle lifts when the room unlocks (P10, 80 ms stagger set in markup) ── */
+.lock-shackle {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  transition: rotate var(--duration-base) var(--ease-settle);
+}
+[data-unlocked] .lock-shackle {
+  rotate: -25deg;
+}

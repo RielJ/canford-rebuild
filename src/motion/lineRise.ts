@@ -49,12 +49,23 @@ export const lineRise: Recipe = (el, { reduced, atRest }) => {
     return () => tl.kill();
   }
 
+  // autoSplit re-splits on every width change. Once the rise has started, a re-split only
+  // re-wraps the lines at rest: building a new `once` trigger here would fire and kill itself
+  // inside ScrollTrigger's resize refresh (TypeError reading 'end') and replay the heading.
+  let started = false;
   const split = SplitText.create(heading, {
     type: "lines",
     mask: "lines",
     autoSplit: true,
     onSplit(self) {
-      const tl = gsap.timeline({ delay, scrollTrigger: trigger });
+      if (started) return;
+      const tl = gsap.timeline({
+        delay,
+        scrollTrigger: trigger,
+        onStart: () => {
+          started = true;
+        },
+      });
       tl.from(self.lines, {
         yPercent: 110,
         duration: dur("reveal"),

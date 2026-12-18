@@ -3,10 +3,25 @@
  * CONTRACT (docs/component-inventory.md §9): props are fixed; the kit-controls package may add
  * optional props only. MO-19 form states attach to the wrapper (`data-field`).
  *
- * DS 07 text field with label, hint and error. `tone="dark"` for glass forms over photos.
+ * DS 07 · Inputs / DS 08 · Fields and focus. `light`: a 52 px box (focus ring canford-600, error
+ * danger with an alert icon). `dark`: the underline-only field for ink and photos with a caps
+ * label; MO-19 draws a brass line over the rule on focus.
  * Inputs are 16 px so iOS does not zoom.
+ *
+ * Added (optional): `optional` tag, `suffix` (e.g. "AUD"), `readonly` (dashed, lock), `disabled`,
+ * `invalidMessage` (the message MO-19 / demoForm shows on blur; renders a hidden error node),
+ * `maxlength`, `pattern`.
  */
-import { errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/variants";
+import { CircleAlert, Lock } from "@lucide/astro";
+import {
+  darkLabelClass,
+  errorClass,
+  fieldClass,
+  hintClass,
+  labelClass,
+  optionalClass,
+  underlineFieldClass,
+} from "@/components/ui/variants";
 
 interface Props {
   label: string;
@@ -25,6 +40,13 @@ interface Props {
   hideLabel?: boolean;
   id?: string;
   class?: string;
+  optional?: boolean;
+  suffix?: string;
+  readonly?: boolean;
+  disabled?: boolean;
+  invalidMessage?: string;
+  maxlength?: number;
+  pattern?: string;
 }
 
 const {
@@ -43,30 +65,69 @@ const {
   hideLabel = false,
   id = `f-${name}`,
   class: className,
+  optional = false,
+  suffix,
+  readonly = false,
+  disabled = false,
+  invalidMessage,
+  maxlength,
+  pattern,
 } = Astro.props;
-const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+const dark = tone === "dark";
+const hasErrorNode = Boolean(error || invalidMessage);
+const describedBy =
+  [hint && `${id}-hint`, hasErrorNode && `${id}-error`].filter(Boolean).join(" ") || undefined;
+// Room at the right for the suffix, the alert icon or the lock.
+const adorn = suffix || error || readonly;
 ---
 
-<div class:list={["flex flex-col gap-2", className]} data-field>
-  <label
-    for={id}
-    class:list={[labelClass, tone === "dark" && "text-text-on-photo-secondary", hideLabel && "sr-only"]}
-  >
-    {label}
-  </label>
-  <input
-    id={id}
-    name={name}
-    type={type}
-    value={value}
-    placeholder={placeholder}
-    required={required}
-    autocomplete={autocomplete}
-    inputmode={inputmode}
-    aria-invalid={error ? "true" : undefined}
-    aria-describedby={describedBy}
-    class={fieldClass({ tone, size })}
-  />
-  {hint && <p id={`${id}-hint`} class={hintClass}>{hint}</p>}
-  {error && <p id={`${id}-error`} class={errorClass}>{error}</p>}
+<div class:list={["flex flex-col", dark ? "gap-1.5" : "gap-2", className]} data-field data-tone={tone} data-motion="form-states">
+  <div class="flex items-baseline justify-between gap-4">
+    <label for={id} class:list={[dark ? darkLabelClass : labelClass, hideLabel && "sr-only"]}>
+      {label}
+    </label>
+    {optional && !hideLabel && <span class={optionalClass}>Optional</span>}
+  </div>
+  <div class="relative">
+    <input
+      id={id}
+      name={name}
+      type={type}
+      value={value}
+      placeholder={placeholder}
+      required={required}
+      autocomplete={autocomplete}
+      inputmode={inputmode}
+      readonly={readonly}
+      disabled={disabled}
+      maxlength={maxlength}
+      pattern={pattern}
+      data-error={invalidMessage}
+      aria-invalid={error ? "true" : undefined}
+      aria-describedby={describedBy}
+      class:list={[
+        dark ? underlineFieldClass({}) : fieldClass({ tone, size, className: "disabled:opacity-(--opacity-disabled)" }),
+        adorn && !dark && "pr-11",
+        suffix && !dark && "pr-16",
+      ]}
+    />
+    {dark && <span aria-hidden="true" data-field-line class="field-line"></span>}
+    {
+      !dark && (suffix || error || readonly) && (
+        <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center gap-2 text-sm leading-5 text-text-secondary">
+          {suffix}
+          {error && <CircleAlert aria-hidden="true" class="size-4.5 text-danger" stroke-width={1.5} />}
+          {readonly && !error && <Lock aria-hidden="true" class="size-4 text-text-secondary" stroke-width={1.25} />}
+        </span>
+      )
+    }
+  </div>
+  {hint && <p id={`${id}-hint`} class:list={[hintClass, dark && "text-text-on-photo-tertiary"]}>{hint}</p>}
+  {
+    hasErrorNode && (
+      <p id={`${id}-error`} class:list={[errorClass, dark && "text-flag-100"]} data-field-error hidden={!error}>
+        <span data-error-text>{error}</span>
+      </p>
+    )
+  }
 </div>

@@ -4,6 +4,8 @@
  * optional props only.
  *
  * Breadcrumb in a hero ("Home / Contact"). The last item is the current page (no href).
+ * DS 07 · Breadcrumb on photo: 13 px, trail at 62 %, slashes at 35 %, current page limestone.
+ * DS 07 · Wayfinding (`light`): 14 px, links underlined with a strong hairline, current page ink.
  */
 interface Props {
   items: Array<{ label: string; href?: string }>;
@@ -12,25 +14,38 @@ interface Props {
 }
 
 const { items, tone = "photo", class: className } = Astro.props;
+const photo = tone === "photo";
 ---
 
 <nav aria-label="Breadcrumb" class={className}>
   <ol
     class:list={[
-      "flex flex-wrap items-center gap-2 text-[13px] leading-xs",
-      tone === "photo" ? "text-text-on-photo-tertiary" : "text-text-secondary",
+      "flex flex-wrap items-center gap-2.5",
+      photo ? "text-meta leading-xs text-text-on-photo-tertiary" : "text-sm leading-sm text-text-secondary",
     ]}
   >
     {
       items.map((item, i) => (
-        <li class="flex items-center gap-2">
-          {i > 0 && <span aria-hidden="true">/</span>}
+        <li class="flex items-center gap-2.5">
+          {i > 0 && (
+            <span aria-hidden="true" class={photo ? "text-limestone-50/35" : "text-text-tertiary"}>
+              /
+            </span>
+          )}
           {item.href ? (
-            <a href={item.href} class="underline-offset-4 hover:underline">
+            <a
+              href={item.href}
+              class:list={[
+                "transition-colors duration-(--duration-quick) ease-standard",
+                photo
+                  ? "hover:text-text-on-photo"
+                  : "border-b border-border-strong hover:border-text-secondary hover:text-text",
+              ]}
+            >
               {item.label}
             </a>
           ) : (
-            <span aria-current="page" class={tone === "photo" ? "text-text-on-photo" : "text-text"}>
+            <span aria-current="page" class={photo ? "text-limestone-50" : "text-text"}>
               {item.label}
             </span>
           )}

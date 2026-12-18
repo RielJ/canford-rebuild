@@ -1,0 +1,139 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import StatusDot from "@/components/ui/StatusDot.astro";
+
+/**
+ * Photo card with a glass panel (P1 Open now 8X1-0, P2 results I5T-0, P3 similar APJ-0, P5
+ * proof HUE-0). The whole card is one link (the title carries it). Plain props, so any page
+ * feeds it from a collection entry.
+ *
+ * MO-13 card-hover: `data-card-hover` marks the card; the CSS in styles/kit/sections.css
+ * scales the photo 1 → 1.04, lifts the panel 6 px and fills the arrow, on fine pointers only.
+ * On phones hover is a press state (scale 0.98, 100 ms). Reveal (MO-04) is the page's job.
+ */
+interface Fact {
+  value: string;
+  label: string;
+}
+interface Props {
+  title: string;
+  href: string;
+  photo: ImageMetadata;
+  alt?: string;
+  /** `object-position` of the photo. */
+  position?: string;
+  /** Brass caps line at the top of the panel (suburb). */
+  kicker?: string;
+  /** Right of the kicker: "EOI closes 28 Mar". */
+  note?: string;
+  /** Chip over the photo, top left: "Open for EOI". */
+  status?: string;
+  statusTone?: "open" | "offer" | "off" | "sold";
+  /** Chip over the photo, top right: "01 / 12". */
+  index?: string;
+  facts?: Fact[];
+  cta?: string;
+  /** Lazy by default; true for a card above the fold. */
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  href,
+  photo,
+  alt = "",
+  position = "center",
+  kicker,
+  note,
+  status,
+  statusTone = "open",
+  index,
+  facts = [],
+  cta = "View site",
+  eager = false,
+  class: className,
+} = Astro.props;
+---
+
+<article
+  data-card-hover
+  class:list={[
+    "relative isolate aspect-[7/8] overflow-clip rounded-md bg-canford-950 text-limestone-50 sm:aspect-[672/600]",
+    className,
+  ]}
+>
+  <Picture
+    src={photo}
+    alt={alt}
+    widths={[480, 800, 1344]}
+    sizes="(min-width: 1024px) 672px, 100vw"
+    formats={["avif", "webp"]}
+    loading={eager ? "eager" : "lazy"}
+    class="card-photo absolute inset-0 size-full object-cover"
+    style={`object-position:${position}`}
+  />
+  <div aria-hidden="true" class="card-scrim pointer-events-none absolute inset-0"></div>
+
+  {
+    (status || index) && (
+      <div class="absolute inset-x-5 top-5 flex items-center justify-between">
+        {status ? (
+          <span class="glass-chip flex h-8 items-center gap-2 rounded-full pr-3.5 pl-3 text-meta leading-xs font-medium">
+            <StatusDot tone={statusTone} />
+            {status}
+          </span>
+        ) : (
+          <span />
+        )}
+        {index && <span class="figure text-sm leading-xs font-light">{index}</span>}
+      </div>
+    )
+  }
+
+  <div class="card-panel glass absolute inset-x-4 bottom-4 flex flex-col overflow-clip rounded-sm">
+    <div class="flex flex-col gap-1.5 px-5 pt-5 pb-4 lg:px-7 lg:pt-6 lg:pb-5">
+      {
+        (kicker || note) && (
+          <div class="flex items-center justify-between gap-3">
+            {kicker && <p class="label-glass text-brass-100">{kicker}</p>}
+            {note && <p class="text-meta leading-xs text-text-on-photo-tertiary">{note}</p>}
+          </div>
+        )
+      }
+      <h3 class="font-display text-2xl leading-8 lg:text-[34px] lg:leading-10">
+        <a href={href} class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{title}</a>
+      </h3>
+    </div>
+    <div class="flex items-center border-t border-hairline-on-dark py-3 pr-3 pl-5 lg:py-4 lg:pr-4 lg:pl-7">
+      <dl class="flex min-w-0 flex-1">
+        {
+          facts.map((fact) => (
+            <div class="flex flex-col-reverse gap-0.5 border-l border-hairline-on-dark px-3 first:border-l-0 first:pl-0 lg:px-6 lg:first:pl-0">
+              <dt class="label-glass text-text-on-photo-tertiary">{fact.label}</dt>
+              <dd class="figure text-base leading-5 whitespace-nowrap">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <span class="hidden pr-3.5 text-sm leading-5 font-medium whitespace-nowrap sm:block">{cta}</span>
+      <span aria-hidden="true" class="card-arrow flex size-11 shrink-0 items-center justify-center rounded-full lg:size-12">
+        <ArrowRight class="size-4" />
+      </span>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* Photo scrim: 0.36 at the top for the chips, 0.5 at the foot behind the panel (8X1-0). */
+  .card-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 36%, transparent) 0%,
+      transparent 22%,
+      transparent 55%,
+      color-mix(in oklab, var(--color-canford-950) 50%, transparent) 100%
+    );
+  }
+</style>

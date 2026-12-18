@@ -1,0 +1,62 @@
+---
+/**
+ * Lot grid of a collective sale (P1 909-0 / KGO-0 inside the result card, P4 F1I-0 / S1C-0 case
+ * study, P5 HLE-0 / PDM-0 stages): one square per lot, the sold ones filled limestone, the rest
+ * outlined. Pass the counts from the case-study data; nothing here is typed in.
+ *
+ * MO-12 lot-fill: the filled squares appear in the order they sold, 8 ms apart, once at 70 % in
+ * view, while the sold count (`data-lot-count`, MO-08) runs alongside. Reduced motion: filled
+ * at rest. The grid is decoration; its text alternative is the sentence in `aria-label`.
+ */
+interface Props {
+  /** Lots sold (the filled squares). */
+  sold: number;
+  /** Lots in the sale. */
+  total: number;
+  /** Square size: `md` 18 px (P1), `sm` 14 px (stage rows on phones). */
+  size?: "md" | "sm";
+  /** Print "89 of 102 lots sold" under the grid. */
+  caption?: boolean;
+  /** Noun for the caption and label: "lots", "units". */
+  noun?: string;
+  /** Squares on the glass (limestone) or on a light surface (canford). */
+  tone?: "dark" | "light";
+  class?: string;
+}
+
+const { sold, total, size = "md", caption = false, noun = "lots", tone = "dark", class: className } = Astro.props;
+
+const cells = Array.from({ length: total }, (_, i) => i < sold);
+const SIZE = { md: "size-[18px]", sm: "size-3.5" } as const;
+const sentence = `${sold} of ${total} ${noun} sold`;
+---
+
+<figure class:list={["flex flex-col gap-3", className]} data-motion="lot-fill">
+  <div role="img" aria-label={sentence} class="flex max-w-[392px] flex-wrap gap-1">
+    {
+      cells.map((filled) =>
+        filled ? (
+          <span
+            data-lot-fill
+            class:list={["rounded-xs", SIZE[size], tone === "dark" ? "bg-limestone-50" : "bg-canford-900"]}
+          />
+        ) : (
+          <span
+            class:list={[
+              "rounded-xs border",
+              SIZE[size],
+              tone === "dark" ? "border-limestone-50/35" : "border-border-strong",
+            ]}
+          />
+        ),
+      )
+    }
+  </div>
+  {
+    caption && (
+      <figcaption class:list={["figure text-sm leading-xs", tone === "dark" ? "text-text-on-photo-secondary" : "text-text-secondary"]}>
+        <span data-lot-count>{sold}</span> of {total} {noun} sold
+      </figcaption>
+    )
+  }
+</figure>

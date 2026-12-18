@@ -1,0 +1,179 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { Picture } from "astro:assets";
+import Accordion from "@/components/ui/Accordion.astro";
+import { formatLand, pad2 } from "@/lib/format";
+import { type Sale, priceSlot, soldLine } from "@/lib/sales";
+
+/**
+ * The sales ledger. All text comes from the sales collection through lib/sales.ts.
+ *
+ *  - `home`  (P1 9K9-0 / KDZ-0): rows of index, name, address, price and a one-line story, beside
+ *    a sticky stage that shows the photo of the row in view (MO-10 sticky-sync: CSS sticky plus
+ *    one ScrollTrigger per row). The open row gets a brass rail on its left edge.
+ *  - `track` (P4 ET5-0 / RWJ-0): the same rows as a table with type, method and land columns,
+ *    no stage. P4's filter chips (kit-controls FilterChips) sit above it.
+ * MO-06 draws each row's top rule, MO-08 counts the prices. Below lg every row is an
+ * Accordion item (price in the title; address, story and link inside). Reduced motion: at rest.
+ */
+interface Props {
+  sales: Sale[];
+  variant?: "home" | "track";
+  /** Row links go to `${base}#${sale.id}`; omit for rows that do not link. */
+  base?: string;
+  class?: string;
+}
+
+const { sales, variant = "home", base, class: className } = Astro.props;
+const home = variant === "home";
+
+const rows = sales.map((sale, i) => {
+  const price = priceSlot(sale);
+  return {
+    sale,
+    index: pad2(i + 1),
+    price,
+    href: base ? `${base}#${sale.id}` : undefined,
+    summary: `${sale.data.name} · ${price.value}`,
+  };
+});
+const COLS = "lg:grid-cols-[22px_minmax(0,1fr)_160px_180px_130px_130px] lg:gap-x-5";
+---
+
+<div
+  class:list={["ledger", home ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-start lg:gap-12" : "", className]}
+  data-motion={home ? "sticky-sync" : undefined}
+>
+  {/* Phones: one Accordion item per sale. */}
+  <div class="lg:hidden">
+    <Accordion items={rows.map((r) => ({ title: `${r.index}  ${r.summary}` }))} single>
+      {
+        rows.map((r, i) => (
+          <Fragment slot={`item-${i}`}>
+            <div class="flex flex-col gap-3 pb-6">
+              <p class="text-meta leading-xs text-text-tertiary">{r.sale.data.location}</p>
+              {r.sale.data.blurb && <p class="text-body-sm leading-6 text-text-secondary">{r.sale.data.blurb}</p>}
+              <p class="label-caps text-text-tertiary">{soldLine(r.sale)}</p>
+              {r.href && (
+                <a href={r.href} class="inline-flex min-h-11 items-center gap-2 text-sm leading-5 font-medium text-text-heading">
+                  Read the sale <ArrowRight class="size-4" />
+                </a>
+              )}
+            </div>
+          </Fragment>
+        ))
+      }
+    </Accordion>
+  </div>
+
+  <ol
+    class="max-lg:hidden"
+    aria-label="Sales ledger"
+    data-motion="rule-draw"
+  >
+    {
+      !home && (
+        <li aria-hidden="true" class:list={["grid items-end pb-3 pl-6", COLS]}>
+          <span />
+          <span class="label-caps text-text-tertiary">Sale</span>
+          <span class="label-caps text-text-tertiary">Type</span>
+          <span class="label-caps text-text-tertiary">Method</span>
+          <span class="label-caps text-text-tertiary">Land</span>
+          <span class="label-caps text-right text-text-tertiary">Price</span>
+        </li>
+      )
+    }
+    {
+      rows.map((r) => (
+        <li
+          id={r.sale.id}
+          data-sync-row={home ? "" : undefined}
+          data-sync-key={r.sale.id}
+          class="ledger-row relative"
+        >
+          <span aria-hidden="true" data-rule class="absolute inset-x-0 top-0 h-px origin-left bg-border-ink" />
+          <div data-rule-text class:list={["flex flex-col gap-3.5 pt-7 pb-[30px] pl-6", !home && "gap-0 py-6"]}>
+            {home ? (
+              <>
+                <div class="flex items-baseline gap-5">
+                  <span class="figure w-[22px] shrink-0 text-meta leading-xs font-light text-accent">{r.index}</span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <h3 class="font-display text-figure leading-figure text-text-heading">
+                      {r.href ? <a href={r.href} class="after:absolute after:inset-0 after:content-['']">{r.sale.data.name}</a> : r.sale.data.name}
+                    </h3>
+                    <p class="text-meta leading-xs text-text-tertiary">{r.sale.data.location}</p>
+                  </div>
+                  <div class="flex shrink-0 flex-col items-end gap-1">
+                    <p class="figure font-sans text-figure leading-figure font-light text-text-heading">
+                      {r.price.kind === "price" ? (
+                        <>
+                          $<span data-motion="count-up" data-count-to={r.price.countTo}>{r.price.figure}</span>m
+                        </>
+                      ) : (
+                        r.price.value
+                      )}
+                    </p>
+                    <p class="label-caps text-text-tertiary">{r.price.label}</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-6 pl-[42px]">
+                  <p class="max-w-[380px] text-body-sm leading-6 text-text-secondary">{r.sale.data.blurb}</p>
+                  {r.href && <ArrowRight aria-hidden="true" class="size-4 shrink-0 text-text-heading" />}
+                </div>
+              </>
+            ) : (
+              <div class={["grid items-baseline", COLS].join(" ")}>
+                <span class="figure text-meta leading-xs font-light text-accent">{r.index}</span>
+                <div class="flex min-w-0 flex-col gap-1">
+                  <h3 class="font-display text-2xl leading-8 text-text-heading">{r.sale.data.name}</h3>
+                  <p class="text-meta leading-xs text-text-tertiary">{r.sale.data.location}</p>
+                </div>
+                <p class="text-sm leading-5 text-text-secondary">{r.sale.data.type}</p>
+                <p class="text-sm leading-5 text-text-secondary">{r.sale.data.method ?? "Not public"}</p>
+                <p class="figure text-sm leading-5 text-text-secondary">{r.sale.data.land ? formatLand(r.sale.data.land) : "Not public"}</p>
+                <p class="figure text-right text-xl leading-7 font-light text-text-heading">{r.price.value}</p>
+              </div>
+            )}
+          </div>
+        </li>
+      ))
+    }
+    <li aria-hidden="true" class="relative h-px"><span data-rule class="absolute inset-0 origin-left bg-border-ink" /></li>
+  </ol>
+
+  {
+    home && (
+      <div class="max-lg:hidden lg:sticky lg:top-28">
+        <div class="relative aspect-[560/620] overflow-clip rounded-md bg-canford-950" aria-hidden="true">
+          {rows.map((r, i) => (
+            <div data-sync-target data-sync-key={r.sale.id} class="ledger-stage absolute inset-0" data-active={i === 0 ? "" : undefined}>
+              <Picture
+                src={r.sale.data.photo}
+                alt=""
+                widths={[560, 1120]}
+                sizes="560px"
+                formats={["avif", "webp"]}
+                loading="lazy"
+                class="size-full object-cover"
+              />
+              <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-canford-950/90 to-transparent px-6 pt-20 pb-6 text-limestone-50">
+                <p class="label-glass text-brass-100">{soldLine(r.sale)}</p>
+                <p class="mt-1 font-display text-2xl leading-8">{r.sale.data.name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .ledger-stage {
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  .ledger-stage[data-active] {
+    opacity: 1;
+  }
+</style>

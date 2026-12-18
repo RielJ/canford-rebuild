@@ -5,10 +5,16 @@
  *
  * A row of chips. `mode="single"` is a radio group ("I am", m² / ha, List / Map): native radio
  * inputs, so it submits with a form and arrow keys work. `mode="toggle"` is a filter row of real
- * buttons with aria-pressed (`data-chip-value`), read by a filter script or island.
- * MO-14 pill-slide: the kit-controls package attaches it via `data-motion="pill-slide"`.
+ * buttons with aria-pressed (`data-chip-value`).
+ * MO-14 pill-slide (`data-motion="pill-slide"`) slides one pill behind the chosen option, keeps
+ * aria-pressed in step for toggle rows and emits a bubbling `chipchange` event
+ * (`detail: { name, values }`) that MO-15 filter and islands listen to.
+ *
+ * Added (optional): `exclusive` (toggle rows only): picking a chip unpicks the others, so the
+ * pill can slide (tabs, List / Map). `segmented`: the joined View toggle / Unit toggle (DS 08 and
+ * DS 07) instead of separate chips.
  */
-import { chipClass } from "@/components/ui/variants";
+import { chipClass, segmentClass, segmentGroupClass } from "@/components/ui/variants";
 
 interface Option {
   value: string;
@@ -28,37 +34,74 @@ interface Props {
   tone?: "dark" | "light";
   /** Mobile: scroll sideways instead of wrapping. */
   scroll?: boolean;
+  exclusive?: boolean;
+  segmented?: boolean;
   class?: string;
 }
 
-const { label, name, options, value, mode = "single", tone = "dark", scroll = false, class: className } = Astro.props;
+const {
+  label,
+  name,
+  options,
+  value,
+  mode = "single",
+  tone = "dark",
+  scroll = false,
+  exclusive = false,
+  segmented = false,
+  class: className,
+} = Astro.props;
 const selected = new Set(Array.isArray(value) ? value : value ? [value] : []);
 // A radio chip is a <label>; it shows the selected style through has-checked (chipClass styles aria-pressed).
 const CHECKED = {
-  dark: "has-checked:border-limestone-50 has-checked:bg-limestone-50 has-checked:text-canford-950",
-  light: "has-checked:border-action has-checked:bg-action has-checked:text-action-text",
+  dark: "has-checked:border-limestone-50 has-checked:bg-limestone-50 has-checked:text-canford-950 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-inverse",
+  light:
+    "has-checked:border-action has-checked:bg-action has-checked:text-action-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
 };
-const row = ["flex gap-2", scroll ? "max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:[scrollbar-width:none]" : "flex-wrap", className];
+const FOCUS = { dark: "focus-visible:outline-focus-inverse", light: "" };
+const row = segmented
+  ? [segmentGroupClass({ tone }), className]
+  : [
+      "relative flex gap-2",
+      scroll ? "max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:[scrollbar-width:none]" : "flex-wrap",
+      className,
+    ];
+const optionClass = (extra: string) =>
+  segmented ? segmentClass({ tone }) : chipClass({ tone, className: extra });
+const count = "text-xs opacity-50 figure";
 ---
 
 {
   mode === "single" ? (
-    <fieldset class:list={row} data-chip-group={name}>
+    <fieldset class:list={row} data-chip-group={name} data-chip-tone={tone} data-motion="pill-slide">
       <legend class="sr-only">{label}</legend>
       {options.map((o) => (
-        <label class={chipClass({ tone, className: `cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${CHECKED[tone]}` })}>
+        <label class={optionClass(`cursor-pointer ${CHECKED[tone]}`)}>
           <input type="radio" class="sr-only" name={name} value={o.value} checked={selected.has(o.value)} />
           {o.label}
-          {o.count !== undefined && <span class="figure opacity-70">{o.count}</span>}
+          {o.count !== undefined && <span class={count}>{o.count}</span>}
         </label>
       ))}
     </fieldset>
   ) : (
-    <div role="group" aria-label={label} class:list={row} data-chip-group={name}>
+    <div
+      role="group"
+      aria-label={label}
+      class:list={row}
+      data-chip-group={name}
+      data-chip-tone={tone}
+      data-chip-exclusive={exclusive ? "" : undefined}
+      data-motion="pill-slide"
+    >
       {options.map((o) => (
-        <button type="button" class={chipClass({ tone })} aria-pressed={selected.has(o.value) ? "true" : "false"} data-chip-value={o.value}>
+        <button
+          type="button"
+          class={optionClass(FOCUS[tone])}
+          aria-pressed={selected.has(o.value) ? "true" : "false"}
+          data-chip-value={o.value}
+        >
           {o.label}
-          {o.count !== undefined && <span class="figure opacity-70">{o.count}</span>}
+          {o.count !== undefined && <span class={count}>{o.count}</span>}
         </button>
       ))}
     </div>

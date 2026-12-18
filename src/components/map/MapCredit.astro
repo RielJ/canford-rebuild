@@ -1,0 +1,61 @@
+---
+import { type ScaleInput, scaleBar } from "@/lib/map";
+
+/**
+ * Map credit line (every map) and an optional scale bar (browsable maps only: P2, P4).
+ * DS 07 "Scale + attribution" AZ2-0. The bar's length is computed from the map's zoom and
+ * projection (lib/map.ts `scaleBar`), a round 1, 2 or 5 km value about 60 to 100 px long at the
+ * rendered size. Without `scale` no bar renders.
+ *
+ * Desktop: bar then credit, side by side. Mobile: right-aligned, limestone at about 45 %.
+ * The parent positions it (absolute, just above the sheet or card).
+ */
+interface Props {
+  /** Zoom and rendered width of the map. Omit on the small location maps. */
+  scale?: ScaleInput & {
+    /** Rendered map width on phones, where the plane is a different size (below `lg`). */
+    mobileWidthPx?: number;
+    /** The phone frame has the credit line but no bar (P2 RB3-0). */
+    desktopOnly?: boolean;
+  };
+  class?: string;
+}
+
+const { scale, class: className } = Astro.props;
+const desktop = scale ? scaleBar(scale) : undefined;
+const mobile = scale?.mobileWidthPx ? scaleBar({ ...scale, widthPx: scale.mobileWidthPx }) : undefined;
+const bars = desktop
+  ? scale?.desktopOnly
+    ? [{ bar: desktop, cls: "max-lg:hidden" }]
+    : mobile && (mobile.km !== desktop.km || mobile.px !== desktop.px)
+      ? [
+          { bar: mobile, cls: "lg:hidden" },
+          { bar: desktop, cls: "max-lg:hidden" },
+        ]
+      : [{ bar: desktop, cls: "" }]
+  : [];
+---
+
+<div
+  class:list={[
+    "pointer-events-none flex items-end justify-end gap-4 font-sans text-caption leading-caption antialiased max-lg:gap-3",
+    className,
+  ]}
+  data-map-credit
+>
+  {
+    bars.map(({ bar, cls }) => (
+      <div class:list={["flex flex-col items-start gap-1", cls]} data-map-scale={bar.km}>
+        <span class="text-text-on-photo-tertiary leading-3">{bar.label}</span>
+        <span
+          aria-hidden="true"
+          class="block h-1 border-x border-b border-limestone-50/60"
+          style={`width:${bar.px}px`}
+        />
+      </div>
+    ))
+  }
+  <p class="text-limestone-50/45 max-lg:text-right">
+    Esri, HERE, Garmin, © OpenStreetMap contributors
+  </p>
+</div>

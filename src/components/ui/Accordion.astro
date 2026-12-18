@@ -5,7 +5,9 @@
  *
  * Disclosure list (FAQ, planning, ledger rows on mobile). Native <details>, so it works without
  * script. `single` keeps one open at a time (the `name` attribute groups them). MO-18 disclose
- * (grid rows 0fr → 1fr) is attached by kit-controls via `data-motion="disclose"`.
+ * (`data-motion="disclose"`) animates grid rows 0fr → 1fr, fades the body up 8 px and turns the
+ * plus into a minus; with `single` it closes the open item as the next one opens.
+ * DS 07 · Accordion: ink rule on top, hairlines between, 17 px medium titles, 16 px plus.
  * Item bodies are named slots: `<Fragment slot="item-0">…</Fragment>`.
  */
 interface Props {
@@ -20,10 +22,11 @@ interface Props {
 const { items, open, single = true, tone = "light", class: className } = Astro.props;
 const group = `acc-${Math.random().toString(36).slice(2, 8)}`;
 const bodies = await Promise.all(items.map((_, i) => Astro.slots.render(`item-${i}`)));
+const dark = tone === "dark";
 ---
 
 <div
-  class:list={["border-t", tone === "dark" ? "border-border-on-dark" : "border-border", className]}
+  class:list={["border-t", dark ? "border-limestone-50/40" : "border-border-ink", className]}
   data-motion="disclose"
 >
   {
@@ -32,15 +35,29 @@ const bodies = await Promise.all(items.map((_, i) => Astro.slots.render(`item-${
         id={item.id}
         name={single ? group : undefined}
         open={open === i}
-        class:list={["group border-b", tone === "dark" ? "border-border-on-dark" : "border-border"]}
+        class:list={["disclose-item border-b", dark ? "border-border-on-dark" : "border-border"]}
       >
-        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg leading-7 [&::-webkit-details-marker]:hidden">
+        <summary
+          class:list={[
+            "flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lead leading-base font-medium [&::-webkit-details-marker]:hidden",
+            dark ? "text-text-on-photo" : "text-text-heading",
+          ]}
+        >
           {item.title}
-          <span aria-hidden="true" class="text-xl transition-transform duration-(--duration-base) group-open:rotate-45">
-            +
-          </span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="disclose-icon size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 8 H14" />
+            <path d="M8 2 V14" class="disclose-icon-v" />
+          </svg>
         </summary>
-        <div class="pb-6" data-disclose-body set:html={bodies[i]} />
+        <div data-disclose-body class="disclose-body">
+          <div class="disclose-inner">
+            <div
+              data-disclose-content
+              class:list={["pb-6 text-body-sm leading-6", dark ? "text-text-on-photo-secondary" : "text-text-secondary"]}
+              set:html={bodies[i]}
+            />
+          </div>
+        </div>
       </details>
     ))
   }

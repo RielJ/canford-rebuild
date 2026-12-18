@@ -1,1 +1,253 @@
-/* Styles owned by the kit-controls package (docs/component-inventory.md §8). Tokens only, no raw values. */
+/* Styles owned by the kit-controls package (docs/component-inventory.md §8). Tokens only, no raw values.
+   Everything here is the at-rest / no-script state; the recipes in motion/registry/controls.ts only
+   move it. Unlayered on purpose: it must beat the utility classes on the same elements. */
+
+:root {
+  --sticky-cta-height: 72px;
+  --card-lift: 6px;
+}
+
+/* ── MO-13 card-hover (CSS only) ─────────────────────────────
+   Put `data-card-hover` on a photo card or article. Inside it: `data-card-media` (the photo layer),
+   `data-card-panel` (the glass panel) and `data-card-arrow` (the round arrow). Fine pointers only.
+   Photo scales 1 → 1.04, the panel lifts 6 px, the arrow fills limestone. Transform only; reduced
+   motion keeps the arrow fill and drops the movement. */
+[data-card-hover] [data-card-media] {
+  transition: scale var(--duration-slow) var(--ease-settle);
+}
+[data-card-hover] [data-card-panel] {
+  transition: translate var(--duration-slow) var(--ease-settle);
+}
+[data-card-hover] [data-card-arrow] {
+  transition:
+    background-color var(--duration-quick) var(--ease-standard),
+    border-color var(--duration-quick) var(--ease-standard),
+    color var(--duration-quick) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-card-hover]:is(:hover, :has(:focus-visible)) [data-card-media] {
+    scale: 1.04;
+  }
+  [data-card-hover]:is(:hover, :has(:focus-visible)) [data-card-panel] {
+    translate: 0 calc(var(--card-lift) * -1);
+  }
+  [data-card-hover]:is(:hover, :has(:focus-visible)) [data-card-arrow] {
+    background-color: var(--color-limestone-50);
+    border-color: var(--color-limestone-50);
+    color: var(--color-canford-950);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-card-hover] [data-card-media],
+  [data-card-hover] [data-card-panel] {
+    transition: none;
+    scale: none;
+    translate: none;
+  }
+}
+
+/* ── MO-14 pill-slide ───────────────────────────────────────
+   The recipe adds [data-pill-ready] and one [data-pill] behind the chosen option; the option's own
+   fill goes transparent so the pill is the only background. Without script the options fill themselves. */
+[data-pill-ready] > [data-pill] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border: 0;
+  border-radius: var(--pill-radius, var(--radius-full));
+  background-color: var(--pill-bg, var(--color-limestone-50));
+  opacity: 0;
+}
+[data-chip-tone="light"] {
+  --pill-bg: var(--color-action);
+}
+[data-pill-ready] > :is([aria-pressed="true"], :has(> input:checked)) {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* ── MO-18 disclose ─────────────────────────────────────────
+   grid rows 0fr → 1fr on the body; the recipe tweens the inline value and keeps [open] until the
+   close finishes. Without script, [open] simply shows the body. */
+.disclose-body {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+details[open] > .disclose-body {
+  grid-template-rows: 1fr;
+}
+.disclose-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+:where(details.disclose-item) > summary {
+  transition: padding-bottom var(--duration-base) var(--ease-standard);
+}
+:where(details.disclose-item[open]:not([data-state]), details.disclose-item[data-state="open"]) > summary {
+  padding-bottom: 0.75rem;
+}
+.disclose-icon-v {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+:where(details.disclose-item[open]:not([data-state]), details.disclose-item[data-state="open"])
+  .disclose-icon-v {
+  transform: rotate(90deg);
+  opacity: 0;
+}
+
+/* ── MO-17 drag-rail ────────────────────────────────────────
+   Native scroll-snap scroller; fine pointers also drag it. The "Drag" disc replaces the cursor
+   over a rail marked [data-rail-cursor] (motion only); otherwise a plain grab cursor. */
+/* Item width: one card plus the peek on mobile, `itemWidth` from lg. */
+.snap-rail [data-rail-track] > * {
+  flex: 0 0 calc(100% - var(--rail-peek, 24px));
+}
+@media (min-width: 1024px) {
+  .snap-rail [data-rail-track] > * {
+    flex: 0 0 var(--rail-item, 416px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-rail-track] {
+    cursor: grab;
+  }
+  [data-rail-track][data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+    scroll-snap-type: none;
+  }
+  [data-rail-disc-on] [data-rail-track] {
+    cursor: none;
+  }
+  [data-rail-disc-on] [data-rail-track] :is(a, button) {
+    cursor: none;
+  }
+}
+[data-rail-track]:focus-visible {
+  outline-offset: 4px;
+}
+[data-rail-disc] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  inline-size: 6.5rem;
+  block-size: 6.5rem;
+  margin: -3.25rem 0 0 -3.25rem;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.6;
+  color: var(--color-text-on-photo);
+  background-color: var(--color-glass-bg);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(var(--blur-chip)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-chip)) saturate(140%);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── MO-16 hover-preview ────────────────────────────────────
+   One floating photo per list. The cursor stays native. */
+[data-hover-preview-img] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  inline-size: 18rem;
+  aspect-ratio: 4 / 5;
+  margin: -9rem 0 0 1.5rem;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+[data-hover-preview-img] > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+@media (hover: none), (pointer: coarse) {
+  [data-hover-preview-img] {
+    display: none;
+  }
+}
+
+/* ── MO-19 form-states ──────────────────────────────────────
+   The brass focus line under a dark (underline-only) field: 1 → 2 px, drawn left to right. */
+[data-field] [data-field-line] {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 2px;
+  background-color: var(--color-accent-inverse);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-quick) var(--ease-standard);
+  pointer-events: none;
+}
+[data-field]:focus-within [data-field-line] {
+  transform: scaleX(1);
+}
+[data-field] [data-field-line][data-invalid] {
+  background-color: var(--color-flag-100);
+}
+[data-field-error] {
+  transition: opacity var(--duration-quick) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-field] [data-field-line],
+  [data-field-error] {
+    transition: none;
+  }
+}
+
+/* Submit button: label → progress ring → tick. The recipe sets [data-state] on the button. */
+[data-submit-progress] {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: var(--radius-full);
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: submit-spin 800ms linear infinite;
+}
+[data-submit-button] [data-submit-progress],
+[data-submit-button] [data-submit-tick] {
+  display: none;
+}
+[data-submit-button][data-state="loading"] [data-submit-label],
+[data-submit-button][data-state="done"] [data-submit-label] {
+  display: none;
+}
+[data-submit-button][data-state="loading"] [data-submit-progress],
+[data-submit-button][data-state="done"] [data-submit-tick] {
+  display: inline-flex;
+}
+@keyframes submit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-submit-progress] {
+    animation: none;
+    border-color: currentColor;
+  }
+}
+
+/* ── Sticky CTA bar ─────────────────────────────────────────
+   While the target is on screen the bar leaves (the recipe animates it); [data-away] is the end state. */
+.sticky-cta[data-away] {
+  visibility: hidden;
+}

@@ -38,7 +38,7 @@ export default function MobileMenu({ path }: Props) {
             <a
               href="/"
               onClick={() => setOpen(false)}
-              className="font-display text-[20px] leading-6 tracking-[0.24em] uppercase"
+              className="font-display text-title-xs leading-6 tracking-[0.24em] uppercase"
               aria-label="Canford Estate Agents, home"
             >
               Canford
@@ -61,7 +61,7 @@ export default function MobileMenu({ path }: Props) {
                       href={item.href}
                       onClick={() => setOpen(false)}
                       aria-current={current ? "page" : undefined}
-                      className="flex min-h-19 items-center justify-between py-4 font-display text-[32px] leading-10"
+                      className="flex min-h-19 items-center justify-between py-4 font-display text-figure leading-10"
                     >
                       {item.label}
                       <ArrowRight

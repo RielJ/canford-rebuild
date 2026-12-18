@@ -1,0 +1,40 @@
+---
+import { ArrowRight, ChevronLeft, ChevronRight } from "@lucide/astro";
+import type { HTMLAttributes } from "astro/types";
+import { roundButtonClass } from "./variants";
+
+/**
+ * DS 07 / 08 round arrow and prev / next: a 44 px circle (40 px `sm`) with an outline at rest that
+ * fills limestone on hover. `arrow` is the card affordance (MO-13 fills it on card hover through
+ * `[data-card-arrow]`); `prev` / `next` are rail and map-card steppers. `href` renders a link.
+ * `active` draws the filled state DS 08 shows as "hover". Always pass `label` (the accessible name).
+ */
+type Props = {
+  direction?: "arrow" | "prev" | "next";
+  label: string;
+  size?: "sm" | "md";
+  tone?: "dark" | "light";
+  active?: boolean;
+  href?: string;
+  class?: string;
+} & Omit<HTMLAttributes<"button">, "class">;
+
+const { direction = "arrow", label, size = "md", tone = "dark", active = false, href, class: className, ...rest } =
+  Astro.props;
+const classes = roundButtonClass({ size, tone, active, className });
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+  class={classes}
+  href={href}
+  type={href ? undefined : "button"}
+  aria-label={label}
+  data-card-arrow={direction === "arrow" ? "" : undefined}
+  data-active={active ? "" : undefined}
+  {...rest}
+>
+  {direction === "prev" && <ChevronLeft aria-hidden="true" class="size-3.5" stroke-width={1.4} />}
+  {direction === "next" && <ChevronRight aria-hidden="true" class="size-3.5" stroke-width={1.4} />}
+  {direction === "arrow" && <ArrowRight aria-hidden="true" class="size-4" stroke-width={1.4} />}
+</Tag>

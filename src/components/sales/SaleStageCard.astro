@@ -47,7 +47,7 @@ const titleId = "sale-stage-title";
     <div class="flex items-center justify-between px-5 pt-3 pb-3.5 lg:border-b lg:border-hairline-on-dark lg:px-6 lg:py-4">
       <h2 id={titleId} class="label-glass text-text-on-photo-tertiary">{title}</h2>
       <p class="flex items-baseline gap-1.5">
-        <span class="figure text-[20px] leading-6 font-light">
+        <span class="figure text-title-xs leading-6 font-light">
           $<span data-motion="count-up" data-motion-load data-count-to={countTarget(total)} data-count-duration="tide" data-count-ease="tide"
             >{millionsFigure(total)}</span
           >m
@@ -95,8 +95,8 @@ const titleId = "sale-stage-title";
                   class="flex items-end justify-between gap-3"
                 >
                   <div class="flex min-w-0 flex-1 flex-col gap-1.5 lg:gap-1">
-                    <h3 class="font-display text-[26px] leading-[30px]">{sale.data.name}</h3>
-                    <p class="text-[13px] leading-xs text-text-on-photo-tertiary">
+                    <h3 class="font-display text-title leading-title-sm">{sale.data.name}</h3>
+                    <p class="text-meta leading-xs text-text-on-photo-tertiary">
                       {sale.data.suburb} · {sale.data.type}
                     </p>
                   </div>

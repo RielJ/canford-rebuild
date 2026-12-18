@@ -30,7 +30,7 @@ All 33 frames are "· Final". Node ids did not change in the move.
 | P11 | Contact           | p-q-0       | `/contact`                    | IJM-0                                                                       | JNJ-0                                                                       |
 | P12 | Not found         | p-r-0       | `404.astro`                   | LGM-0                                                                       | LJ2-0                                                                       |
 
-The nav routes come from `src/lib/site.ts` `NAV`. `tests/routes.ts` lists only `/` so far.
+The nav routes come from `src/lib/site.ts` `NAV`.
 
 ## 2. Motion: how the threads map to code
 
@@ -430,13 +430,13 @@ The threads are prose; MO ids below come from the mapping in §2.
    - IJM-0 R2W-0, M6E-0 RDR-0, JNJ-0 R7W-0, MP9-0 RDS-0 and RB2-0 SSH-0 have the credit but no scale.
    - 4ZA-0 AM5-0, RDT-0 RKU-0 and RO5-0 RPF-0 have neither.
 
-   Decision: build `MapCredit` and use it on all maps.
+   Resolved by the design session: the credit appears on every map (P4 ERE-0 is now the Esri credit). The scale bar appears only on the browsable maps (P2, P4) and is computed from zoom as a round 1, 2 or 5 km at about 60–100 px (P2 about 2 km, P4 1 km). The location maps (P3, P9, P11) have no bar.
 2. **P1 Partners on mobile.** The desktop thread says marquee rows; the mobile thread and the frame (KN4-0) say 10 of 17 plus a "+7" tile. Decision: grid plus tile.
 3. **P6 slot date.** The Step 2 threads say "Thu 22 Jan"; Steps 1 and 3 and the Step 3 frame (SDI-0) say Thu 21 Jan 2027. Decision: 21 Jan 2027 everywhere.
 4. **Prose motion on P7, P8 and P9.** It gives settle 1.06 (1.2 s / 1.4 s), parallax 0.6x / 40 px, and a header change at 120 px. Decision: use the catalogue recipes (§2).
 5. **"Lime" and "coral".** Neither is a token. Decision: lime means the limestone `inverse` button; coral means `--color-danger`.
-6. **Loops.** MO-20 says the 2.4 s pulse is the only loop. The P11 "Open today" dot asks for 1.6 scale every 1.8 s; P9 and P11 pin rings ask for 1.4 and 1.5 scale. Decision: use the single `.pulse` keyframes (`src/styles/global.css`). **Open:** confirm whether the designer wants a distinct dot pulse.
-7. **P3 hero MO-07 boundary.** Kept, because the P3 thread lists it. Only the home hero lost it. **Open:** confirm.
+6. **Loops.** MO-20 says the 2.4 s pulse is the only loop. The P11 "Open today" dot asks for 1.6 scale every 1.8 s; P9 and P11 pin rings ask for 1.4 and 1.5 scale. Resolved by the design session: one MO-20 pulse everywhere, a ring scaling 1 → 1.5 with opacity 0.5 → 0 on a 2.4 s loop, paused off-screen. The threads were fixed. The P9 2020s dot "pulses once" is a one-shot, not a loop.
+7. **P3 hero MO-07 boundary.** Confirmed by the design session: MO-07 stays on the P3 hero photo and site plan.
 8. **P10 has no mobile Unlocked frame.** Decision: reuse the desktop unlocked panel in the mobile sheet.
 9. **P5 mobile PAO-0 (Why sell) and POM-0 (CTA) have no motion threads.** Decision: use their desktop lists.
 10. **Mobile header and footer heights differ** across frames (header 56 vs 64; footer 775–915). Decision: one header and one footer, not separate builds.
@@ -453,7 +453,7 @@ file you don't own, write it under "Blocked on me" in your report instead of mak
 - `src/motion/index.ts`, `src/motion/tokens.ts`, `src/motion/types.ts`, and every existing recipe file
   in `src/motion/` unless your package lists it
 - `src/layouts/**`, `src/components/layout/**`, `src/components/home/HomeHero.astro`
-- `src/pages/kit.astro`, `tests/routes.ts`, `justfile`, `biome.json`, `tsconfig.json`, `astro.config.*`
+- `src/pages/kit.astro`, `justfile`, `biome.json`, `tsconfig.json`, `astro.config.*`
 - `docs/**`
 
 `package.json` and `pnpm-lock.yaml` are owned by kit-data in Phase B. Every other package reports
@@ -510,4 +510,6 @@ cleanup, calls `unhide()` on anything it prehides, and reads timing through `dur
   twice and read the second). Spacing, type, crop and colour visibly match.
 - Reduced motion checked: content is at rest and nothing is hidden.
 - Keyboard: every control is reachable, and the focus ring follows DS 11.
+- No tests. This is a demo: never write or run tests (no Playwright, no `tests/`). Verify in the
+  browser against Pinion.
 - Commit on your worktree branch only. Never push, never merge.

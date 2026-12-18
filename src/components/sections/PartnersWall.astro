@@ -1,0 +1,202 @@
+---
+import { Image } from "astro:assets";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+
+/**
+ * Partner logos on a dark band. Three variants:
+ *  - `wall` (P1 9M3-0 / KLD-0): bordered cells with a small sector label, region filter chips
+ *    (MO-14 pill + MO-15 dim: cells outside the region dim to 0.2), a pointer highlight inside
+ *    the hovered cell, and an optional "join" tile. Phones show the first `mobileLimit` logos plus
+ *    a "+N / More partners" tile that opens the rest.
+ *  - `row`  (P5 proof band HUE-0 / PM9-0): logos only, no borders, 6 across (3 on phones).
+ *  - `grid` (P9 O3I-0 / OAY-0): borderless cells; logos rest at 62 %, hover shows 100 % plus a
+ *    6 % limestone tint over 200 ms.
+ * MO-04 reveals the cells row by row. Reduced motion: shown at rest. Logos are `<img>` with the
+ * firm's name as alt text.
+ */
+interface Partner {
+  name: string;
+  logo: ImageMetadata;
+  /** Optional: small caps label in the wall cell ("Advisory"). */
+  sector?: string;
+  /** Optional: region key used by the wall's filter chips ("Australia"). */
+  region?: string;
+}
+interface Props {
+  partners: Partner[];
+  variant?: "wall" | "row" | "grid";
+  /** Phones: how many logos before the "+N" tile (P1 mobile: 10 of 17). */
+  mobileLimit?: number;
+  /** Wall only: show region filter chips built from `partners[].region`. */
+  filter?: boolean;
+  /** Wall only: the last tile ("Join the network"). */
+  join?: { label: string; href: string; note?: string };
+  class?: string;
+}
+
+const { partners, variant = "wall", mobileLimit = 10, filter = false, join, class: className } = Astro.props;
+
+const regions = [...new Set(partners.map((p) => p.region).filter((r): r is string => Boolean(r)))];
+const hiddenOnPhone = Math.max(0, partners.length - mobileLimit);
+const showMore = variant === "wall" && hiddenOnPhone > 0;
+const bordered = variant === "wall";
+const COLS = {
+  wall: "grid-cols-2 lg:grid-cols-6",
+  row: "grid-cols-3 lg:grid-cols-6",
+  grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
+} as const;
+---
+
+<div data-partners={variant} class:list={["flex flex-col gap-6", className]}>
+  {
+    variant === "wall" && filter && regions.length > 0 && (
+      <ChipGroup
+        label="Filter partners by region"
+        name="partner-region"
+        mode="toggle"
+        tone="dark"
+        scroll
+        value="all"
+        options={[
+          { value: "all", label: "All", count: partners.length },
+          ...regions.map((r) => ({ value: r, label: r, count: partners.filter((p) => p.region === r).length })),
+        ]}
+      />
+    )
+  }
+  <ul
+    data-motion="reveal"
+    data-motion-distance="16"
+    class:list={[
+      "grid",
+      COLS[variant],
+      bordered && "border-t border-l border-hairline-on-dark",
+    ]}
+  >
+    {
+      partners.map((p, i) => (
+        <li
+          data-partner
+          data-region={p.region}
+          data-late={i >= mobileLimit ? "" : undefined}
+          class:list={[
+            "partner-cell relative flex items-center justify-center",
+            variant === "wall" && "h-[104px] border-r border-b border-hairline-on-dark lg:h-[152px]",
+            variant === "row" && "h-16 lg:h-20",
+            variant === "grid" && "h-[104px] lg:h-[152px]",
+            variant === "grid" && "partner-tint",
+            variant === "wall" && i >= mobileLimit && "max-lg:hidden [[data-expanded]_&]:max-lg:flex",
+          ]}
+        >
+          <Image
+            src={p.logo}
+            alt={p.name}
+            width={230}
+            loading="lazy"
+            class:list={[
+              "partner-logo h-auto max-h-9 w-[88px] object-contain lg:w-[115px]",
+              variant === "row" ? "opacity-70" : "opacity-[0.62]",
+            ]}
+          />
+          {p.sector && variant === "wall" && <span class="label-glass absolute top-3.5 left-4 text-[0.625rem] text-limestone-50/36 max-lg:hidden">{p.sector}</span>}
+        </li>
+      ))
+    }
+    {
+      showMore && (
+        <li class="partner-cell relative border-r border-b border-hairline-on-dark lg:hidden" data-partner-more>
+          <button
+            type="button"
+            data-partners-more
+            aria-expanded="false"
+            class="flex h-[104px] w-full flex-col items-center justify-center gap-1 text-limestone-50"
+          >
+            <span class="figure text-2xl leading-8 font-light">+{hiddenOnPhone}</span>
+            <span class="label-glass text-text-on-photo-tertiary">More partners</span>
+          </button>
+        </li>
+      )
+    }
+    {
+      variant === "wall" && join && (
+        <li class="partner-cell relative border-r border-b border-hairline-on-dark">
+          <a href={join.href} class="flex h-[104px] flex-col items-center justify-center gap-1 px-4 text-center lg:h-[152px]">
+            <span class="font-display text-lg leading-6 text-brass-100 lg:text-xl lg:leading-7">{join.label}</span>
+            {join.note && <span class="text-xs leading-xs text-text-on-photo-tertiary">{join.note}</span>}
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</div>
+
+<style>
+  .partner-logo {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  [data-partner] {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  [data-partner][data-dim] {
+    opacity: 0.2;
+  }
+  /* P9: a 6 % limestone tint over 200 ms while hovered. */
+  .partner-tint {
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .partner-cell:hover .partner-logo {
+      opacity: 1;
+    }
+    .partner-tint:hover {
+      background-color: color-mix(in oklab, var(--color-limestone-50) 6%, transparent);
+    }
+    /* P1: a soft highlight follows the pointer inside the hovered cell. */
+    [data-partners="wall"] [data-partner]:hover {
+      background-image: radial-gradient(
+        160px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in oklab, var(--color-limestone-50) 8%, transparent),
+        transparent 70%
+      );
+    }
+  }
+  /* Show the +N tile only while the phone grid is collapsed. */
+  [data-partners][data-expanded] [data-partner-more] {
+    display: none;
+  }
+</style>
+
+<script>
+  /* Region filter (MO-15 dim), phone "+N" expander, pointer highlight. */
+  for (const root of document.querySelectorAll<HTMLElement>("[data-partners]")) {
+    const cells = [...root.querySelectorAll<HTMLElement>("[data-partner]")];
+
+    for (const chip of root.querySelectorAll<HTMLButtonElement>("[data-chip-value]")) {
+      chip.addEventListener("click", () => {
+        const value = chip.dataset.chipValue ?? "all";
+        for (const c of root.querySelectorAll<HTMLButtonElement>("[data-chip-value]")) {
+          c.setAttribute("aria-pressed", String(c === chip));
+        }
+        for (const cell of cells) {
+          cell.toggleAttribute("data-dim", value !== "all" && cell.dataset.region !== value);
+        }
+      });
+    }
+
+    const more = root.querySelector<HTMLButtonElement>("[data-partners-more]");
+    more?.addEventListener("click", () => {
+      root.toggleAttribute("data-expanded", true);
+      more.setAttribute("aria-expanded", "true");
+    });
+
+    if (root.dataset.partners === "wall" && window.matchMedia("(hover: hover)").matches) {
+      for (const cell of cells) {
+        cell.addEventListener("pointermove", (e) => {
+          const r = cell.getBoundingClientRect();
+          cell.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          cell.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+      }
+    }
+  }
+</script>

@@ -31,7 +31,7 @@ const path = Astro.url.pathname;
               <a
                 href={item.href}
                 aria-current={isCurrent(path, item.href) ? "page" : undefined}
-                class="nav-link relative block py-1 text-[15px] leading-sm text-(--hdr-fg) transition-colors duration-(--duration-quick) ease-standard hover:text-(--hdr-strong) aria-[current=page]:text-(--hdr-strong)"
+                class="nav-link relative block py-1 text-body-sm leading-sm text-(--hdr-fg) transition-colors duration-(--duration-quick) ease-standard hover:text-(--hdr-strong) aria-[current=page]:text-(--hdr-strong)"
               >
                 {item.label}
               </a>

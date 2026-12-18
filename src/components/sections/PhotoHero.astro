@@ -1,0 +1,182 @@
+---
+import { Picture } from "astro:assets";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+
+/**
+ * Every non-home photo hero (P2–P12; docs/component-inventory.md §3.2). The photo fills the
+ * frame, scrims sit under the text (DS 11: text on a photo has at least 0.6 ink behind it),
+ * the copy is bottom-left and the glass card bottom-right. Below lg the copy sits at the foot
+ * of the photo and the card becomes a glass bottom sheet (motion/sheet.ts, swipe or tap the
+ * grabber to peek).
+ *
+ * Motion: MO-02 hero-settle on the photo, scrims and card (card at `settleCardAt`), MO-03
+ * line-rise on the headline with the lede and actions following, optional MO-09 drift
+ * (`drift`). Reduced motion: everything fades in 160 ms, no drift. Other motion in a hero
+ * (MO-01 header, MO-07 path-draw, MO-08 count-up, MO-20 countdown) lives in the slots.
+ *
+ * Slots:
+ *   top      top-right controls ("View all photos"); inline above the copy on phones
+ *   meta     row between the breadcrumb and the headline (status chip + place)
+ *   actions  buttons under the lede
+ *   card     the glass card's body; wrapped in glass here, and in a sheet below lg
+ */
+interface Props {
+  photo: ImageMetadata;
+  /** `object-position` of the photo, e.g. "center 62%" (the frames set it per page). */
+  position?: string;
+  /** Desktop height in px (900 P3/P4/P12, 860 P5/P9, 820 P7, 760 P8, 720 P2, 700 P11). */
+  height?: number;
+  /** Phone min-height in px (the phone frames run 700–1013). */
+  mobileHeight?: number;
+  breadcrumb?: Array<{ label: string; href?: string }>;
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  /** Headline size: `xl` 88/92 (P3), `lg` 64/70 (most pages). Phones step 3xl → 4xl. */
+  titleSize?: "xl" | "lg";
+  /** Widths in the frames: 820 (P3), 760 (P2, P5), 640 (P7, P11). */
+  copyWidth?: "sm" | "md" | "lg";
+  /** Which scrims to lay over the photo; the phone gets one tall bottom scrim instead. */
+  scrims?: Array<"top" | "bottom" | "left">;
+  /** MO-09: the photo scrolls slower than the page. */
+  drift?: boolean;
+  /** ms from load that the glass card rises (800 default; home uses 900, P3 phone 600). */
+  settleCardAt?: number;
+  /** Below lg the card is a swipeable sheet; `false` keeps it a plain card in the flow. */
+  sheet?: boolean;
+  /** Accessible name of the card and its grabber. */
+  cardLabel?: string;
+  class?: string;
+}
+
+const {
+  photo,
+  position = "center",
+  height = 900,
+  mobileHeight = 640,
+  breadcrumb,
+  eyebrow,
+  title,
+  lede,
+  titleSize = "lg",
+  copyWidth = "md",
+  scrims = ["top", "bottom", "left"],
+  drift = false,
+  settleCardAt = 800,
+  sheet = true,
+  cardLabel = "Details",
+  class: className,
+} = Astro.props;
+
+const hasCard = Astro.slots.has("card");
+const hasTop = Astro.slots.has("top");
+const hasMeta = Astro.slots.has("meta");
+const hasActions = Astro.slots.has("actions");
+const titleId = `hero-${Math.random().toString(36).slice(2, 8)}`;
+
+const COPY_WIDTH = { sm: "lg:w-[640px]", md: "lg:w-[760px]", lg: "lg:w-[820px]" } as const;
+const TITLE = {
+  xl: "text-3xl leading-3xl md:text-4xl md:leading-4xl lg:text-[88px] lg:leading-[92px]",
+  lg: "text-3xl leading-3xl md:text-4xl md:leading-4xl lg:text-[64px] lg:leading-[70px]",
+} as const;
+---
+
+<section
+  aria-labelledby={titleId}
+  data-motion="hero-settle"
+  data-settle-card-at={settleCardAt}
+  style={`--hero-h:${height}px;--hero-m:${mobileHeight}px`}
+  class:list={[
+    "ph relative isolate flex min-h-(--hero-m) flex-col justify-end overflow-clip bg-canford-950 text-limestone-50 lg:block lg:h-(--hero-h) lg:min-h-0",
+    className,
+  ]}
+>
+  {/* The photo layer is taller than the frame when it drifts (MO-09 hero: 0 → 12 %). */}
+  <div aria-hidden="true" class:list={["absolute inset-x-0", drift ? "-top-[15%] h-[115%]" : "inset-y-0"]}>
+    <div class="size-full" data-motion={drift ? "drift" : undefined} data-motion-drift={drift ? "hero" : undefined}>
+      <Picture
+        src={photo}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="eager"
+        fetchpriority="high"
+        class="size-full object-cover"
+        style={`object-position:${position}`}
+        data-hero-photo
+        data-motion-prehide
+      />
+    </div>
+  </div>
+
+  {scrims.includes("top") && <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-top pointer-events-none absolute inset-0"></div>}
+  {scrims.includes("bottom") && <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-bottom pointer-events-none absolute inset-0"></div>}
+  {scrims.includes("left") && <div aria-hidden="true" data-hero-scrim class="ph-scrim ph-scrim-left pointer-events-none absolute inset-0 max-lg:hidden"></div>}
+
+  {
+    hasTop && (
+      <div class="relative z-2 flex flex-col items-start px-5 pt-24 lg:absolute lg:inset-x-12 lg:top-28 lg:items-end lg:gap-3 lg:p-0 lg:pointer-events-none [&>*]:pointer-events-auto">
+        <slot name="top" />
+      </div>
+    )
+  }
+
+  <div
+    class:list={[
+      "relative z-2 flex flex-col px-5 pt-28 pb-6 lg:absolute lg:bottom-14 lg:left-12 lg:p-0",
+      hasTop && "max-lg:pt-6",
+      COPY_WIDTH[copyWidth],
+    ]}
+    data-motion="line-rise"
+    data-motion-load
+  >
+    {breadcrumb && <Breadcrumb items={breadcrumb} tone="photo" />}
+    {hasMeta && <div class="mt-4 flex flex-wrap items-center gap-3 lg:mt-7 lg:gap-3.5"><slot name="meta" /></div>}
+    {
+      eyebrow && (
+        <p data-follow class="label-caps mt-4 text-brass-100 lg:mt-7">
+          {eyebrow}
+        </p>
+      )
+    }
+    <h1 id={titleId} data-split class:list={["mt-4 font-display tracking-snug text-limestone-50 lg:mt-5", TITLE[titleSize]]}>
+      {title}
+    </h1>
+    {lede && <p data-follow class="mt-4 max-w-[620px] text-body-sm leading-6 text-text-on-photo-secondary lg:mt-[18px] lg:text-[18px] lg:leading-7">{lede}</p>}
+    {hasActions && <div data-follow class="mt-6 flex flex-col gap-3 lg:mt-8 lg:flex-row lg:items-center"><slot name="actions" /></div>}
+  </div>
+
+  {
+    hasCard && (
+      <div class="relative z-2 lg:absolute lg:right-12 lg:bottom-14 lg:w-[400px]">
+        <aside
+          aria-label={cardLabel}
+          data-hero-card
+          data-motion-prehide
+          data-motion={sheet ? "sheet" : undefined}
+          class:list={["glass ph-card text-limestone-50", sheet ? "ph-sheet" : "max-lg:mx-5 max-lg:mb-5 max-lg:rounded-md"]}
+        >
+          {sheet && (
+            <div data-sheet-handle class="lg:hidden">
+              <button type="button" data-sheet-toggle aria-expanded="true" aria-label={`Show or hide ${cardLabel.toLowerCase()}`} class="flex h-6 w-full items-end justify-center">
+                <span aria-hidden="true" class="h-1 w-9 rounded-full bg-limestone-50/40" />
+              </button>
+            </div>
+          )}
+          {
+            sheet ? (
+              <div data-sheet-body>
+                <div>
+                  <slot name="card" />
+                </div>
+              </div>
+            ) : (
+              <slot name="card" />
+            )
+          }
+        </aside>
+      </div>
+    )
+  }
+</section>

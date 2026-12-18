@@ -1,0 +1,117 @@
+---
+/**
+ * DS 07 · Inputs "Country" and DS 08 · Dark select. A native <select> (so the picker, keyboard and
+ * screen readers are the platform's), restyled:
+ *  - `light`: the 52 px field box with a chevron.
+ *  - `dark`: a 36 px pill. `prefix` is the key ("Status", "Sort") at 62 %, the value follows in
+ *    limestone. The visible key is the accessible label unless `label` differs.
+ */
+import { ChevronDown } from "@lucide/astro";
+import { errorClass, fieldClass, hintClass, labelClass, optionalClass, selectPillClass } from "@/components/ui/variants";
+
+interface Props {
+  label: string;
+  name: string;
+  options: Array<{ value: string; label: string }>;
+  value?: string;
+  /** First, empty option such as "Select a country". */
+  placeholder?: string;
+  /** Dark pill only: the key shown before the value. */
+  prefix?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  tone?: "light" | "dark";
+  optional?: boolean;
+  disabled?: boolean;
+  invalidMessage?: string;
+  hideLabel?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  label,
+  name,
+  options,
+  value,
+  placeholder,
+  prefix,
+  hint,
+  error,
+  required = false,
+  tone = "light",
+  optional = false,
+  disabled = false,
+  invalidMessage,
+  hideLabel = false,
+  id = `f-${name}`,
+  class: className,
+} = Astro.props;
+const hasErrorNode = Boolean(error || invalidMessage);
+const describedBy =
+  [hint && `${id}-hint`, hasErrorNode && `${id}-error`].filter(Boolean).join(" ") || undefined;
+const OPTION = "[&>option]:bg-canford-950 [&>option]:text-limestone-50";
+---
+
+{
+  tone === "dark" ? (
+    <label class:list={[selectPillClass, className]} data-field data-tone="dark" data-motion="form-states">
+      <span class:list={["text-xs leading-label text-text-on-photo-tertiary", !prefix && "sr-only"]}>{prefix ?? label}</span>
+      <select
+        id={id}
+        name={name}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={describedBy}
+        aria-label={prefix && prefix !== label ? label : undefined}
+        class={`cursor-pointer appearance-none bg-transparent pr-0 text-base leading-xs font-medium text-limestone-50 lg:text-meta focus-visible:outline-none ${OPTION}`}
+      >
+        {placeholder && <option value="" selected={!value}>{placeholder}</option>}
+        {options.map((o) => <option value={o.value} selected={o.value === value}>{o.label}</option>)}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1/2 right-3.5 size-2.5 -translate-y-1/2 text-limestone-50"
+        stroke-width={1.5}
+      />
+    </label>
+  ) : (
+    <div class:list={["flex flex-col gap-2", className]} data-field data-tone="light" data-motion="form-states">
+      <div class="flex items-baseline justify-between gap-4">
+        <label for={id} class:list={[labelClass, hideLabel && "sr-only"]}>{label}</label>
+        {optional && !hideLabel && <span class={optionalClass}>Optional</span>}
+      </div>
+      <div class="relative">
+        <select
+          id={id}
+          name={name}
+          required={required}
+          disabled={disabled}
+          data-error={invalidMessage}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={describedBy}
+          class={fieldClass({
+            tone: "light",
+            className: "cursor-pointer appearance-none pr-11 has-[option[value='']:checked]:text-text-tertiary disabled:opacity-(--opacity-disabled)",
+          })}
+        >
+          {placeholder && <option value="" selected={!value}>{placeholder}</option>}
+          {options.map((o) => <option value={o.value} selected={o.value === value} class="text-text">{o.label}</option>)}
+        </select>
+        <ChevronDown
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-ink-900"
+          stroke-width={1.5}
+        />
+      </div>
+      {hint && <p id={`${id}-hint`} class={hintClass}>{hint}</p>}
+      {hasErrorNode && (
+        <p id={`${id}-error`} class={errorClass} data-field-error hidden={!error}>
+          <span data-error-text>{error}</span>
+        </p>
+      )}
+    </div>
+  )
+}

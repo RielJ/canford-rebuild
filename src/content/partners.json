@@ -1,0 +1,79 @@
+[
+  { "id": "amp", "name": "AMP", "logo": "../assets/canford/partners-clean/amp.png", "placeholder": true },
+  {
+    "id": "balmain",
+    "name": "Balmain",
+    "logo": "../assets/canford/partners-clean/balmain.png",
+    "placeholder": true
+  },
+  {
+    "id": "bentley",
+    "name": "Bentley",
+    "logo": "../assets/canford/partners-clean/bentley.png",
+    "placeholder": true
+  },
+  { "id": "bmw", "name": "BMW", "logo": "../assets/canford/partners-clean/bmw.png", "placeholder": true },
+  {
+    "id": "cartier",
+    "name": "Cartier",
+    "logo": "../assets/canford/partners-clean/cartier.png",
+    "placeholder": true
+  },
+  {
+    "id": "deloitte",
+    "name": "Deloitte",
+    "logo": "../assets/canford/partners-clean/deloitte.png",
+    "placeholder": true
+  },
+  {
+    "id": "deutsche-bank",
+    "name": "Deutsche Bank",
+    "logo": "../assets/canford/partners-clean/deutsche-bank.png",
+    "placeholder": true
+  },
+  { "id": "ey", "name": "EY", "logo": "../assets/canford/partners-clean/ey.png", "placeholder": true },
+  {
+    "id": "forise",
+    "name": "Forise",
+    "logo": "../assets/canford/partners-clean/forise.png",
+    "placeholder": true
+  },
+  {
+    "id": "hall-chadwick",
+    "name": "Hall Chadwick",
+    "logo": "../assets/canford/partners-clean/hall-chadwick.png",
+    "placeholder": true
+  },
+  {
+    "id": "ho-bee-land",
+    "name": "Ho Bee Land",
+    "logo": "../assets/canford/partners-clean/ho-bee-land.png",
+    "placeholder": true
+  },
+  {
+    "id": "land-rover",
+    "name": "Land Rover",
+    "logo": "../assets/canford/partners-clean/land-rover.png",
+    "placeholder": true
+  },
+  {
+    "id": "morgan-stanley",
+    "name": "Morgan Stanley",
+    "logo": "../assets/canford/partners-clean/morgan-stanley.png",
+    "placeholder": true
+  },
+  { "id": "pwc", "name": "PwC", "logo": "../assets/canford/partners-clean/pwc.png", "placeholder": true },
+  { "id": "rdg", "name": "RDG", "logo": "../assets/canford/partners-clean/rdg.png", "placeholder": true },
+  {
+    "id": "songcheng",
+    "name": "Songcheng",
+    "logo": "../assets/canford/partners-clean/songcheng.png",
+    "placeholder": true
+  },
+  {
+    "id": "wanda",
+    "name": "Wanda",
+    "logo": "../assets/canford/partners-clean/wanda.png",
+    "placeholder": true
+  }
+]

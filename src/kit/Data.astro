@@ -4,9 +4,96 @@
  * Render every component and state the package owns, labelled with its DS 07/08 node id,
  * on the surface it is designed for (limestone, ink, or over a photo).
  */
+import { getCollection } from "astro:content";
+import MapStage from "@/components/map/MapStage.astro";
+import OfficeMap from "@/components/map/OfficeMap.astro";
+import OfficeDetails from "@/components/team/OfficeDetails.astro";
+import TeamGrid from "@/components/team/TeamGrid.astro";
+import { formatMillions } from "@/lib/format";
+import { MAP_ZOOM, onMap } from "@/lib/map";
+import { getInsights } from "@/lib/insights";
+import { getMapSites, saleToMapSite } from "@/lib/opportunities";
+import { disclosedTotalM, getSales } from "@/lib/sales";
+import { SITE_STATUS_LABEL } from "@/lib/sites";
+
+const sites = await getMapSites();
+const sales = await getSales();
+const insights = await getInsights();
+const people = await getCollection("team");
+const partners = await getCollection("partners");
+const total = disclosedTotalM(sales);
+const saleSites = sales.map((s, i) => saleToMapSite(s, i)).filter((s) => onMap(s.lat, s.lng));
+const offMap = sales.length - saleSites.length;
+const counts = (["eoi", "offer", "off"] as const).map((k) => [k, sites.filter((s) => s.status === k).length] as const);
+
+const rows: [string, string | number][] = [
+  ["opportunities", sites.length],
+  ...counts.map(([k, n]): [string, number] => [`  · ${SITE_STATUS_LABEL[k]}`, n]),
+  ["sales", sales.length],
+  ["sales disclosed total", `${formatMillions(total)} (computed from sales.json)`],
+  ["insights", insights.length],
+  ["team", `${people.length} (${people.filter((p) => p.data.real).length} real, ${people.filter((p) => !p.data.real).length} placeholder)`],
+  ["partners", partners.length],
+];
 ---
 
 <section class="border-t border-border px-5 py-16 lg:px-12" aria-labelledby="kit-data">
   <h2 id="kit-data" class="font-display text-3xl leading-3xl">Data</h2>
-  <p class="mt-2 text-text-secondary">Nothing yet.</p>
+
+  <h3 class="mt-10 mb-3 text-sm font-medium text-text-secondary">Collections load (kit-data)</h3>
+  <table class="w-full max-w-xl border-collapse text-sm" data-kit="collections">
+    <tbody>
+      {
+        rows.map(([k, v]) => (
+          <tr class="border-t border-border">
+            <th scope="row" class="py-2 pr-6 text-left font-normal whitespace-pre text-text-secondary">{k}</th>
+            <td class="py-2 tabular-nums">{v}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">
+    MapStage · P2 results map AVH-0 / RB3-0 · 12 opportunities, 2 km scale
+  </h3>
+  <MapStage
+    sites={sites}
+    selectedId={sites[0]?.id}
+    scale={{ zoom: MAP_ZOOM, latitude: -28, widthPx: 1440, desktopOnly: true }}
+    class="h-[560px] rounded-md lg:h-[960px]"
+    label="Opportunities map"
+  />
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">
+    MapStage · P4 sales map EO3-0 · six sales ({offMap} off the map: Willow Vale), plane 2880 px, 1 km scale
+  </h3>
+  <MapStage
+    sites={saleSites}
+    selectedId={saleSites[2]?.id}
+    planeWidth={2880}
+    scale={{ zoom: MAP_ZOOM, latitude: -28, widthPx: 2880, mobileWidthPx: 2880 }}
+    class="h-[500px] rounded-md lg:h-[760px]"
+    label="Sales map"
+  />
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">OfficeMap · band · R2B-0 / R7K-0</h3>
+  <OfficeMap variant="band" />
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">OfficeMap · snippet · O4R-0 / OC6-0</h3>
+  <OfficeMap variant="snippet" class="max-w-[760px]" />
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">TeamGrid · about · O1N-0 / O93-0</h3>
+  <TeamGrid variant="about" />
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">TeamGrid · contact · R4A-0 / R8Z-0</h3>
+  <TeamGrid variant="contact" />
+
+  <h3 class="mt-12 mb-3 text-sm font-medium text-text-secondary">OfficeDetails · glass R1F-0 (on map band) · light O4W-0</h3>
+  <div class="relative isolate overflow-hidden rounded-md bg-canford-950 p-6 lg:p-12">
+    <OfficeDetails variant="glass" />
+  </div>
+  <div class="mt-8 max-w-xl">
+    <OfficeDetails variant="light" />
+  </div>
 </section>

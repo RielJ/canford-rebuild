@@ -1,0 +1,67 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import type { DemoAction } from "@/lib/demo";
+import { buttonClass } from "./variants";
+
+/**
+ * DS 07 · Sticky CTA bar (P3 RNW-0 with `eyebrow`, P5 PQG-0 without). A 72 px glass bar pinned to
+ * the bottom of the viewport on mobile (hidden from `lg`), plus the home-indicator inset.
+ * MO-10 / sticky-cta: it slides out (y 0 → 100 %, 240 ms) while the element matching `target`
+ * (the form it points at) is on screen; with reduced motion it just disappears. `delay` makes it
+ * slide up that many seconds after load (P5: 1.2 after the hero settles); at rest otherwise.
+ * `static` pins nothing: the bar renders inline (the /kit specimen).
+ */
+interface Props {
+  title: string;
+  /** Caps label over the title (stat bar: "EOI closes" / "28 Mar"). */
+  eyebrow?: string;
+  /** Line under the title (text bar). */
+  subtitle?: string;
+  cta: { label: string; href?: string; demo?: DemoAction };
+  /** CSS selector of the element the bar hides over. */
+  target?: string;
+  /** Seconds to wait before the bar slides up on load. */
+  delay?: number;
+  static?: boolean;
+  class?: string;
+}
+
+const { title, eyebrow, subtitle, cta, target, delay, static: inline = false, class: className } = Astro.props;
+const Tag = cta.href ? "a" : "button";
+---
+
+<div
+  class:list={[
+    "sticky-cta glass flex items-center gap-3 border-x-0 border-b-0 px-4 pb-[env(safe-area-inset-bottom)]",
+    inline ? "relative" : "fixed inset-x-0 bottom-0 z-40 lg:hidden",
+    className,
+  ]}
+  style="min-height:calc(var(--sticky-cta-height) + env(safe-area-inset-bottom))"
+  data-motion="sticky-cta"
+  data-sticky-target={target}
+  data-sticky-delay={delay}
+>
+  <div class:list={["flex min-w-0 flex-col gap-0.5", eyebrow ? "w-19 shrink-0" : "flex-1"]}>
+    {eyebrow && <p class="label-glass text-text-on-photo-tertiary">{eyebrow}</p>}
+    <p
+      class:list={
+        eyebrow
+          ? "figure text-xl leading-7 font-light text-limestone-50"
+          : "text-sm leading-xs font-medium text-limestone-50"
+      }
+    >
+      {title}
+    </p>
+    {subtitle && <p class="text-xs leading-label text-text-on-photo-tertiary">{subtitle}</p>}
+  </div>
+  <Tag
+    class={buttonClass({ variant: "inverse", className: eyebrow ? "flex-1 text-base" : "text-base" })}
+    style={eyebrow ? "height:3.25rem;padding-inline:0.75rem" : "height:3rem;padding-inline:1.375rem"}
+    href={cta.href}
+    type={cta.href ? undefined : "button"}
+    data-demo={cta.demo}
+  >
+    {cta.label}
+    <ArrowRight size={16} stroke-width={1.4} aria-hidden="true" />
+  </Tag>
+</div>

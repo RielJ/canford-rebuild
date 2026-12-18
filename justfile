@@ -30,20 +30,14 @@ check:
 fix:
     pnpm biome check --write .
 
-# Playwright smoke + axe tests against a production build
-test *args:
-    pnpm playwright test {{args}}
+# Everything CI runs (demo project: no test suite)
+ci: check build
 
-# Screenshot routes at 1440 and 390 into docs/compare/
-shots *args:
-    pnpm playwright test --project=shots {{args}}
-
-# Everything CI runs
-ci: check build test
-
-# Fail if a raw hex colour lands in a component
+# Fail if a raw colour or a small off-token text size lands in components or pages.
+# Use colour tokens (bg-canford-950/78, color-mix(var(--color-…))) and the type steps in
+# tokens.css (text-caption, text-meta, text-body-sm, text-lead, text-title-xs/sm, text-title, text-figure).
 tokens-guard:
-    @! rg -n "#[0-9a-fA-F]{6}\b" src/components && echo "No raw hex colours in components."
+    @! rg -n "#[0-9a-fA-F]{6}\b|rgba?\((11|246|243) |text-\[(10|13|15|17|20|24|26|32)px\]" src/components src/pages src/kit && echo "Tokens only: clean."
 
 # Deploy a preview to Vercel
 deploy-preview:

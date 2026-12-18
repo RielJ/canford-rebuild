@@ -1,0 +1,43 @@
+---
+/**
+ * Frame for one /kit specimen: a caption with its DS node id, on the surface it is designed for
+ * (limestone, ink, or over a photograph).
+ */
+import { Image } from "astro:assets";
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+
+interface Props {
+  node: string;
+  title: string;
+  surface?: "light" | "ink" | "photo";
+  class?: string;
+}
+
+const { node, title, surface = "light", class: className } = Astro.props;
+---
+
+<div class="flex min-w-0 flex-col gap-3">
+  <p class="label-caps text-text-tertiary">
+    {title} <span class="text-text-secondary">· DS {node}</span>
+  </p>
+  <div
+    class:list={[
+      "relative isolate overflow-hidden rounded-xs p-5 lg:p-8",
+      surface === "light" && "border border-border bg-bg",
+      surface !== "light" && "text-text-on-photo",
+      surface === "ink" && "bg-canford-950",
+      className,
+    ]}
+    data-surface={surface === "light" ? "light" : "dark"}
+  >
+    {
+      surface === "photo" && (
+        <>
+          <Image src={coastAerial} alt="" widths={[800, 1600]} sizes="(min-width: 1024px) 60vw, 100vw" class="absolute inset-0 -z-10 size-full object-cover" />
+          <div aria-hidden="true" class="scrim-hero absolute inset-0 -z-10"></div>
+        </>
+      )
+    }
+    <slot />
+  </div>
+</div>

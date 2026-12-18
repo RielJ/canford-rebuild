@@ -8,6 +8,8 @@
  * kit-controls via `data-motion="drag-rail"`. Children are the cards; each direct child of the
  * slot becomes a snap item (the component wraps nothing, so pass <li>-free cards).
  */
+import RoundButton from "./RoundButton.astro";
+
 interface Props {
   /** Accessible name of the list. */
   label: string;
@@ -56,8 +58,8 @@ const {
     {
       controls && (
         <div class="flex gap-2 max-lg:hidden">
-          <button type="button" data-rail-prev aria-label="Previous">‹</button>
-          <button type="button" data-rail-next aria-label="Next">›</button>
+          <RoundButton direction="prev" label="Previous" tone={tone === "light" ? "light" : "dark"} data-rail-prev />
+          <RoundButton direction="next" label="Next" tone={tone === "light" ? "light" : "dark"} data-rail-next />
         </div>
       )
     }

@@ -104,19 +104,19 @@ const { sales, openCount, start = 2 } = Astro.props;
       >
         The coast’s land, sold on the facts
       </h1>
-      <p data-follow class="mt-4 max-w-text text-[15px] leading-6 text-limestone-50/86 lg:text-[17px] lg:leading-7 lg:text-limestone-100">
+      <p data-follow class="mt-4 max-w-text text-body-sm leading-6 text-limestone-50/86 lg:text-lead lg:leading-7 lg:text-limestone-100">
         Every pin is a sale Canford ran. Tap one to read it.
       </p>
       <div data-follow class="mt-6 flex flex-col gap-3 lg:mt-7 lg:flex-row lg:items-center">
-        <Button href="/opportunities" variant="inverse" size="lg" class="max-lg:h-input max-lg:text-[15px]">
+        <Button href="/opportunities" variant="inverse" size="lg" class="max-lg:h-input max-lg:text-body-sm">
           View opportunities
         </Button>
-        <Button href="/appraisal" variant="outline-inverse" size="lg" class="max-lg:h-input max-lg:text-[15px]">
+        <Button href="/appraisal" variant="outline-inverse" size="lg" class="max-lg:h-input max-lg:text-body-sm">
           Book a confidential appraisal
         </Button>
         <a
           href="/opportunities?status=open"
-          class="flex h-6 items-center gap-2 text-[13px] leading-xs text-text-on-photo-tertiary transition-colors duration-(--duration-quick) hover:text-limestone-50 lg:pl-3"
+          class="flex h-6 items-center gap-2 text-meta leading-xs text-text-on-photo-tertiary transition-colors duration-(--duration-quick) hover:text-limestone-50 lg:pl-3"
         >
           <StatusDot tone="open" pulse />
           {openCount} sites open now
@@ -161,12 +161,16 @@ const { sales, openCount, start = 2 } = Astro.props;
   /* Phone scrims: 0.78 → 0 over the top 200 px; the copy band darkens 280 → 780 px (P1 mobile). */
   .hero-scrims {
     background-image:
-      linear-gradient(180deg, rgb(11 26 22 / 0.78) 0, rgb(11 26 22 / 0) 200px),
       linear-gradient(
         180deg,
-        rgb(11 26 22 / 0) 280px,
-        rgb(11 26 22 / 0.78) 505px,
-        rgb(11 26 22 / 0.96) 780px,
+        color-mix(in oklab, var(--color-canford-950) 78%, transparent) 0,
+        transparent 200px
+      ),
+      linear-gradient(
+        180deg,
+        transparent 280px,
+        color-mix(in oklab, var(--color-canford-950) 78%, transparent) 505px,
+        color-mix(in oklab, var(--color-canford-950) 96%, transparent) 780px,
         var(--color-canford-950) 780px
       );
   }
@@ -175,7 +179,11 @@ const { sales, openCount, start = 2 } = Astro.props;
     .hero-scrims {
       background-image:
         var(--gradient-photo-scrim-top), var(--gradient-photo-scrim-bottom),
-        linear-gradient(90deg, rgb(11 26 22 / 0.4) 0%, rgb(11 26 22 / 0) 55%);
+        linear-gradient(
+          90deg,
+          color-mix(in oklab, var(--color-canford-950) 40%, transparent) 0%,
+          transparent 55%
+        );
     }
   }
 </style>

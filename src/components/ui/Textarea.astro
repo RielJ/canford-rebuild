@@ -1,0 +1,99 @@
+---
+/**
+ * DS 07 · Inputs "Message": a 128 px box, label with an optional tag, and a 0 / 600 counter that
+ * MO-19 keeps current (`data-field-count`). Same props as Field where they apply.
+ */
+import {
+  darkLabelClass,
+  errorClass,
+  hintClass,
+  labelClass,
+  optionalClass,
+  textareaClass,
+} from "@/components/ui/variants";
+
+interface Props {
+  label: string;
+  name: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  tone?: "light" | "dark";
+  rows?: number;
+  /** Shows the "0 / max" counter. */
+  maxlength?: number;
+  optional?: boolean;
+  disabled?: boolean;
+  readonly?: boolean;
+  invalidMessage?: string;
+  hideLabel?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  label,
+  name,
+  value,
+  placeholder,
+  hint,
+  error,
+  required = false,
+  tone = "light",
+  rows = 4,
+  maxlength,
+  optional = false,
+  disabled = false,
+  readonly = false,
+  invalidMessage,
+  hideLabel = false,
+  id = `f-${name}`,
+  class: className,
+} = Astro.props;
+const dark = tone === "dark";
+const hasErrorNode = Boolean(error || invalidMessage);
+const describedBy =
+  [hint && `${id}-hint`, hasErrorNode && `${id}-error`].filter(Boolean).join(" ") || undefined;
+---
+
+<div class:list={["flex flex-col gap-2", className]} data-field data-tone={tone} data-motion="form-states">
+  <div class="flex items-baseline justify-between gap-4">
+    <label for={id} class:list={[dark ? darkLabelClass : labelClass, hideLabel && "sr-only"]}>{label}</label>
+    {optional && !hideLabel && <span class={optionalClass}>Optional</span>}
+  </div>
+  <textarea
+    id={id}
+    name={name}
+    rows={rows}
+    placeholder={placeholder}
+    required={required}
+    disabled={disabled}
+    readonly={readonly}
+    maxlength={maxlength}
+    data-error={invalidMessage}
+    aria-invalid={error ? "true" : undefined}
+    aria-describedby={describedBy}
+    class={textareaClass({ tone })}>{value}</textarea
+  >
+  {
+    (hint || maxlength) && (
+      <div class="flex justify-between gap-4">
+        {hint ? <p id={`${id}-hint`} class:list={[hintClass, dark && "text-text-on-photo-tertiary"]}>{hint}</p> : <span />}
+        {maxlength && (
+          <span class="text-meta leading-5 text-text-tertiary tabular-nums" data-field-count={maxlength}>
+            {(value ?? "").length} / {maxlength}
+          </span>
+        )}
+      </div>
+    )
+  }
+  {
+    hasErrorNode && (
+      <p id={`${id}-error`} class:list={[errorClass, dark && "text-flag-100"]} data-field-error hidden={!error}>
+        <span data-error-text>{error}</span>
+      </p>
+    )
+  }
+</div>

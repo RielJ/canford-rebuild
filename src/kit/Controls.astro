@@ -1,12 +1,353 @@
 ---
 /**
  * /kit section owned by the kit-controls package (docs/component-inventory.md §8).
- * Render every component and state the package owns, labelled with its DS 07/08 node id,
- * on the surface it is designed for (limestone, ink, or over a photo).
+ * Every component and state the package owns, labelled with its DS 07 / 08 node id, on the
+ * surface it is designed for (limestone, ink, over a photograph). Hover and focus are forced
+ * with `demo-hover` / `demo-focus` so the states can be compared; the live ones work too.
  */
+import coastAerial from "@/assets/canford/coast-aerial.jpg";
+import coastDawn from "@/assets/canford/coast-dawn.jpg";
+import Accordion from "@/components/ui/Accordion.astro";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+import GlassPanel from "@/components/ui/GlassPanel.astro";
+import RoundButton from "@/components/ui/RoundButton.astro";
+import SectionHead from "@/components/ui/SectionHead.astro";
+import Select from "@/components/ui/Select.astro";
+import SnapRail from "@/components/ui/SnapRail.astro";
+import StickyCtaBar from "@/components/ui/StickyCtaBar.astro";
+import Textarea from "@/components/ui/Textarea.astro";
+import Specimen from "./ControlsSpecimen.astro";
+
+const countries = [
+  { value: "au", label: "Australia" },
+  { value: "nz", label: "New Zealand" },
+  { value: "sg", label: "Singapore" },
+];
+const sites = [
+  { name: "Tweed Heads West", type: "development", status: "open", img: coastAerial.src },
+  { name: "Ferny Avenue", type: "development", status: "offer", img: coastDawn.src },
+  { name: "Old Burleigh Road", type: "collective", status: "open", img: coastAerial.src },
+  { name: "Kirkwood Road", type: "development", status: "off", img: coastDawn.src },
+  { name: "Broadbeach South", type: "collective", status: "offer", img: coastAerial.src },
+  { name: "Surfers Royale", type: "collective", status: "off", img: coastDawn.src },
+];
+const statusOptions = [
+  { value: "all", label: "All", count: sites.length },
+  { value: "open", label: "Open for EOI" },
+  { value: "offer", label: "Under offer" },
+  { value: "off", label: "Off-market" },
+];
+const faq = [
+  { title: "What is an expression of interest?" },
+  { title: "Can overseas buyers purchase development sites?" },
+  { title: "Who prepares the survey and zoning report?" },
+];
 ---
 
 <section class="border-t border-border px-5 py-16 lg:px-12" aria-labelledby="kit-controls">
   <h2 id="kit-controls" class="font-display text-3xl leading-3xl">Controls</h2>
-  <p class="mt-2 text-text-secondary">Nothing yet.</p>
+  <p class="mt-2 max-w-text text-text-secondary">
+    kit-controls: contract components, state matrix and motion recipes MO-13 to MO-19. Nodes are
+    Pinion DS 07 (185-0) and DS 08 (1MG-0).
+  </p>
+
+  <div class="mt-12 flex flex-col gap-16">
+    {/* ───────────── Limestone ───────────── */}
+    <div class="grid gap-8 lg:grid-cols-2">
+      <Specimen node="19R-0" title="Fields · default, filled, optional, suffix">
+        <div class="grid gap-6 lg:grid-cols-2">
+          <Field label="Full name" name="k-name" value="Mei Tanaka" hint="As it appears on your ID" />
+          <Select label="Country" name="k-country" options={countries} placeholder="Select a country" />
+          <Field label="Budget" name="k-budget" placeholder="e.g. 2,000,000" suffix="AUD" optional hint="In AUD. Leave blank if unsure." inputmode="numeric" />
+          <Textarea label="Message" name="k-msg" placeholder="What would you like to know about the site?" optional maxlength={600} class="lg:col-span-2" />
+        </div>
+      </Specimen>
+
+      <Specimen node="1MG-0" title="Fields and focus · hover, focus, error, read-only, disabled">
+        <div class="grid gap-6 lg:grid-cols-2">
+          <Field label="Email" name="k-e1" placeholder="you@company.com" />
+          <div class="demo-hover"><Field label="Email · hover" name="k-e2" placeholder="you@company.com" /></div>
+          <div class="demo-focus"><Field label="Email · focus" name="k-e3" value="mei.tanaka@" /></div>
+          <Field label="Email · error" name="k-e4" value="mei.tanaka@outlook" error="Add the part after the @, for example outlook.com" />
+          <Field label="Site · read-only" name="k-e5" value="Lot 7, Kirkwood Road" readonly hint="Set by the listing you came from." />
+          <Field label="Email · disabled" name="k-e6" value="mei@canford.com.au" disabled />
+        </div>
+      </Specimen>
+
+      <Specimen node="185-0" title="Segmented · Unit toggle, View (MO-14 pill-slide)" class="lg:col-span-1">
+        <div class="flex flex-wrap items-start gap-8">
+          <ChipGroup label="Unit" name="k-unit" tone="light" segmented value="m2" options={[{ value: "m2", label: "m²" }, { value: "ha", label: "ha" }]} />
+          <ChipGroup label="View" name="k-view" tone="light" segmented value="grid" options={[{ value: "grid", label: "Grid" }, { value: "map", label: "Map" }, { value: "list", label: "List" }]} />
+        </div>
+      </Specimen>
+
+      <Specimen node="185-0" title="Chips on limestone · option chips, filter chips">
+        <div class="flex flex-col gap-5">
+          <ChipGroup label="I am" name="k-iam" tone="light" value="dev" options={[{ value: "dev", label: "A developer" }, { value: "agent", label: "An agent" }, { value: "inv", label: "Investing" }]} />
+          <ChipGroup label="Site type" name="k-type" tone="light" mode="toggle" value={["dev"]} options={[{ value: "dev", label: "Development sites", count: 7 }, { value: "col", label: "Collective sales", count: 3 }]} />
+        </div>
+      </Specimen>
+
+      <Specimen node="185-0" title="Round arrow · prev / next on limestone">
+        <div class="flex flex-wrap items-center gap-4">
+          <RoundButton direction="arrow" tone="light" label="Open site" />
+          <RoundButton direction="arrow" tone="light" active label="Open site (hover)" />
+          <RoundButton direction="prev" tone="light" label="Previous" />
+          <RoundButton direction="next" tone="light" label="Next" />
+          <RoundButton direction="next" tone="light" label="Next" disabled />
+          <RoundButton direction="prev" tone="light" size="sm" label="Previous" />
+        </div>
+      </Specimen>
+
+      <Specimen node="185-0" title="Accordion · FAQ (MO-18 disclose, one open)">
+        <Accordion items={faq} open={0}>
+          <Fragment slot="item-0">A written offer, made by a closing date, that the vendor compares with others. It is not binding until contracts are exchanged.</Fragment>
+          <Fragment slot="item-1">Yes, with approval from the Foreign Investment Review Board where it applies. Angus Cottrell walks every overseas buyer through it.</Fragment>
+          <Fragment slot="item-2">Canford commissions both before a site is listed, and puts them in the data room.</Fragment>
+        </Accordion>
+      </Specimen>
+
+      <Specimen node="185-0" title="Breadcrumb · wayfinding, SectionHead">
+        <div class="flex flex-col gap-8">
+          <Breadcrumb tone="light" items={[{ label: "Home", href: "#" }, { label: "Opportunities", href: "#" }, { label: "Tweed Heads West" }]} />
+          <SectionHead eyebrow="Open now" title="Sites open for expressions of interest" intro="Closing dates are firm. Register early to see the data room." link={{ href: "#", label: "View all sites" }} />
+        </div>
+      </Specimen>
+
+      <Specimen node="1MG-0" title="Form · errors on blur, button → progress → tick (MO-19)">
+        <form class="grid gap-5" data-demo-form="enquire" data-motion="form-states" novalidate>
+          <Field label="Email" name="k-form-email" type="email" required placeholder="you@company.com" invalidMessage="Add the part after the @, for example outlook.com" autocomplete="email" />
+          <Field label="Full name" name="k-form-name" required invalidMessage="Tell us your name" autocomplete="name" />
+          <Button type="submit" class="justify-self-start">Send enquiry</Button>
+        </form>
+      </Specimen>
+    </div>
+
+    {/* ───────────── Filter, hover-preview, rail ───────────── */}
+    <div class="grid gap-8 lg:grid-cols-2">
+      <Specimen node="MO-15" title="Filter · dim" >
+        <div data-filter-scope class="flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-4">
+            <ChipGroup label="Status" name="status" tone="light" mode="toggle" exclusive value="all" options={statusOptions} scroll />
+            <p class="label-caps shrink-0 text-text-secondary"><span data-filter-count>{sites.length}</span> sites</p>
+          </div>
+          <div data-motion="filter" data-filter-mode="dim" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {sites.map((s) => (
+              <div data-filter-item data-filter-status={s.status} class="rounded-xs border border-border bg-bg-raised p-4">
+                <p class="label-caps text-text-tertiary">{s.status}</p>
+                <p class="mt-2 font-display text-lg">{s.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Specimen>
+
+      <Specimen node="MO-15" title="Filter · flip">
+        <div data-filter-scope class="flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-4">
+            <ChipGroup label="Site type" name="type" tone="light" mode="toggle" exclusive value="all" options={[{ value: "all", label: "All" }, { value: "development", label: "Development" }, { value: "collective", label: "Collective" }]} scroll />
+            <p class="label-caps shrink-0 text-text-secondary"><span data-filter-count>{sites.length}</span> sites</p>
+          </div>
+          <div data-motion="filter" data-filter-mode="flip" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {sites.map((s) => (
+              <div data-filter-item data-filter-type={s.type} class="rounded-xs border border-border bg-bg-raised p-4">
+                <p class="label-caps text-text-tertiary">{s.type}</p>
+                <p class="mt-2 font-display text-lg">{s.name}</p>
+              </div>
+            ))}
+          </div>
+          <p data-filter-empty hidden class="text-text-secondary">No sites match.</p>
+        </div>
+      </Specimen>
+
+      <Specimen node="MO-16" title="Hover-preview · fine pointers">
+        <ul data-motion="hover-preview" class="border-t border-border-ink">
+          {sites.slice(0, 4).map((s) => (
+            <li data-preview-src={s.img} class="flex min-h-14 items-center justify-between border-b border-border py-4 text-lead font-medium text-text-heading">
+              {s.name}
+              <span class="text-sm font-normal text-text-secondary">{s.type}</span>
+            </li>
+          ))}
+        </ul>
+      </Specimen>
+
+      <Specimen node="MO-17" title="Drag-rail · limestone">
+        <SnapRail label="Sites" itemWidth="16rem" tone="light">
+          {sites.map((s) => (
+            <div role="listitem" class="rounded-xs border border-border bg-bg-raised p-5">
+              <p class="label-caps text-text-tertiary">{s.status}</p>
+              <p class="mt-8 font-display text-xl">{s.name}</p>
+            </div>
+          ))}
+        </SnapRail>
+      </Specimen>
+    </div>
+
+    {/* ───────────── Ink (DS 08 · Controls on dark) ───────────── */}
+    <Specimen node="CL2-0" title="Controls on ink" surface="ink">
+      <div class="grid gap-10 lg:grid-cols-[auto_1fr]">
+        <div class="flex flex-col gap-3">
+          <p class="label-glass text-text-on-photo-tertiary">Dark chips · on / off</p>
+          <ChipGroup label="Site type" name="k-dchips" mode="toggle" value={["all"]} options={[{ value: "all", label: "All", count: 12 }, { value: "dev", label: "Development sites", count: 7 }, { value: "col", label: "Collective sales", count: 3 }]} />
+        </div>
+        <div class="flex flex-col gap-3">
+          <p class="label-glass text-text-on-photo-tertiary">Dark select</p>
+          <div class="flex flex-wrap gap-3">
+            <Select tone="dark" prefix="Status" label="Status" name="k-dsel1" value="any" options={[{ value: "any", label: "Any" }, { value: "open", label: "Open" }]} />
+            <Select tone="dark" prefix="Sort" label="Sort" name="k-dsel2" value="soon" options={[{ value: "soon", label: "Closing soonest" }, { value: "new", label: "Newest" }]} />
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <p class="label-glass text-text-on-photo-tertiary">View toggle</p>
+          <ChipGroup label="View" name="k-dview" segmented value="map" options={[{ value: "grid", label: "Grid" }, { value: "map", label: "Map" }, { value: "list", label: "List" }]} />
+        </div>
+        <div class="flex flex-wrap items-end gap-8">
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Limestone button</p>
+            <Button variant="inverse" size="lg" arrow>Request the memorandum</Button>
+          </div>
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Round arrow · rest / hover</p>
+            <div class="flex gap-4">
+              <RoundButton label="Open site" />
+              <RoundButton label="Open site (hover)" active />
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <p class="label-glass text-text-on-photo-tertiary">Prev / next</p>
+          <div class="flex items-center gap-4">
+            <RoundButton direction="prev" label="Previous" />
+            <span class="figure text-sm text-text-on-photo">01 <span class="text-text-on-photo-tertiary">/ 12</span></span>
+            <RoundButton direction="next" label="Next" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <p class="label-glass text-text-on-photo-tertiary">Option chips</p>
+          <ChipGroup label="I am" name="k-dopt" value="dev" options={[{ value: "dev", label: "A developer" }, { value: "agent", label: "An agent" }, { value: "inv", label: "Investing" }]} />
+        </div>
+        <div class="grid gap-8 lg:col-span-2 lg:grid-cols-2">
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Dark field · filled / empty</p>
+            <div class="grid gap-6 sm:grid-cols-2">
+              <Field tone="dark" label="Full name" name="k-dn" value="Mei Tanaka" />
+              <Field tone="dark" label="Email" name="k-de" type="email" />
+              <div class="demo-focus"><Field tone="dark" label="Phone · focus" name="k-dp" value="0412 345" /></div>
+              <Field tone="dark" label="Email · error" name="k-dx" value="mei@" error="Add the part after the @" />
+            </div>
+          </div>
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Dark select · field · textarea</p>
+            <div class="grid gap-6">
+              <Textarea tone="dark" label="Message" name="k-dm" placeholder="What would you like to know?" />
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-2">
+          <p class="label-glass mb-3 text-text-on-photo-tertiary">Accordion · on ink</p>
+          <Accordion items={faq} open={1} tone="dark">
+            <Fragment slot="item-0">A written offer, made by a closing date.</Fragment>
+            <Fragment slot="item-1">Yes, with approval from the Foreign Investment Review Board where it applies.</Fragment>
+            <Fragment slot="item-2">Canford commissions both before a site is listed.</Fragment>
+          </Accordion>
+        </div>
+        <div class="lg:col-span-2">
+          <p class="label-glass mb-3 text-text-on-photo-tertiary">Drag-rail · on ink</p>
+          <SnapRail label="Sites on ink" itemWidth="16rem" tone="dark">
+            {sites.map((s) => (
+              <div role="listitem" class="rounded-xs border border-control-border-on-dark p-5">
+                <p class="label-glass text-text-on-photo-tertiary">{s.status}</p>
+                <p class="mt-8 font-display text-xl">{s.name}</p>
+              </div>
+            ))}
+          </SnapRail>
+        </div>
+      </div>
+    </Specimen>
+
+    {/* ───────────── Photo (DS 07 · Over photographs) ───────────── */}
+    <Specimen node="CG0-0" title="Glass on the photograph" surface="photo" class="min-h-[40rem]">
+      <div class="grid gap-10 lg:grid-cols-2">
+        <GlassPanel class="flex flex-col self-start">
+          <div class="flex items-center justify-between border-b border-glass-border px-6 py-4">
+            <p class="label-glass text-text-on-photo-tertiary">Campaign result</p>
+            <p class="label-glass flex items-center gap-2 text-text-on-photo"><span class="size-1.5 rounded-full bg-limestone-50"></span>Sold</p>
+          </div>
+          <p class="figure px-6 py-8 font-display text-5xl leading-none font-light">89 <span class="text-2xl text-text-on-photo-tertiary">/ 102 lots</span></p>
+          <div class="grid grid-cols-3 border-t border-glass-border">
+            <div class="px-6 py-4"><p class="figure text-xl font-light">4,044 m²</p><p class="label-glass mt-1 text-text-on-photo-tertiary">Site area</p></div>
+            <div class="border-l border-glass-border px-6 py-4"><p class="figure text-xl font-light">87%</p><p class="label-glass mt-1 text-text-on-photo-tertiary">Sold</p></div>
+            <div class="border-l border-glass-border px-6 py-4"><p class="figure text-xl font-light">1</p><p class="label-glass mt-1 text-text-on-photo-tertiary">Campaign</p></div>
+          </div>
+        </GlassPanel>
+        <div class="flex flex-col gap-8">
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Breadcrumb · on photo</p>
+            <Breadcrumb items={[{ label: "Home", href: "#" }, { label: "Opportunities", href: "#" }, { label: "Tweed Heads West" }]} />
+          </div>
+          <SectionHead tone="dark" eyebrow="Track record" title="Sold, and sold well" intro="Eighty-nine of 102 lots, settled." link={{ href: "#", label: "See the results" }} />
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Glass panel · inset (photo card)</p>
+            <GlassPanel radius="inset" class="flex items-center justify-between p-5">
+              <div><p class="label-glass text-text-on-photo-tertiary">Tweed Heads West</p><p class="font-display text-xl">Lot 7, Kirkwood Road</p></div>
+              <RoundButton label="Open site" />
+            </GlassPanel>
+          </div>
+          <div class="flex flex-col gap-3">
+            <p class="label-glass text-text-on-photo-tertiary">Chips · view toggle over a photo</p>
+            <ChipGroup label="Map view" name="k-pview" segmented value="map" options={[{ value: "grid", label: "Grid" }, { value: "map", label: "Map" }, { value: "list", label: "List" }]} />
+          </div>
+        </div>
+      </div>
+    </Specimen>
+
+    {/* ───────────── Photo card hover + sticky CTA ───────────── */}
+    <div class="grid gap-8 lg:grid-cols-2">
+      <Specimen node="1MG-0" title="Card hover · MO-13 (CSS only, [data-card-hover])" surface="light">
+        <article data-card-hover class="relative isolate aspect-[4/5] max-w-sm overflow-hidden rounded-md text-text-on-photo">
+          <img src={coastAerial.src} alt="" class="absolute inset-0 -z-10 size-full object-cover" data-card-media loading="lazy" />
+          <GlassPanel radius="inset" class="absolute inset-x-3 bottom-3 flex items-center justify-between p-5" data-card-panel>
+            <div><p class="label-glass text-text-on-photo-tertiary">Tweed Heads West</p><p class="font-display text-xl">Lot 7, Kirkwood Road</p></div>
+            <RoundButton direction="arrow" label="Open site" tabindex="-1" />
+          </GlassPanel>
+        </article>
+      </Specimen>
+
+      <Specimen node="RNW-0 · PQG-0" title="Sticky CTA bar · mobile, static specimens" surface="photo">
+        <div class="flex max-w-sm flex-col gap-6">
+          <StickyCtaBar static eyebrow="EOI closes" title="28 Mar" cta={{ label: "Request the site pack", href: "#" }} />
+          <StickyCtaBar static title="Free appraisal" subtitle="Written, in 5 working days" cta={{ label: "Book", href: "#" }} />
+        </div>
+        <p class="mt-4 text-sm text-text-on-photo-secondary">Below lg the real bar docks to the viewport; it hides over its target (see below).</p>
+      </Specimen>
+    </div>
+  </div>
+
+  <div id="kit-cta-target" class="mt-16 rounded-xs border border-border bg-bg-raised p-6 lg:hidden">
+    <p class="font-display text-xl">The form the sticky bar points at</p>
+    <p class="mt-2 text-text-secondary">While this block is on screen the bar below it slides away.</p>
+  </div>
+  <StickyCtaBar eyebrow="EOI closes" title="28 Mar" cta={{ label: "Request the site pack", href: "#kit-cta-target" }} target="#kit-cta-target" />
 </section>
+
+<style is:global>
+  /* Forced states for the matrix (the live hover and focus work too). */
+  .demo-hover :is(input, textarea) {
+    border-color: var(--color-ink-700);
+  }
+  .demo-focus :is(input, textarea, select) {
+    border-color: var(--color-canford-600);
+  }
+  .demo-focus [data-field-line] {
+    transform: scaleX(1);
+  }
+  .demo-focus :is(input, textarea):not([data-field] [data-field-line] ~ *) {
+    outline: none;
+  }
+  [data-surface="light"] .demo-focus input {
+    box-shadow: inset 0 0 0 1px var(--color-canford-600);
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import MapCredit from "@/components/map/MapCredit.astro";
+import map from "@/assets/canford/map-goldcoast.jpg";
+import { MAP_WIDTH, MAP_ZOOM } from "@/lib/map";
+import { pad2 } from "@/lib/format";
+import { type MapSite, SITE_STATUS_LABEL, siteLabel } from "@/lib/sites";
+import type { ScaleInput } from "@/lib/map";
+import "@/styles/map.css";
+
+/**
+ * Static basemap (map-goldcoast.jpg, 1440 × 960) with absolutely placed markers (P2 AVH-0 /
+ * RB3-0, P4 EO3-0 / RPF-0). Four marker states: idle, hover tooltip, active brass pill with one
+ * pulse, and off-market (a dashed 1.5 km circle with a lock, never a point).
+ *
+ * Behaviour is `data-motion="map-markers"` (src/motion/mapMarkers.ts, MO-21): hover, select,
+ * panTo, arrow keys and Enter. The stage reports through events on the root:
+ *   `map:select` { id }  a site became active     `map:hover` { id | null }
+ *   `map:open`   { id, href }  Enter on a site
+ * and listens for `map:select-id` { id, pan? } to select from outside (cards, edge chips).
+ * Hide a filtered-out site by setting `hidden` on its `.map-site`.
+ *
+ * Give it a size with `class` (it fills a frame: `h-[640px]`, `absolute inset-0`, …).
+ */
+interface Props {
+  sites: MapSite[];
+  selectedId?: string;
+  /** Shows the scale bar. Leave out on small location maps. */
+  scale?: Pick<ScaleInput, "zoom" | "latitude" | "widthPx"> & {
+    mobileWidthPx?: number;
+    desktopOnly?: boolean;
+  };
+  /** Fixed plane width in px (a zoomed-in map, e.g. 2880 for the P4 sales map). Default: cover the frame. */
+  planeWidth?: number;
+  /** Credit line placement (position utilities). Default bottom right, as in AVH-0 and EO3-0. */
+  creditClass?: string;
+  class?: string;
+  label?: string;
+}
+
+const {
+  sites,
+  selectedId,
+  scale,
+  planeWidth,
+  creditClass = "bottom-3 right-4 lg:right-12",
+
+  class: className,
+  label = "Map of sites",
+} = Astro.props;
+const stopIndex = Math.max(
+  0,
+  sites.findIndex((s) => s.id === selectedId),
+);
+---
+
+<div
+  class:list={["map-stage", className]}
+  data-motion="marker-drop map-markers"
+  data-motion-stagger="40"
+  data-selected={selectedId}
+  role="group"
+  aria-label={`${label}. Arrow keys move between sites; Enter opens one.`}
+  data-map-zoom={MAP_ZOOM}
+>
+  <div class="map-plane" data-map-plane style={planeWidth ? `--plane-w:${planeWidth}px` : undefined}>
+    <Image
+      src={map}
+      alt=""
+      widths={[1440, 2880]}
+      sizes="(min-width: 1440px) 1440px, 150vh"
+      class="pointer-events-none"
+      loading="lazy"
+      draggable="false"
+    />
+    {
+      sites.map((s, i) => (
+        <div
+          class="map-site"
+          style={`left:${s.x.toFixed(3)}%;top:${s.y.toFixed(3)}%`}
+          data-marker
+          data-motion-prehide
+          data-site-id={s.id}
+          data-status={s.status}
+          data-href={s.href}
+          data-active={s.id === selectedId ? "" : undefined}
+        >
+          {s.areaRadiusPx && (
+            <span class="map-area" aria-hidden="true" style={`--d:${((2 * s.areaRadiusPx) / MAP_WIDTH).toFixed(5)}`} />
+          )}
+          <button
+            type="button"
+            class="map-pin"
+            aria-label={siteLabel(s)}
+            aria-pressed={s.id === selectedId ? "true" : "false"}
+            tabindex={i === stopIndex ? 0 : -1}
+          >
+            <span class="map-pin-num">{pad2(s.number)}</span>
+            <span class="map-pin-name">{s.shortName}</span>
+            <span class="map-pin-status" aria-hidden="true" />
+            <svg class="map-pin-lock" width="12" height="12" viewBox="0 0 18 18" aria-hidden="true">
+              <rect x="3.5" y="8" width="11" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M6 8 V5.5 a3 3 0 0 1 6 0 V8" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span class="map-pin-ring" aria-hidden="true" />
+          </button>
+          <span class="map-tip" aria-hidden="true">
+            {s.thumb && <img class="map-tip-thumb" src={s.thumb} alt="" width="28" height="28" loading="lazy" />}
+            <span>{s.name}</span>
+            <span class="map-tip-status">{SITE_STATUS_LABEL[s.status]}</span>
+          </span>
+        </div>
+      ))
+    }
+  </div>
+  <MapCredit scale={scale} class={`absolute z-10 ${creditClass}`} />
+</div>

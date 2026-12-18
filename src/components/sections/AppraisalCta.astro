@@ -1,0 +1,207 @@
+---
+import { Picture } from "astro:assets";
+import Button from "@/components/ui/Button.astro";
+import ChipGroup from "@/components/ui/ChipGroup.astro";
+import Field from "@/components/ui/Field.astro";
+
+/**
+ * Appraisal call to action over a photo band.
+ *  - `full`  (P1 95D/KO5, P4 F6M/S6J, P5 HWT/POM): copy left, glass form right. Phones put the
+ *    form under the copy. The form is a demo form (`data-demo-form="appraisal-submit"`, validated
+ *    on blur by lib/demoForm.ts, no network). "I am" and the m² / ha toggle are ChipGroups
+ *    (MO-14 pill-slide attaches through `data-motion="pill-slide"`); MO-19 states sit on each Field.
+ *  - `slim`  (P8 KZX/L5E, P9 O5I/OCQ): 520 high, copy and one limestone button.
+ * MO-09 drifts the photo; MO-03 sets the headline; MO-04 rises the form. Reduced motion: static.
+ */
+interface Props {
+  variant?: "full" | "slim";
+  photo: ImageMetadata;
+  /** `object-position` of the photo (the frame uses "70% center"). */
+  position?: string;
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  /** Phone number shown under the copy ("Rather talk?"); full variant only. */
+  phone?: string;
+  /** Slim: the button's label and target. */
+  action?: { label: string; href: string };
+  /** Full: the form's step line and heading. */
+  formTitle?: string;
+  formStep?: string;
+  /** Anchor id so "Book an appraisal" links can land here. */
+  id?: string;
+  class?: string;
+}
+
+const {
+  variant = "full",
+  photo,
+  position = "70% center",
+  eyebrow,
+  title,
+  lede,
+  phone,
+  action = { label: "Book a confidential appraisal", href: "/appraisal" },
+  formTitle = "Book a confidential appraisal",
+  formStep = "Step 1 of 2 · The site",
+  id,
+  class: className,
+} = Astro.props;
+
+const full = variant === "full";
+const key = Math.random().toString(36).slice(2, 7);
+---
+
+<section
+  id={id}
+  aria-labelledby={`cta-${key}`}
+  data-variant={variant}
+  class:list={[
+    "relative isolate overflow-clip bg-canford-950 text-limestone-50",
+    full ? "flex flex-col gap-10 px-5 py-16 lg:block lg:h-[800px] lg:p-0" : "flex min-h-[520px] items-center px-5 py-16 lg:h-[520px] lg:px-12 lg:py-0",
+    className,
+  ]}
+>
+  <div aria-hidden="true" class="absolute inset-x-0 -top-[10%] h-[120%]">
+    <div class="size-full" data-motion="drift">
+      <Picture
+        src={photo}
+        alt=""
+        widths={[828, 1440, 2400]}
+        sizes="100vw"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        class="size-full object-cover"
+        style={`object-position:${position}`}
+      />
+    </div>
+  </div>
+  <div aria-hidden="true" class="cta-scrim pointer-events-none absolute inset-0"></div>
+
+  <div
+    class:list={[
+      "relative z-2 flex flex-col gap-5 lg:gap-7",
+      full ? "lg:absolute lg:inset-y-0 lg:left-12 lg:w-[760px] lg:justify-center" : "lg:max-w-[760px]",
+    ]}
+    data-motion="line-rise"
+  >
+    {eyebrow && <p data-follow class="label-caps text-brass-100">{eyebrow}</p>}
+    <h2
+      id={`cta-${key}`}
+      data-split
+      class="font-display text-3xl leading-3xl tracking-snug md:text-4xl md:leading-4xl lg:text-[64px] lg:leading-[70px]"
+    >
+      {title}
+    </h2>
+    {lede && <p data-follow class="max-w-[520px] text-body-sm leading-6 text-text-on-photo-secondary lg:text-[18px] lg:leading-7">{lede}</p>}
+    {
+      !full && (
+        <div data-follow class="pt-2">
+          <Button href={action.href} variant="inverse" size="lg" arrow class="max-lg:w-full">
+            {action.label}
+          </Button>
+        </div>
+      )
+    }
+    {
+      full && phone && (
+        <p data-follow class="flex items-center gap-3 pt-2">
+          <span class="text-sm leading-5 text-text-on-photo-tertiary">Rather talk?</span>
+          <a
+            href={`tel:${phone.replace(/\s/g, "")}`}
+            class="inline-flex min-h-11 items-center text-body-sm leading-sm font-medium underline underline-offset-4"
+          >
+            {phone}
+          </a>
+        </p>
+      )
+    }
+  </div>
+
+  {
+    full && (
+      <form
+        data-demo-form="appraisal-submit"
+        data-motion="reveal"
+        novalidate
+        class="glass relative z-2 flex flex-col gap-6 rounded-md p-6 lg:absolute lg:top-32 lg:right-12 lg:w-[440px] lg:p-9"
+      >
+        <div class="flex flex-col gap-1.5">
+          <h3 class="font-display text-[30px] leading-2xl">{formTitle}</h3>
+          <p class="text-sm leading-5 text-text-on-photo-tertiary">{formStep}</p>
+        </div>
+        <Field
+          label="Site address"
+          name="address"
+          tone="dark"
+          required
+          autocomplete="street-address"
+          placeholder="14 Hamilton Avenue, Surfers Paradise"
+          id={`cta-${key}-address`}
+          invalidMessage="Add the site address so we can find it."
+        />
+        <div class="flex flex-col gap-3">
+          <Field
+            label="Site area (if known)"
+            name="area"
+            type="text"
+            inputmode="decimal"
+            tone="dark"
+            id={`cta-${key}-area`}
+          />
+          <ChipGroup
+            label="Area unit"
+            name="unit"
+            tone="dark"
+            segmented
+            value="m2"
+            options={[
+              { value: "m2", label: "m²" },
+              { value: "ha", label: "ha" },
+            ]}
+          />
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <ChipGroup
+            label="I am"
+            name="role"
+            tone="dark"
+            value="owner"
+            options={[
+              { value: "owner", label: "The owner" },
+              { value: "strata", label: "A strata committee" },
+              { value: "advisor", label: "An advisor" },
+            ]}
+          />
+        </div>
+        <Button type="submit" variant="inverse" size="lg" full arrow>
+          Continue
+        </Button>
+        <p class="text-xs leading-xs text-text-on-photo-tertiary">
+          Your details go to Canford only. We reply within one business day.
+        </p>
+      </form>
+    )
+  }
+</section>
+
+<style>
+  /* Frame scrim: 0.86 → 0.5 → 0.3 left to right on desktop; phones darken the whole photo (≥ 0.6). */
+  .cta-scrim {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-canford-950) 78%, transparent) 0%,
+      color-mix(in oklab, var(--color-canford-950) 86%, transparent) 100%
+    );
+  }
+  @media (min-width: 1024px) {
+    .cta-scrim {
+      background-image: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-canford-950) 86%, transparent) 0%,
+        color-mix(in oklab, var(--color-canford-950) 50%, transparent) 50%,
+        color-mix(in oklab, var(--color-canford-950) 30%, transparent) 100%
+      );
+    }
+  }
+</style>
